@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #080d18;
+  --bg-secondary: #0e1625;
+  --bg-card: #121d2e;
+  --accent-cyan: #67e8f9;
+  --accent-violet: #a78bfa;
+  --accent-success: #4ade80;
+  --text-main: #f8fafc;
+  --text-muted: #9aa9bd;
+  --border-subtle: #263449;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-secondary);
+  --color-card: var(--bg-card);
+  --color-cyan-accent: var(--accent-cyan);
+  --color-violet-accent: var(--accent-violet);
+  --color-success-accent: var(--accent-success);
+  --color-foreground: var(--text-main);
+  --color-muted: var(--text-muted);
+  --color-border-subtle: var(--border-subtle);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 2px;
+}
+
+/* Subtle engineering grid background */
+.engineering-grid {
+  background-image:
+    linear-gradient(to right, rgba(38, 52, 73, 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 52, 73, 0.28) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.engineering-grid-radial {
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(103, 232, 249, 0.06), transparent 38%),
+    radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.06), transparent 38%);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #080d18;
+}
+::-webkit-scrollbar-thumb {
+  background: #263449;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #364a66;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
