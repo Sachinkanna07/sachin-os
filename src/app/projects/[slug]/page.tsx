@@ -1,13 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, Flame, FolderGit2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, FlaskConical, FolderGit2 } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { getProjectBySlug, projects } from "@/data/projects";
 import { SITE_URL, profile } from "@/data/profile";
 import { ArchitectureDiagram } from "@/components/visualizations/ArchitectureDiagram";
-import { ContextOSPlayground } from "@/components/playgrounds/ContextOSPlayground";
-import { AgentShieldPlayground } from "@/components/playgrounds/AgentShieldPlayground";
+import { CaseStudyDepthOverview } from "@/components/projects/CaseStudyDepthOverview";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -48,7 +47,8 @@ export default async function ProjectCaseStudyPage({
         "@type": "SoftwareApplication",
         name: project.name,
         applicationCategory: "DeveloperApplication",
-        operatingSystem: project.slug === "civora" ? "Android" : "Web / Cross-platform",
+        operatingSystem:
+          project.slug === "civora" ? "Android" : "Web / Cross-platform",
         description: project.summary,
         url: `${SITE_URL}/projects/${project.slug}`,
         codeRepository: project.repoUrl,
@@ -110,11 +110,14 @@ export default async function ProjectCaseStudyPage({
         </div>
       </div>
 
-      {/* 01 Overview & 02 Problem & 03 Solution */}
+      {/* 3-Level Technical Depth Switcher */}
+      <CaseStudyDepthOverview depthDescriptions={project.depthDescriptions} />
+
+      {/* 01 Overview, 02 Problem, 03 Solution */}
       <div className="grid gap-6 md:grid-cols-3">
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            01 — Overview
+            01 — Introduction &amp; Overview
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#CBD5E1]">
             {cs.overview}
@@ -123,7 +126,7 @@ export default async function ProjectCaseStudyPage({
 
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            02 — Problem Statement
+            02 — Problem
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#CBD5E1]">
             {cs.problem}
@@ -132,7 +135,7 @@ export default async function ProjectCaseStudyPage({
 
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            03 — Proposed Solution
+            03 — Solution
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-[#CBD5E1]">
             {cs.solution}
@@ -140,28 +143,46 @@ export default async function ProjectCaseStudyPage({
         </section>
       </div>
 
-      {/* 04 Architecture */}
+      {/* 04 Architecture & Data Flow */}
       <section className="space-y-4">
         <div>
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            04 — Architecture
+            04 — Architecture &amp; Data Flow
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">
             {cs.architectureSummary}
           </p>
         </div>
+
         <ArchitectureDiagram
           title={`${project.name} System Architecture`}
           nodes={cs.architectureNodes}
           edges={cs.architectureEdges}
+          dataFlow={cs.dataFlow}
         />
+
+        <div className="rounded-xl border border-[#263449] bg-[#0E1625] p-4">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A78BFA]">
+            End-to-End Data Movement
+          </p>
+          <ol className="mt-2 grid gap-2 font-mono text-xs text-[#CBD5E1] sm:grid-cols-2">
+            {cs.dataFlow.map((step) => (
+              <li
+                key={step}
+                className="rounded-lg border border-[#263449] bg-[#121D2E]/70 px-3 py-2"
+              >
+                {step}
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      {/* Real Screenshots / Diagrams if verified */}
+      {/* Verified Screenshots / Diagrams if available */}
       {project.screenshots && project.screenshots.length > 0 && (
         <section className="space-y-4">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            Verified Project Assets &amp; Screenshots
+            Verified Screenshots &amp; Architecture Assets
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {project.screenshots.map((shot) => (
@@ -184,18 +205,6 @@ export default async function ProjectCaseStudyPage({
               </figure>
             ))}
           </div>
-        </section>
-      )}
-
-      {/* Embedded Interactive Playground if applicable */}
-      {project.hasInteractivePlayground === "contextos" && (
-        <section>
-          <ContextOSPlayground />
-        </section>
-      )}
-      {project.hasInteractivePlayground === "agentshield" && (
-        <section>
-          <AgentShieldPlayground />
         </section>
       )}
 
@@ -222,11 +231,11 @@ export default async function ProjectCaseStudyPage({
         </div>
       </section>
 
-      {/* 06 Key Features & 07 Important Engineering Decisions */}
+      {/* 06 Implemented Features & 07 Engineering Decisions */}
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            06 — Features Actually Implemented
+            06 — Implemented Features
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-[#CBD5E1]">
             {cs.keyFeatures.map((f) => (
@@ -240,7 +249,7 @@ export default async function ProjectCaseStudyPage({
 
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            07 — Important Engineering Decisions
+            07 — Engineering Decisions
           </h2>
           <ul className="mt-3 space-y-2 text-sm text-[#CBD5E1]">
             {cs.myImplementation.map((m) => (
@@ -253,7 +262,7 @@ export default async function ProjectCaseStudyPage({
         </section>
       </div>
 
-      {/* 08 Technical Challenges & Trade-Offs */}
+      {/* 08 Technical Challenges & 09 Trade-Offs */}
       <div className="grid gap-6 md:grid-cols-2">
         <section className="space-y-3 rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
@@ -293,7 +302,7 @@ export default async function ProjectCaseStudyPage({
         </section>
       </div>
 
-      {/* 10 Testing & Results + 11 Limitations */}
+      {/* 10 Testing & Results + 11 Limitations & Future Improvements */}
       <div className="grid gap-6 md:grid-cols-2">
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#4ADE80]">
@@ -308,7 +317,7 @@ export default async function ProjectCaseStudyPage({
 
         <section className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
           <h2 className="font-mono text-xs uppercase tracking-wider text-[#EDE9FE]">
-            11 — Limitations and Next Steps
+            11 — Limitations &amp; Future Improvements
           </h2>
           <ul className="mt-3 space-y-2 text-xs leading-relaxed text-[#CBD5E1]">
             {cs.limitationsAndNextSteps.map((l) => (
@@ -318,10 +327,10 @@ export default async function ProjectCaseStudyPage({
         </section>
       </div>
 
-      {/* 12 Links & Interrogation CTA */}
+      {/* 12 Repository, Demo & Playground Lab Links */}
       <section className="rounded-xl border border-[#263449] bg-[#121D2E] p-5">
         <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-          12 — Repository, Demo &amp; Interrogation
+          12 — Repository, Demo &amp; Engineering Playground
         </h2>
         <div className="mt-3 flex flex-wrap gap-3">
           <a
@@ -358,13 +367,15 @@ export default async function ProjectCaseStudyPage({
             </a>
           )}
 
-          <Link
-            href="/grillme"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#A78BFA]/50 bg-[#A78BFA]/15 px-4 py-2 text-xs font-semibold text-[#EDE9FE] hover:bg-[#A78BFA]/25"
-          >
-            <Flame className="h-4 w-4 text-[#A78BFA]" />
-            <span>Challenge This Build in /grillme</span>
-          </Link>
+          {project.labAnchor && (
+            <Link
+              href={project.labAnchor}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#A78BFA]/50 bg-[#A78BFA]/15 px-4 py-2 text-xs font-semibold text-[#EDE9FE] hover:bg-[#A78BFA]/25"
+            >
+              <FlaskConical className="h-4 w-4 text-[#A78BFA]" />
+              <span>{project.labLabel ?? "Open Playground Lab"}</span>
+            </Link>
+          )}
         </div>
       </section>
     </article>

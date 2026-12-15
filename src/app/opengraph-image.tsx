@@ -90,7 +90,7 @@ export default function OpenGraphImage() {
           <span>8.20 CGPA</span>
           <span>11 Engineering Projects</span>
           <span>VSecure Cyber Security Intern</span>
-          <span>/grillme Interrogation Room</span>
+          <span>5 Interactive Engineering Labs</span>
         </div>
       </div>
     ),

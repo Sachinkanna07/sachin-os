@@ -3,41 +3,60 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Download, Flame, Terminal } from "lucide-react";
+import { ArrowDownRight, ArrowRight, Download, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
+import { flagshipProjects } from "@/data/projects";
 
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pt-16 lg:pb-20 lg:pt-20">
-      <div className="grid items-center gap-10 lg:grid-cols-12">
+    <section className="relative mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 sm:pt-14 lg:pb-16 lg:pt-18">
+      <div className="grid items-start gap-10 lg:grid-cols-12">
+        {/* Left editorial intro */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.38 }}
           className="lg:col-span-7"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#263449] bg-[#0E1625] px-3 py-1 font-mono text-xs uppercase tracking-widest text-[#67E8F9]">
-            <Terminal className="h-3.5 w-3.5" />
-            <span>{profile.brandSubtitle}</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#263449] bg-[#0E1625] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#67E8F9]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
+            <span>
+              {profile.name} · B.E. CSE ({profile.education.period})
+            </span>
           </div>
 
-          <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-[#9AA9BD]">
-            HELLO, I&apos;M {profile.name.toUpperCase()}.
-          </p>
-
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.3rem] lg:leading-[1.08]">
+          <h1 className="mt-5 font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.07]">
             Building intelligent systems. Engineering meaningful products.
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#9AA9BD] sm:text-lg">
-            {profile.heroSubtitle}
+          <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#CBD5E1] sm:text-lg">
+            I am a Computer Science and Engineering undergraduate at{" "}
+            <span className="text-[#F8FAFC]">
+              {profile.education.institution}
+            </span>{" "}
+            ({profile.education.cgpa}/{profile.education.scale} CGPA) building
+            local-first AI memory runtimes, transactional full-stack web
+            products, security policy gateways, and native Android software.
           </p>
 
-          <p className="mt-3 font-mono text-xs text-[#67E8F9]/90">
-            {profile.tagline} · {profile.careerDirection.join(" → ")}
-          </p>
+          {/* Engineering Interests strip */}
+          <div className="mt-4 flex flex-wrap gap-2 font-mono text-[11px]">
+            {[
+              "Local-First AI & Hybrid Retrieval",
+              "Full-Stack TypeScript / PostgreSQL",
+              "Agent Guardrails & AppSec",
+              "Backend & Workflow Systems",
+            ].map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md border border-[#263449] bg-[#0E1625] px-2.5 py-1 text-[#9AA9BD]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
@@ -57,11 +76,11 @@ export function HeroSection() {
             </Link>
 
             <Link
-              href="/grillme"
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#A78BFA]/50 bg-[#A78BFA]/15 px-4 py-2.5 text-sm font-semibold text-[#EDE9FE] transition-colors hover:bg-[#A78BFA]/25"
+              href="/contact"
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#263449] bg-[#0E1625] px-4 py-2.5 text-sm font-medium text-[#CBD5E1] transition-colors hover:border-[#67E8F9]/60 hover:text-[#F8FAFC]"
             >
-              <Flame className="h-4 w-4 text-[#A78BFA]" />
-              <span>Grill Me</span>
+              <Mail className="h-4 w-4 text-[#67E8F9]" />
+              <span>Contact</span>
             </Link>
 
             <div className="flex items-center gap-2 pl-1">
@@ -90,19 +109,19 @@ export function HeroSection() {
             </div>
           </div>
 
-          <div className="mt-9 grid grid-cols-3 gap-3 sm:max-w-lg">
+          <div className="mt-8 grid grid-cols-3 gap-3 sm:max-w-lg">
             {profile.metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="rounded-xl border border-[#263449] bg-[#121D2E]/85 px-4 py-3.5"
+                className="rounded-xl border border-[#263449] bg-[#121D2E]/85 px-4 py-3"
               >
                 <div className="font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl">
                   {metric.value}
                 </div>
-                <div className="mt-0.5 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+                <div className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-[#67E8F9]">
                   {metric.label}
                 </div>
-                <div className="mt-1 text-[11px] text-[#9AA9BD]">
+                <div className="mt-0.5 text-[11px] text-[#9AA9BD]">
                   {metric.detail}
                 </div>
               </div>
@@ -110,45 +129,52 @@ export function HeroSection() {
           </div>
         </motion.div>
 
+        {/* Right: Studio Portrait + Compact Selected Systems Anchor Card */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4, delay: 0.06 }}
-          className="lg:col-span-5"
+          transition={{ duration: 0.38, delay: 0.06 }}
+          className="space-y-4 lg:col-span-5"
         >
-          <div className="relative mx-auto max-w-sm overflow-hidden rounded-2xl border border-[#263449] bg-[#121D2E] p-3">
+          <div className="relative overflow-hidden rounded-2xl border border-[#263449] bg-[#121D2E] p-3">
             <div className="mb-2.5 flex items-center justify-between border-b border-[#263449] pb-2 font-mono text-[11px] text-[#9AA9BD]">
-              <span className="flex items-center gap-1.5 text-[#F8FAFC]">
-                <span className="h-2 w-2 rounded-full bg-[#4ADE80]" />
-                OPERATOR // SACHIN.OS
-              </span>
-              <span>COIMBATORE, IN</span>
+              <span className="text-[#F8FAFC]">{profile.name.toUpperCase()}</span>
+              <span>{profile.location}</span>
             </div>
 
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-[#263449]/80 bg-[#080D18]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#263449]/80 bg-[#080D18]">
               <Image
                 src={profile.portrait}
-                alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering undergraduate"
+                alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
                 fill
                 priority
-                sizes="(max-width: 768px) 90vw, 380px"
+                sizes="(max-width: 768px) 92vw, 420px"
                 className="object-cover object-top"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#080D18]/85 via-[#080D18]/20 to-transparent" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#080D18]/80 via-[#080D18]/20 to-transparent" />
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2 font-mono text-[11px]">
-              <div className="rounded-lg border border-[#263449] bg-[#080D18]/80 px-3 py-2">
-                <span className="block text-[#9AA9BD]">DEGREE</span>
-                <span className="mt-0.5 block font-semibold text-[#F8FAFC]">
-                  B.E. CSE (2024–28)
-                </span>
+            {/* Compact Flagship Quick-Jump */}
+            <div className="mt-3 border-t border-[#263449] pt-2.5">
+              <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#9AA9BD]">
+                <span>Selected Flagship Builds</span>
+                <a href="#flagship-index" className="text-[#67E8F9] hover:underline">
+                  Jump to Index ↓
+                </a>
               </div>
-              <div className="rounded-lg border border-[#263449] bg-[#080D18]/80 px-3 py-2">
-                <span className="block text-[#9AA9BD]">FOCUS</span>
-                <span className="mt-0.5 block font-semibold text-[#67E8F9]">
-                  AI &amp; Full-Stack
-                </span>
+              <div className="divide-y divide-[#263449]/70">
+                {flagshipProjects.slice(0, 3).map((p) => (
+                  <Link
+                    key={p.slug}
+                    href={`/projects/${p.slug}`}
+                    className="flex items-center justify-between py-1.5 font-mono text-xs text-[#CBD5E1] transition-colors hover:text-[#67E8F9]"
+                  >
+                    <span>
+                      <span className="text-[#67E8F9]">{p.index}</span> · {p.name}
+                    </span>
+                    <ArrowDownRight className="h-3.5 w-3.5 text-[#9AA9BD]" />
+                  </Link>
+                ))}
               </div>
             </div>
           </div>

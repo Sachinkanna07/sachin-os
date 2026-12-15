@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { journalArticles } from "@/data/journal";
 
+const publishedArticles = journalArticles.filter(
+  (a) => a.status === "published"
+);
+
 export function generateStaticParams() {
-  return journalArticles
-    .filter((a) => a.status === "published")
-    .map((a) => ({ slug: a.slug }));
+  return publishedArticles.map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({
@@ -16,9 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = journalArticles.find(
-    (a) => a.slug === slug && a.status === "published"
-  );
+  const article = publishedArticles.find((a) => a.slug === slug);
   if (!article) return buildMetadata({ title: "Article Not Found" });
   return buildMetadata({
     title: article.title,
@@ -33,13 +33,16 @@ export default async function JournalArticlePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const article = journalArticles.find(
-    (a) => a.slug === slug && a.status === "published"
-  );
+  const index = publishedArticles.findIndex((a) => a.slug === slug);
+  const article = index >= 0 ? publishedArticles[index] : undefined;
 
   if (!article || !article.sections) {
     notFound();
   }
+
+  const prevArticle = index > 0 ? publishedArticles[index - 1] : null;
+  const nextArticle =
+    index + 1 < publishedArticles.length ? publishedArticles[index + 1] : null;
 
   const orderedSections = [
     { heading: "Context", body: article.sections.context },
@@ -122,6 +125,23 @@ export default async function JournalArticlePage({
         </section>
       )}
 
+      {article.codeSnippet && (
+        <section
+          aria-label="Representative code snippet"
+          className="overflow-hidden rounded-xl border border-[#263449] bg-[#080D18]"
+        >
+          <div className="flex items-center justify-between border-b border-[#263449] bg-[#0E1625] px-4 py-2 font-mono text-[11px] text-[#9AA9BD]">
+            <span>{article.codeSnippet.filename}</span>
+            <span className="uppercase text-[#67E8F9]">
+              {article.codeSnippet.language}
+            </span>
+          </div>
+          <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-[#E2E8F0]">
+            <code>{article.codeSnippet.code}</code>
+          </pre>
+        </section>
+      )}
+
       <div className="space-y-6">
         {orderedSections.map((sec) => (
           <section
@@ -137,6 +157,44 @@ export default async function JournalArticlePage({
           </section>
         ))}
       </div>
+
+      {/* Article Navigation */}
+      <nav
+        aria-label="Article navigation"
+        className="grid gap-4 border-t border-[#263449] pt-6 sm:grid-cols-2"
+      >
+        {prevArticle ? (
+          <Link
+            href={`/journal/${prevArticle.slug}`}
+            className="rounded-xl border border-[#263449] bg-[#0E1625] p-4 transition-colors hover:border-[#67E8F9]/60"
+          >
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9AA9BD]">
+              <ArrowLeft className="h-3 w-3" />
+              <span>Previous Article</span>
+            </span>
+            <p className="mt-1 font-display text-sm font-bold text-[#F8FAFC]">
+              {prevArticle.title}
+            </p>
+          </Link>
+        ) : (
+          <div />
+        )}
+
+        {nextArticle && (
+          <Link
+            href={`/journal/${nextArticle.slug}`}
+            className="rounded-xl border border-[#263449] bg-[#0E1625] p-4 text-right transition-colors hover:border-[#67E8F9]/60"
+          >
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9AA9BD]">
+              <span>Next Article</span>
+              <ArrowRight className="h-3 w-3" />
+            </span>
+            <p className="mt-1 font-display text-sm font-bold text-[#F8FAFC]">
+              {nextArticle.title}
+            </p>
+          </Link>
+        )}
+      </nav>
     </article>
   );
 }

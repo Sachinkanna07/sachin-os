@@ -5,15 +5,20 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu, Terminal, X } from "lucide-react";
 import { profile } from "@/data/profile";
+import { CommandPalette } from "@/components/navigation/CommandPalette";
 
 const navItems = [
   { label: "About", href: "/about" },
   { label: "Systems", href: "/systems" },
   { label: "Projects", href: "/projects" },
-  { label: "Grill Me", href: "/grillme" },
   { label: "Journal", href: "/journal" },
   { label: "Resume", href: "/resume" },
   { label: "Contact", href: "/contact" },
+];
+
+const mobileExtraItems = [
+  { label: "Experience", href: "/experience" },
+  { label: "Credentials", href: "/credentials" },
 ];
 
 export function Navbar() {
@@ -22,7 +27,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#263449]/90 bg-[#080D18]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-3.5">
           <Link
             href="/"
@@ -45,7 +50,6 @@ export function Navbar() {
             const active =
               pathname === item.href ||
               (item.href !== "/" && pathname.startsWith(item.href));
-            const isGrill = item.href === "/grillme";
             return (
               <Link
                 key={item.href}
@@ -53,9 +57,7 @@ export function Navbar() {
                 className={`rounded-md px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                   active
                     ? "border border-[#263449] bg-[#121D2E] text-[#67E8F9]"
-                    : isGrill
-                      ? "border border-[#A78BFA]/35 bg-[#A78BFA]/10 text-[#DDD6FE] hover:border-[#A78BFA]/70 hover:text-[#F8FAFC]"
-                      : "text-[#9AA9BD] hover:bg-[#0E1625] hover:text-[#F8FAFC]"
+                    : "text-[#9AA9BD] hover:bg-[#0E1625] hover:text-[#F8FAFC]"
                 }`}
               >
                 {item.label}
@@ -64,15 +66,18 @@ export function Navbar() {
           })}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#263449] bg-[#121D2E] p-2 text-[#F8FAFC] md:hidden"
-          aria-expanded={open}
-          aria-label="Toggle navigation menu"
-        >
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <CommandPalette />
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-md border border-[#263449] bg-[#121D2E] p-2 text-[#F8FAFC] md:hidden"
+            aria-expanded={open}
+            aria-label="Toggle navigation menu"
+          >
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -82,7 +87,7 @@ export function Navbar() {
             {profile.statusIndicator.label}
           </div>
           <nav className="grid grid-cols-2 gap-2" aria-label="Mobile Primary">
-            {navItems.map((item) => {
+            {[...navItems, ...mobileExtraItems].map((item) => {
               const active =
                 pathname === item.href ||
                 (item.href !== "/" && pathname.startsWith(item.href));

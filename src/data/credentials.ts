@@ -1,3 +1,12 @@
+export type CredentialCategoryGroup =
+  | "University & Academic Courses"
+  | "NPTEL"
+  | "AI & Machine Learning"
+  | "Backend & Full-Stack"
+  | "Cloud & DevOps"
+  | "Cybersecurity"
+  | "Developer Tools";
+
 export type CredentialType =
   | "Course Completion"
   | "Learning Badge"
@@ -13,7 +22,7 @@ export interface CredentialItem {
   credentialUrl: string | null;
   certificateFile: string | null;
   certificateImage: string | null;
-  category: string;
+  category: CredentialCategoryGroup;
   type: CredentialType;
 }
 
@@ -30,8 +39,46 @@ export interface PatentRecord {
   disclaimer: string;
 }
 
+export const CREDENTIAL_CATEGORIES: CredentialCategoryGroup[] = [
+  "University & Academic Courses",
+  "NPTEL",
+  "AI & Machine Learning",
+  "Backend & Full-Stack",
+  "Cloud & DevOps",
+  "Cybersecurity",
+  "Developer Tools",
+];
+
 export const credentials: CredentialItem[] = [
-  // NPTEL & Course Completions
+  // University & Academic Courses
+  {
+    id: "kpriet-cse",
+    name: "B.E. Computer Science and Engineering (Core Curriculum)",
+    issuer: "KPR Institute of Engineering and Technology",
+    date: "2024–2028",
+    result: "Overall CGPA: 8.20 / 10 (Semester 6)",
+    credentialId: null,
+    credentialUrl: null,
+    certificateFile: null,
+    certificateImage: null,
+    category: "University & Academic Courses",
+    type: "Course Completion",
+  },
+  {
+    id: "mathworks-matlab-onramp",
+    name: "MATLAB Onramp",
+    issuer: "MathWorks",
+    date: "Apr 2025",
+    result: "100% Completion",
+    credentialId: null,
+    credentialUrl: null,
+    certificateFile: "/documents/certificates/mathworks-matlab-onramp-2025.pdf",
+    certificateImage: null,
+    category: "University & Academic Courses",
+    type: "Course Completion",
+  },
+
+  // NPTEL
   {
     id: "nptel-digital-transformation",
     name: "Digital Transformation and Technological Innovation",
@@ -42,7 +89,7 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: "/documents/certificates/nptel-digital-transformation-2026.pdf",
     certificateImage: null,
-    category: "Innovation & Systems",
+    category: "NPTEL",
     type: "Course Completion",
   },
   {
@@ -55,7 +102,7 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: "/documents/certificates/nptel-industry-4-iiot-2025.pdf",
     certificateImage: null,
-    category: "IoT & Systems",
+    category: "NPTEL",
     type: "Course Completion",
   },
   {
@@ -68,9 +115,11 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: "/documents/certificates/nptel-privacy-security-social-media-2025.pdf",
     certificateImage: null,
-    category: "Cybersecurity",
+    category: "NPTEL",
     type: "Course Completion",
   },
+
+  // AI & Machine Learning
   {
     id: "samsung-sic-ai",
     name: "Artificial Intelligence Course",
@@ -81,7 +130,7 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: "/documents/certificates/samsung-innovation-campus-ai-2026.pdf",
     certificateImage: null,
-    category: "Artificial Intelligence",
+    category: "AI & Machine Learning",
     type: "Course Completion",
   },
   {
@@ -95,102 +144,9 @@ export const credentials: CredentialItem[] = [
       "https://www.udacity.com/certificate/e/7df8b562-3945-11f1-9b32-f3a53a9ada69",
     certificateFile: "/documents/certificates/udacity-aws-ai-practitioner-2026.pdf",
     certificateImage: "/images/certificates/udacity-ai-app.jpg",
-    category: "Artificial Intelligence",
+    category: "AI & Machine Learning",
     type: "Course Completion",
   },
-  {
-    id: "meta-backend-dev",
-    name: "Introduction to Back-End Development",
-    issuer: "Meta (via Coursera)",
-    date: "Jun 2024",
-    result: "Completed",
-    credentialId: "5WHDGJBQAG6Q",
-    credentialUrl: "https://coursera.org/verify/5WHDGJBQAG6Q",
-    certificateFile: "/documents/certificates/meta-coursera-backend-2024.pdf",
-    certificateImage: null,
-    category: "Software Development",
-    type: "Course Completion",
-  },
-  {
-    id: "infosys-springboard-web",
-    name: "HTML5, CSS3 and JavaScript",
-    issuer: "Infosys Springboard",
-    date: "Aug 2026",
-    result: "3 Courses Completed",
-    credentialId: null,
-    credentialUrl: "https://verify.onwingspan.com",
-    certificateFile: "/documents/certificates/infosys-springboard-web-2026.pdf",
-    certificateImage: null,
-    category: "Software Development",
-    type: "Course Completion",
-  },
-  {
-    id: "codetantra-java",
-    name: "Java Programming (U21CSG04)",
-    issuer: "CodeTantra",
-    date: "Nov 2025",
-    result: "Completed",
-    credentialId: "CT1853-uReQqZZ-cbm",
-    credentialUrl: null,
-    certificateFile: "/documents/certificates/codetantra-java-2025.pdf",
-    certificateImage: null,
-    category: "Software Development",
-    type: "Course Completion",
-  },
-  {
-    id: "datacamp-intro-python",
-    name: "Introduction to Python",
-    issuer: "DataCamp",
-    date: "Aug 2025",
-    result: "4 Hours · Completed",
-    credentialId: "#42,080,510",
-    credentialUrl: null,
-    certificateFile: "/documents/certificates/datacamp-intro-python-2025.pdf",
-    certificateImage: null,
-    category: "Software Development",
-    type: "Course Completion",
-  },
-  {
-    id: "datacamp-cloud",
-    name: "Understanding Cloud Computing",
-    issuer: "DataCamp",
-    date: "Jul 2025",
-    result: "2 Hours · Completed",
-    credentialId: "#42,080,671",
-    credentialUrl: null,
-    certificateFile: "/documents/certificates/datacamp-cloud-computing-2025.pdf",
-    certificateImage: "/images/certificates/datacamp-cloud-badge.png",
-    category: "Cloud & Data",
-    type: "Course Completion",
-  },
-  {
-    id: "uniathena-power-bi",
-    name: "Basics of Microsoft Power BI",
-    issuer: "UniAthena / Cambridge International Qualifications",
-    date: "Aug 2025",
-    result: "Completed",
-    credentialId: "3874-2567-0458",
-    credentialUrl: null,
-    certificateFile: "/documents/certificates/uniathena-power-bi-2025.pdf",
-    certificateImage: null,
-    category: "Cloud & Data",
-    type: "Course Completion",
-  },
-  {
-    id: "mathworks-matlab-onramp",
-    name: "MATLAB Onramp",
-    issuer: "MathWorks",
-    date: "Apr 2025",
-    result: "100% Completion",
-    credentialId: null,
-    credentialUrl: null,
-    certificateFile: "/documents/certificates/mathworks-matlab-onramp-2025.pdf",
-    certificateImage: null,
-    category: "Engineering Tools",
-    type: "Course Completion",
-  },
-
-  // Learning Badges
   {
     id: "mongodb-vector-search-fundamentals",
     name: "Vector Search Fundamentals",
@@ -201,7 +157,7 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: "/documents/certificates/mongodb-vector-search-fundamentals-2025.pdf",
     certificateImage: null,
-    category: "Artificial Intelligence",
+    category: "AI & Machine Learning",
     type: "Learning Badge",
   },
   {
@@ -215,7 +171,7 @@ export const credentials: CredentialItem[] = [
       "https://www.credly.com/badges/0a464be5-1c29-43d3-9c9b-312679dda69a",
     certificateFile: "/documents/certificates/mongodb-ai-powered-search-2025.pdf",
     certificateImage: "/images/certificates/mongodb-vector-search-badge.png",
-    category: "Artificial Intelligence",
+    category: "AI & Machine Learning",
     type: "Learning Badge",
   },
   {
@@ -228,23 +184,77 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: null,
     certificateImage: null,
-    category: "Artificial Intelligence",
+    category: "AI & Machine Learning",
     type: "Learning Badge",
   },
 
-  // Job Simulations
+  // Backend & Full-Stack
   {
-    id: "forage-tata-cybersecurity",
-    name: "Cybersecurity Analyst Job Simulation",
-    issuer: "Tata (via Forage)",
-    date: "Aug 2025",
-    result: "Completed Simulation",
-    credentialId: "7Qvn4SxmFaCM8LpgQ",
-    credentialUrl: null,
-    certificateFile: "/documents/certificates/forage-tata-cybersecurity-2025.pdf",
+    id: "meta-backend-dev",
+    name: "Introduction to Back-End Development",
+    issuer: "Meta (via Coursera)",
+    date: "Jun 2024",
+    result: "Verified Completion",
+    credentialId: "5WHDGJBQAG6Q",
+    credentialUrl: "https://coursera.org/verify/5WHDGJBQAG6Q",
+    certificateFile: "/documents/certificates/meta-coursera-backend-2024.pdf",
     certificateImage: null,
-    category: "Cybersecurity",
-    type: "Job Simulation",
+    category: "Backend & Full-Stack",
+    type: "Course Completion",
+  },
+  {
+    id: "infosys-springboard-web",
+    name: "HTML5, CSS3 and JavaScript",
+    issuer: "Infosys Springboard",
+    date: "Aug 2026",
+    result: "3 Courses Completed",
+    credentialId: null,
+    credentialUrl: "https://verify.onwingspan.com",
+    certificateFile: "/documents/certificates/infosys-springboard-web-2026.pdf",
+    certificateImage: null,
+    category: "Backend & Full-Stack",
+    type: "Course Completion",
+  },
+  {
+    id: "codetantra-java",
+    name: "Java Programming (U21CSG04)",
+    issuer: "CodeTantra",
+    date: "Nov 2025",
+    result: "Verified Record",
+    credentialId: "CT1853-uReQqZZ-cbm",
+    credentialUrl: null,
+    certificateFile: null,
+    certificateImage: null,
+    category: "Backend & Full-Stack",
+    type: "Course Completion",
+  },
+  {
+    id: "datacamp-intro-python",
+    name: "Introduction to Python",
+    issuer: "DataCamp",
+    date: "Aug 2025",
+    result: "4 Hours · Completed",
+    credentialId: "#42,080,510",
+    credentialUrl: null,
+    certificateFile: "/documents/certificates/datacamp-intro-python-2025.pdf",
+    certificateImage: null,
+    category: "Backend & Full-Stack",
+    type: "Course Completion",
+  },
+
+  // Cloud & DevOps
+  {
+    id: "datacamp-cloud",
+    name: "Understanding Cloud Computing",
+    issuer: "DataCamp",
+    date: "Jul 2025",
+    result: "2 Hours · Completed",
+    credentialId: "#42,080,671",
+    credentialUrl: null,
+    certificateFile: "/documents/certificates/datacamp-cloud-computing-2025.pdf",
+    certificateImage: "/images/certificates/datacamp-cloud-badge.png",
+    category: "Cloud & DevOps",
+    type: "Course Completion",
   },
   {
     id: "forage-aws-solutions-architecture",
@@ -256,8 +266,51 @@ export const credentials: CredentialItem[] = [
     credentialUrl: null,
     certificateFile: "/documents/certificates/forage-aws-solutions-architecture-2025.pdf",
     certificateImage: null,
-    category: "Cloud & Architecture",
+    category: "Cloud & DevOps",
     type: "Job Simulation",
+  },
+
+  // Cybersecurity
+  {
+    id: "vsecure-internship-cert",
+    name: "Cyber Security Internship Training",
+    issuer: "VSecure Networks, Coimbatore",
+    date: "Jan 2026",
+    result: "26 Dec 2025 – 25 Jan 2026",
+    credentialId: "VSN/HRD/CERT/JAN/2026",
+    credentialUrl: null,
+    certificateFile: "/documents/certificates/vsecure-internship-certificate.pdf",
+    certificateImage: null,
+    category: "Cybersecurity",
+    type: "Course Completion",
+  },
+  {
+    id: "forage-tata-cybersecurity",
+    name: "Cybersecurity Analyst Job Simulation",
+    issuer: "Tata (via Forage)",
+    date: "Aug 2025",
+    result: "Completed Simulation",
+    credentialId: "7Qvn4SxmFaCM8LpgQ",
+    credentialUrl: null,
+    certificateFile: null,
+    certificateImage: null,
+    category: "Cybersecurity",
+    type: "Job Simulation",
+  },
+
+  // Developer Tools
+  {
+    id: "uniathena-power-bi",
+    name: "Basics of Microsoft Power BI",
+    issuer: "UniAthena / Cambridge International Qualifications",
+    date: "Aug 2025",
+    result: "Completed",
+    credentialId: "3874-2567-0458",
+    credentialUrl: null,
+    certificateFile: "/documents/certificates/uniathena-power-bi-2025.pdf",
+    certificateImage: null,
+    category: "Developer Tools",
+    type: "Course Completion",
   },
 ];
 
