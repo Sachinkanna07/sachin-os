@@ -1,10 +1,39 @@
 import { NextResponse } from "next/server";
 import { profile, SITE_URL } from "@/data/profile";
-import { projects } from "@/data/projects";
+import {
+  archiveProjects,
+  flagshipProjects,
+  projects,
+  type PortfolioProject,
+} from "@/data/projects";
 import { internshipExperience } from "@/data/experience";
 import { CREDENTIAL_CATEGORIES, credentials, publishedPatent } from "@/data/credentials";
 
+function serializeProject(p: PortfolioProject) {
+  return {
+    index: p.index,
+    name: p.name,
+    slug: p.slug,
+    caseStudyUrl: `${SITE_URL}/projects/${p.slug}`,
+    category: p.category,
+    status: p.statusLabel,
+    statusKind: p.statusKind,
+    repoVisibility: p.repoVisibility,
+    deploymentVisibility: p.deploymentVisibility,
+    problemLine: p.problemLine,
+    builtLine: p.builtLine,
+    stack: p.stack,
+    repoUrl: p.repoVisibility === "public" && p.repoUrl ? p.repoUrl : null,
+    demoUrl:
+      p.deploymentVisibility === "public-live" && p.demoUrl ? p.demoUrl : null,
+    releaseUrl: p.releaseUrl ?? null,
+    labUrl: p.labAnchor ? `${SITE_URL}${p.labAnchor}` : null,
+  };
+}
+
 export function GET() {
+  const featured = flagshipProjects.map(serializeProject);
+
   const payload = {
     brand: profile.brand,
     name: profile.name,
@@ -32,28 +61,9 @@ export function GET() {
       certificateRef: internshipExperience.certificateRef,
       framing: "Cybersecurity internship training & lab exposure",
     },
-    flagshipProjects: projects
-      .filter((p) => p.isFlagship)
-      .map((p) => ({
-        name: p.name,
-        slug: p.slug,
-        caseStudyUrl: `${SITE_URL}/projects/${p.slug}`,
-        category: p.category,
-        status: p.statusLabel,
-        stack: p.stack,
-        repoUrl: p.repoUrl,
-        demoUrl: p.demoUrl ?? null,
-        labUrl: p.labAnchor ? `${SITE_URL}${p.labAnchor}` : null,
-      })),
-    archiveProjects: projects
-      .filter((p) => !p.isFlagship)
-      .map((p) => ({
-        name: p.name,
-        slug: p.slug,
-        caseStudyUrl: `${SITE_URL}/projects/${p.slug}`,
-        stack: p.stack,
-        repoUrl: p.repoUrl,
-      })),
+    featuredProjects: featured,
+    flagshipProjects: featured,
+    archiveProjects: archiveProjects.map(serializeProject),
     totalProjectsCount: projects.length,
     credentialCategories: CREDENTIAL_CATEGORIES,
     verifiedCredentialsCount: credentials.length,

@@ -1,5 +1,19 @@
 export type ProjectTier = "featured" | "product" | "archive";
 export type TechnicalDepth = "brief" | "systems" | "deep";
+export type ProjectStatusKind =
+  | "LIVE"
+  | "SOURCE"
+  | "ANDROID"
+  | "LOCAL"
+  | "PROTOTYPE"
+  | "PLANNED";
+export type RepoVisibility = "public" | "private";
+export type DeploymentVisibility =
+  | "public-live"
+  | "sso-protected"
+  | "local-only"
+  | "android-build"
+  | "none";
 
 export interface ArchitectureNode {
   id: string;
@@ -47,13 +61,18 @@ export interface PortfolioProject {
   category: string;
   systemBadge: string;
   statusLabel: string;
+  statusKind: ProjectStatusKind;
+  repoVisibility: RepoVisibility;
+  deploymentVisibility: DeploymentVisibility;
   period: string;
+  problemLine: string;
+  builtLine: string;
   summary: string;
   depthDescriptions: Record<TechnicalDepth, string>;
   stack: string[];
   highlights: string[];
   caveat: string;
-  repoUrl: string;
+  repoUrl?: string;
   demoUrl?: string;
   releaseUrl?: string;
   includeSoftwareSchema?: boolean;
@@ -65,15 +84,198 @@ export interface PortfolioProject {
 
 export const projects: PortfolioProject[] = [
   {
-    slug: "contextos",
+    slug: "giggle-gallery",
     index: "01",
+    name: "Giggle Gallery",
+    tier: "featured",
+    isFlagship: true,
+    category: "Full-Stack Art Marketplace",
+    systemBadge: "FULL-STACK MARKETPLACE",
+    statusLabel: "DEPLOYED MVP · TEST-MODE PAYMENTS",
+    statusKind: "LIVE",
+    repoVisibility: "public",
+    deploymentVisibility: "public-live",
+    period: "2026",
+    problemLine:
+      "Client-heavy marketplace prototypes often trust browser price totals, expose unmoderated uploads, or oversell limited editions during concurrent checkout retries.",
+    builtLine:
+      "Engineered a role-scoped Next.js + Neon PostgreSQL art marketplace with UUID Vercel Blob upload intents, single-edition auctions, and an idempotent Razorpay test-mode checkout finalizer.",
+    summary:
+      "Full-stack art marketplace with buyer, seller, and admin roles, Auth.js authentication, server-scoped Blob uploads, moderation queues, auctions, and idempotent Razorpay test-mode checkout.",
+    depthDescriptions: {
+      brief:
+        "Curated art marketplace where buyers discover works by mood, approved sellers upload and fulfill orders, and admins moderate listings.",
+      systems:
+        "Next.js App Router + Neon PostgreSQL (Drizzle ORM) enforcing published-only public queries, short-lived Vercel Blob upload intents, and integer-paise checkout.",
+      deep:
+        "Unifies same-origin browser payment verification and raw-body Razorpay webhooks behind one row-locked PostgreSQL finalizer (`FOR UPDATE` pattern) that decrements stock conditionally or records conflict refunds.",
+    },
+    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Razorpay"],
+    highlights: [
+      "Server-owned role boundaries for Buyer, Seller, and Admin workflows",
+      "UUID-scoped Vercel Blob upload intents (MIME allowlist, 12 MB limit, seller prefix)",
+      "Shared idempotent payment finalizer across browser callbacks and raw-body webhooks",
+      "Single-edition auction module with row-locked append-only bids & 24h settlement",
+    ],
+    caveat:
+      "Payments run strictly in Razorpay test mode; live merchant onboarding and production ₹1 payment gates remain unexecuted.",
+    repoUrl: "https://github.com/Sachinkanna07/Giggle-Gallery",
+    demoUrl: "https://giggle-gallery-pi.vercel.app",
+    includeSoftwareSchema: true,
+    labAnchor: "/systems#giggle-gallery-lab",
+    labLabel: "Open Marketplace Demo",
+    screenshots: [
+      {
+        src: "/images/projects/giggle-gallery/marketplace-home.png",
+        caption: "Live Giggle Gallery marketplace storefront and mood-driven art discovery grid",
+        alt: "Giggle Gallery live marketplace homepage",
+      },
+      {
+        src: "/images/projects/giggle-gallery/artwork-detail.png",
+        caption: "Artwork detail view with pricing, edition availability, and cart actions",
+        alt: "Giggle Gallery artwork detail page",
+      },
+      {
+        src: "/images/projects/giggle-gallery/midnight-tide.png",
+        caption: "Seeded artwork asset ('Midnight Tide') from repository public/",
+        alt: "Midnight Tide sample artwork from Giggle Gallery",
+      },
+      {
+        src: "/images/projects/giggle-gallery/blue-thread.png",
+        caption: "Seeded artwork asset ('Blue Thread') from repository public/",
+        alt: "Blue Thread sample artwork from Giggle Gallery",
+      },
+    ],
+    caseStudy: {
+      overview:
+        "Giggle Gallery is a production-oriented art marketplace MVP built with Next.js App Router, Drizzle ORM, and Neon PostgreSQL. It pairs mood-driven discovery with persistent favorites/carts, moderated seller publishing, test-mode Razorpay checkout, and fulfillment.",
+      problem:
+        "Client-heavy marketplace prototypes often trust browser totals, expose unmoderated images, or oversell limited-edition works during concurrent checkout or duplicate webhook retries.",
+      solution:
+        "Enforced server-owned identity, published-only catalog boundaries, seller-scoped Vercel Blob upload tokens, and a unified PostgreSQL-locked payment finalizer shared by browser callbacks and webhooks.",
+      architectureSummary:
+        "Next.js Server Components & Route Handlers backed by Auth.js Google OAuth, Neon PostgreSQL + Drizzle ORM, Vercel Blob upload authorization, Razorpay test-mode orders/webhooks, and Resend email verification.",
+      dataFlow: [
+        "1. Visitor filters published catalog via URL-encoded query parameters",
+        "2. Approved seller requests UUID upload intent -> uploads directly to Vercel Blob",
+        "3. Admin reviews submission -> artwork transitions to PUBLISHED",
+        "4. Buyer checkout recalculates exact integer paise total from PostgreSQL",
+        "5. Signed Razorpay callback or verified raw-body webhook triggers shared finalizer",
+        "6. Locked payment row conditionally decrements stock and updates seller payout/order",
+      ],
+      architectureNodes: [
+        {
+          id: "ui",
+          label: "Next.js App Router",
+          sublabel: "Buyer / Seller / Admin",
+          layer: "client",
+          responsibility: "Renders catalog, persistent cart, auctions, and role dashboards without exposing private admin or seller revenue fields.",
+        },
+        {
+          id: "auth",
+          label: "Auth.js Role Guard",
+          sublabel: "Session + Status Check",
+          layer: "core",
+          responsibility: "Derives user/seller IDs strictly from verified server sessions and rechecks active account status on writes.",
+        },
+        {
+          id: "finalizer",
+          label: "Checkout & Finalizer",
+          sublabel: "Idempotent Paise Logic",
+          layer: "core",
+          responsibility: "Computes authoritative prices in integer paise and reconciles callback/webhook completion once per payment.",
+        },
+        {
+          id: "db",
+          label: "Neon PostgreSQL",
+          sublabel: "Drizzle + Row Locks",
+          layer: "data",
+          responsibility: "Stores users, artworks, upload intents, orders, payments, auction bids, and durable webhook event claims.",
+        },
+        {
+          id: "blob",
+          label: "Vercel Blob",
+          sublabel: "Scoped Upload Intents",
+          layer: "external",
+          responsibility: "Accepts JPG/PNG/WebP uploads up to 12 MB only for the exact server-issued seller pathname.",
+        },
+        {
+          id: "razorpay",
+          label: "Razorpay (Test)",
+          sublabel: "Orders + Webhooks",
+          layer: "external",
+          responsibility: "Creates test-mode provider orders and delivers HMAC-signed payment/webhook verification payloads.",
+        },
+      ],
+      architectureEdges: [
+        { from: "ui", to: "auth", label: "session" },
+        { from: "auth", to: "finalizer", label: "authorized" },
+        { from: "finalizer", to: "db", label: "locked tx" },
+        { from: "ui", to: "blob", label: "upload token" },
+        { from: "razorpay", to: "finalizer", label: "HMAC webhook" },
+      ],
+      technologyDetails: [
+        {
+          area: "App & Security",
+          stack: "Next.js App Router, TypeScript, Auth.js, CSP headers",
+          rationale: "Keeps unpublished items and internal moderation metadata strictly on the server.",
+        },
+        {
+          area: "Database & Money",
+          stack: "Neon PostgreSQL, Drizzle ORM, Integer Paise",
+          rationale: "Prevents floating-point rounding bugs and supports transactional row locks on inventory and auctions.",
+        },
+      ],
+      keyFeatures: [
+        "Multi-facet URL-restorable search (mood, style, medium, color, year, price, sort).",
+        "Guarded Blob upload intents tied to seller account, MIME allowlist, and expiry.",
+        "Single-edition auctions with append-only row-locked bids and 24-hour winner checkout.",
+        "Least-privilege seller fulfillment preventing cross-seller or backward status jumps.",
+      ],
+      myImplementation: [
+        "Designed the PostgreSQL/Drizzle schema for seller onboarding, upload intents, orders, payouts, and auctions.",
+        "Unified browser signature verification and raw-body Razorpay webhooks behind one idempotent finalization service.",
+        "Wrote Vitest suites covering pricing, signature verification, webhook deduplication, and cart unavailable states.",
+      ],
+      challenges: [
+        {
+          challenge: "Simultaneous browser callback and webhook delivery",
+          resolution: "Claimed durable webhook event IDs and locked the payment record so duplicate completions return the confirmed order without double-decrementing stock.",
+        },
+        {
+          challenge: "Rejected or sold-out artworks inside existing buyer carts",
+          resolution: "Retained unavailable cart history with clear explanations and removal controls instead of crashing checkout.",
+        },
+      ],
+      tradeOffs: [
+        "Order-level fulfillment blocks transitions on mixed-seller orders rather than mutating another seller's line item.",
+        "Visible-tab polling for auction detail instead of WebSockets simplifies serverless hosting while keeping server clocks authoritative.",
+      ],
+      testingAndResults: [
+        "Verified via Vitest unit suites, TypeScript, ESLint, production `next build`, and Vercel deployment (`giggle-gallery-pi.vercel.app`).",
+      ],
+      limitationsAndNextSteps: [
+        "Operates in Razorpay test mode; no user count, revenue, or live payment completion is claimed.",
+      ],
+    },
+  },
+  {
+    slug: "contextos",
+    index: "02",
     name: "ContextOS",
     tier: "featured",
     isFlagship: true,
     category: "Local-First AI Memory & Retrieval Runtime",
     systemBadge: "AI MEMORY ENGINE",
     statusLabel: "PRERELEASE · v1.0.0-rc4",
+    statusKind: "LOCAL",
+    repoVisibility: "public",
+    deploymentVisibility: "local-only",
     period: "2026",
+    problemLine:
+      "Long LLM conversation histories waste context tokens, re-inject stale or contradictory facts, and lock personal knowledge inside vendor clouds without inspectable retrieval.",
+    builtLine:
+      "Built a local-first Python + SQLite v7 memory runtime with secret scanning, slot-key temporal resolution, hybrid BM25 + dense RRF retrieval, knapsack context compilation, and STDIO MCP tools.",
     summary:
       "Local-first, model-independent AI memory runtime with temporal lifecycle tracking, privacy scanning, hybrid BM25 + dense retrieval, token-aware context compilation, CLI, FastAPI daemon, and optional STDIO MCP server.",
     depthDescriptions: {
@@ -237,306 +439,127 @@ export const projects: PortfolioProject[] = [
     },
   },
   {
-    slug: "giggle-gallery",
-    index: "02",
-    name: "Giggle Gallery",
+    slug: "kish",
+    index: "03",
+    name: "KISH",
     tier: "featured",
     isFlagship: true,
-    category: "Full-Stack Art Marketplace",
-    systemBadge: "FULL-STACK MARKETPLACE",
-    statusLabel: "DEPLOYED MVP · TEST-MODE PAYMENTS",
+    category: "Bilingual Agricultural Procurement Platform",
+    systemBadge: "PROCUREMENT SYSTEM",
+    statusLabel: "INTERACTIVE DEMO · TAMIL / ENGLISH",
+    statusKind: "LIVE",
+    repoVisibility: "public",
+    deploymentVisibility: "public-live",
     period: "2026",
+    problemLine:
+      "Paper-based agricultural collection centers create opaque wait queues, language barriers for regional farmers, and error-prone crop grading calculations.",
+    builtLine:
+      "Built a bilingual (English / தமிழ்) React + TypeScript procurement state machine enforcing sequential crop booking, weighbridge grading, and itemized digital receipt generation.",
     summary:
-      "Full-stack art marketplace with buyer, seller, and admin roles, Auth.js authentication, server-scoped Blob uploads, moderation queues, auctions, and idempotent Razorpay test-mode checkout.",
+      "Bilingual (English / தமிழ்) agricultural procurement demonstration supporting farmer crop booking, collection center queue progression, weight and grading capture, and digital receipt issuance.",
     depthDescriptions: {
       brief:
-        "Curated art marketplace where buyers discover works by mood, approved sellers upload and fulfill orders, and admins moderate listings.",
+        "Helps farmers and procurement operators book crop drop-off slots, track weighbridge queues, record quality grades, and generate receipts in English or Tamil.",
       systems:
-        "Next.js App Router + Neon PostgreSQL (Drizzle ORM) enforcing published-only public queries, short-lived Vercel Blob upload intents, and integer-paise checkout.",
+        "React + TypeScript state machine modeling sequential procurement transitions (Registered -> Booked -> Weighed & Graded -> Receipt Issued) with bilingual UI dictionary mapping.",
       deep:
-        "Unifies same-origin browser payment verification and raw-body Razorpay webhooks behind one row-locked PostgreSQL finalizer (`FOR UPDATE` pattern) that decrements stock conditionally or records conflict refunds.",
+        "Strict TypeScript discriminated state transitions prevent skipping weighbridge grading before receipt issuance while storing simulated procurement records locally for zero-backend demonstration.",
     },
-    stack: ["Next.js", "TypeScript", "PostgreSQL", "Drizzle ORM", "Razorpay"],
+    stack: ["React", "TypeScript", "Tailwind CSS"],
     highlights: [
-      "Server-owned role boundaries for Buyer, Seller, and Admin workflows",
-      "UUID-scoped Vercel Blob upload intents (MIME allowlist, 12 MB limit, seller prefix)",
-      "Shared idempotent payment finalizer across browser callbacks and raw-body webhooks",
-      "Single-edition auction module with row-locked append-only bids & 24h settlement",
+      "Bilingual English / தமிழ் (Tamil) UI tailored for regional procurement accessibility",
+      "End-to-end slot booking, queue tracking, weight/moisture grading, and receipt generation",
     ],
     caveat:
-      "Payments run strictly in Razorpay test mode; live merchant onboarding and production ₹1 payment gates remain unexecuted.",
-    repoUrl: "https://github.com/Sachinkanna07/Giggle-Gallery",
-    demoUrl: "https://giggle-gallery-pi.vercel.app",
+      "Live demo operates on local device/browser state with simulated procurement operations.",
+    repoUrl: "https://github.com/Sachinkanna07/Kish",
+    demoUrl: "https://kish-app.vercel.app",
     includeSoftwareSchema: true,
-    labAnchor: "/systems#giggle-gallery-lab",
-    labLabel: "Open Marketplace Demo",
+    labAnchor: "/systems#kish-lab",
+    labLabel: "Open KISH Bilingual Lab",
     screenshots: [
       {
-        src: "/images/projects/giggle-gallery/midnight-tide.png",
-        caption: "Seeded artwork asset ('Midnight Tide') from repository public/",
-        alt: "Midnight Tide sample artwork from Giggle Gallery",
+        src: "/images/projects/kish/procurement-en.png",
+        caption: "KISH English procurement workflow covering crop slot booking, queue tracking, and grading",
+        alt: "KISH agricultural procurement interface in English",
       },
       {
-        src: "/images/projects/giggle-gallery/blue-thread.png",
-        caption: "Seeded artwork asset ('Blue Thread') from repository public/",
-        alt: "Blue Thread sample artwork from Giggle Gallery",
+        src: "/images/projects/kish/procurement-ta.png",
+        caption: "KISH Tamil (தமிழ்) bilingual procurement workflow with localized grading and digital receipts",
+        alt: "KISH agricultural procurement interface in Tamil",
       },
     ],
     caseStudy: {
       overview:
-        "Giggle Gallery is a production-oriented art marketplace MVP built with Next.js App Router, Drizzle ORM, and Neon PostgreSQL. It pairs mood-driven discovery with persistent favorites/carts, moderated seller publishing, test-mode Razorpay checkout, and fulfillment.",
+        "KISH is a bilingual (English / தமிழ்) agricultural procurement workflow prototype demonstrating transparent slot booking, collection queue visibility, weight/quality grading, and itemized receipts.",
       problem:
-        "Client-heavy marketplace prototypes often trust browser totals, expose unmoderated images, or oversell limited-edition works during concurrent checkout or duplicate webhook retries.",
+        "Paper-based crop intake at collection centers leads to unpredictable wait queues, language barriers, and opaque grading/payout calculations.",
       solution:
-        "Enforced server-owned identity, published-only catalog boundaries, seller-scoped Vercel Blob upload tokens, and a unified PostgreSQL-locked payment finalizer shared by browser callbacks and webhooks.",
+        "Built a responsive bilingual React + TypeScript interface guiding farmers and operators step-by-step from crop booking through weighbridge grading and receipt export.",
       architectureSummary:
-        "Next.js Server Components & Route Handlers backed by Auth.js Google OAuth, Neon PostgreSQL + Drizzle ORM, Vercel Blob upload authorization, Razorpay test-mode orders/webhooks, and Resend email verification.",
+        "Client-side React + TypeScript workflow state engine with bilingual translation dictionaries and simulated local storage.",
       dataFlow: [
-        "1. Visitor filters published catalog via URL-encoded query parameters",
-        "2. Approved seller requests UUID upload intent -> uploads directly to Vercel Blob",
-        "3. Admin reviews submission -> artwork transitions to PUBLISHED",
-        "4. Buyer checkout recalculates exact integer paise total from PostgreSQL",
-        "5. Signed Razorpay callback or verified raw-body webhook triggers shared finalizer",
-        "6. Locked payment row conditionally decrements stock and updates seller payout/order",
+        "1. Select interface language (English / தமிழ்)",
+        "2. Register farmer & select crop variety + estimated quintals",
+        "3. Book procurement slot & enter active center queue",
+        "4. Record measured weight, moisture %, and quality grade (A/B/C)",
+        "5. Compute estimated value and generate itemized procurement receipt",
       ],
       architectureNodes: [
         {
-          id: "ui",
-          label: "Next.js App Router",
-          sublabel: "Buyer / Seller / Admin",
+          id: "i18n",
+          label: "Bilingual UI Layer",
+          sublabel: "English / தமிழ் Toggle",
           layer: "client",
-          responsibility: "Renders catalog, persistent cart, auctions, and role dashboards without exposing private admin or seller revenue fields.",
+          responsibility: "Switches all field labels, crop terms, status stages, and receipt headers cleanly between English and Tamil.",
         },
         {
-          id: "auth",
-          label: "Auth.js Role Guard",
-          sublabel: "Session + Status Check",
+          id: "sm",
+          label: "Workflow State Engine",
+          sublabel: "Booking -> Queue -> Grade",
           layer: "core",
-          responsibility: "Derives user/seller IDs strictly from verified server sessions and rechecks active account status on writes.",
+          responsibility: "Enforces sequential procurement stages and validates weight/moisture inputs before receipt generation.",
         },
         {
-          id: "finalizer",
-          label: "Checkout & Finalizer",
-          sublabel: "Idempotent Paise Logic",
-          layer: "core",
-          responsibility: "Computes authoritative prices in integer paise and reconciles callback/webhook completion once per payment.",
-        },
-        {
-          id: "db",
-          label: "Neon PostgreSQL",
-          sublabel: "Drizzle + Row Locks",
+          id: "store",
+          label: "Local Demo Store",
+          sublabel: "Simulated Records",
           layer: "data",
-          responsibility: "Stores users, artworks, upload intents, orders, payments, auction bids, and durable webhook event claims.",
-        },
-        {
-          id: "blob",
-          label: "Vercel Blob",
-          sublabel: "Scoped Upload Intents",
-          layer: "external",
-          responsibility: "Accepts JPG/PNG/WebP uploads up to 12 MB only for the exact server-issued seller pathname.",
-        },
-        {
-          id: "razorpay",
-          label: "Razorpay (Test)",
-          sublabel: "Orders + Webhooks",
-          layer: "external",
-          responsibility: "Creates test-mode provider orders and delivers HMAC-signed payment/webhook verification payloads.",
+          responsibility: "Maintains simulated queue tickets and receipts strictly in browser memory/storage.",
         },
       ],
       architectureEdges: [
-        { from: "ui", to: "auth", label: "session" },
-        { from: "auth", to: "finalizer", label: "authorized" },
-        { from: "finalizer", to: "db", label: "locked tx" },
-        { from: "ui", to: "blob", label: "upload token" },
-        { from: "razorpay", to: "finalizer", label: "HMAC webhook" },
+        { from: "i18n", to: "sm" },
+        { from: "sm", to: "store" },
       ],
       technologyDetails: [
         {
-          area: "App & Security",
-          stack: "Next.js App Router, TypeScript, Auth.js, CSP headers",
-          rationale: "Keeps unpublished items and internal moderation metadata strictly on the server.",
-        },
-        {
-          area: "Database & Money",
-          stack: "Neon PostgreSQL, Drizzle ORM, Integer Paise",
-          rationale: "Prevents floating-point rounding bugs and supports transactional row locks on inventory and auctions.",
+          area: "Frontend & Types",
+          stack: "React, TypeScript, Tailwind CSS",
+          rationale: "Type-safe state transitions and fast responsive mobile layout for field/center use.",
         },
       ],
       keyFeatures: [
-        "Multi-facet URL-restorable search (mood, style, medium, color, year, price, sort).",
-        "Guarded Blob upload intents tied to seller account, MIME allowlist, and expiry.",
-        "Single-edition auctions with append-only row-locked bids and 24-hour winner checkout.",
-        "Least-privilege seller fulfillment preventing cross-seller or backward status jumps.",
+        "Live English / Tamil bilingual interface.",
+        "Crop booking, queue progression, grading calculation, and receipt preview.",
       ],
       myImplementation: [
-        "Designed the PostgreSQL/Drizzle schema for seller onboarding, upload intents, orders, payouts, and auctions.",
-        "Unified browser signature verification and raw-body Razorpay webhooks behind one idempotent finalization service.",
-        "Wrote Vitest suites covering pricing, signature verification, webhook deduplication, and cart unavailable states.",
+        "Designed the procurement workflow state machine and bilingual dictionary structure, deployed at `kish-app.vercel.app`.",
       ],
       challenges: [
         {
-          challenge: "Simultaneous browser callback and webhook delivery",
-          resolution: "Claimed durable webhook event IDs and locked the payment record so duplicate completions return the confirmed order without double-decrementing stock.",
-        },
-        {
-          challenge: "Rejected or sold-out artworks inside existing buyer carts",
-          resolution: "Retained unavailable cart history with clear explanations and removal controls instead of crashing checkout.",
+          challenge: "Keeping bilingual agricultural labels concise on mobile viewports",
+          resolution: "Structured compact step cards and clear numeric badges across both scripts.",
         },
       ],
       tradeOffs: [
-        "Order-level fulfillment blocks transitions on mixed-seller orders rather than mutating another seller's line item.",
-        "Visible-tab polling for auction detail instead of WebSockets simplifies serverless hosting while keeping server clocks authoritative.",
+        "Local browser state vs remote backend: enables instant offline-friendly demonstration while deferring weighbridge hardware and payout APIs.",
       ],
       testingAndResults: [
-        "Verified via Vitest unit suites, TypeScript, ESLint, production `next build`, and Vercel deployment (`giggle-gallery-pi.vercel.app`).",
+        "Deployed interactive demo at `kish-app.vercel.app`.",
       ],
       limitationsAndNextSteps: [
-        "Operates in Razorpay test mode; no user count, revenue, or live payment completion is claimed.",
-      ],
-    },
-  },
-  {
-    slug: "agentshield",
-    index: "03",
-    name: "AgentShield",
-    tier: "featured",
-    isFlagship: true,
-    category: "AI Agent Security Control Plane",
-    systemBadge: "AGENT SECURITY",
-    statusLabel: "DEVELOPMENT PROTOTYPE",
-    period: "2026",
-    summary:
-      "Deterministic AI agent security gateway prototype evaluating tool requests through a 7-stage server pipeline: identity, policy rules, risk scoring, advisory Gemini scan, human approval gates, and redacted audit trails.",
-    depthDescriptions: {
-      brief:
-        "Acts as a security checkpoint between autonomous AI agents and tools—allowing safe reads, blocking restricted access, and pausing risky actions for human sign-off.",
-      systems:
-        "Express + PostgreSQL (Prisma) gateway exposing POST /api/v1/actions/execute with SSE telemetry, sliding-window rate limits, 300s single-use approval tokens, and regex audit sanitization.",
-      deep:
-        "Isolates Gemini Flash strictly as an advisory signal beneath deterministic PolicyVersion capability rules: if the LLM fails or passes an injection, hard server policy rules still fail-closed without crashing.",
-    },
-    stack: ["React", "TypeScript", "Express", "PostgreSQL", "Prisma"],
-    highlights: [
-      "Default-deny 7-stage evaluation pipeline (`ALLOW`, `APPROVAL_REQUIRED`, `BLOCK`)",
-      "Deterministic Policy Engine strictly overrules advisory Gemini Flash signals",
-      "Single-use 300s cryptographic approval tokens (`tok_live_...`) with `409` anti-replay",
-      "Mandatory regex PII/secret redaction before PostgreSQL audit writes and SSE streams",
-    ],
-    caveat:
-      "Development prototype routing allowed actions to safe local mock/sandbox tools rather than live production SaaS APIs.",
-    repoUrl: "https://github.com/Sachinkanna07/AgentShield",
-    includeSoftwareSchema: true,
-    labAnchor: "/systems#agentshield-lab",
-    labLabel: "Open Policy Lab",
-    caseStudy: {
-      overview:
-        "AgentShield is an AI agent security gateway prototype built to govern autonomous tool invocations. No AI agent talks directly to backend tools—every request passes through server-side identity, schema, policy, risk, human-gate, and audit stages.",
-      problem:
-        "Agents given database, email, or code tools face prompt injection and unintended destructive mutations. Prompt-only guardrails inside the LLM are non-deterministic and can be bypassed.",
-      solution:
-        "Built a non-bypassable server proxy where deterministic policy rules always overrule advisory LLM checks, high-blast-radius calls pause for 300s single-use human approval, and every payload is redacted before audit storage.",
-      architectureSummary:
-        "React control plane frontend (view-only SSE telemetry + approval queue) paired with an Express/TypeScript API gateway, deterministic Policy Engine, Gemini Flash advisory scanner, Prisma/PostgreSQL audit log, and mock tool proxy.",
-      dataFlow: [
-        "1. Agent submits POST /api/v1/actions/execute with Bearer key & arguments",
-        "2. Gateway verifies workspace tenant, rate limit & JSON schema",
-        "3. Deterministic Policy Engine checks agent-tool capability bounds",
-        "4. Risk Engine + advisory Gemini scan score payload sensitivity (0–100)",
-        "5. Decision Router emits ALLOW, APPROVAL_REQUIRED (300s queue), or BLOCK",
-        "6. Redaction Engine strips secrets/PII before PostgreSQL & SSE logging",
-      ],
-      architectureNodes: [
-        {
-          id: "agent",
-          label: "AI Agent Client",
-          sublabel: "Bearer Key (sh_live_)",
-          layer: "client",
-          responsibility: "Submits structured tool call intentions; holds zero direct credentials for downstream tools.",
-        },
-        {
-          id: "gateway",
-          label: "Security Gateway",
-          sublabel: "Auth & Schema Check",
-          layer: "core",
-          responsibility: "Authenticates workspace bearer keys, enforces sliding-window rate limits, and rejects unknown tools (`401`/`403`).",
-        },
-        {
-          id: "policy",
-          label: "Policy Engine",
-          sublabel: "Deterministic Authority",
-          layer: "core",
-          responsibility: "Evaluates active workspace rules (`PolicyVersion`) and strictly overrules all advisory model outputs.",
-        },
-        {
-          id: "advisor",
-          label: "Risk & LLM Advisor",
-          sublabel: "0–100 + Gemini Scan",
-          layer: "external",
-          responsibility: "Computes risk heuristics and runs optional Gemini prompt-injection scan; degrades safely if unreachable.",
-        },
-        {
-          id: "human",
-          label: "Approval Queue",
-          sublabel: "300s Single-Use Token",
-          layer: "core",
-          responsibility: "Holds high-risk calls with countdown expiration and atomic single-use confirmation (`409` on replay).",
-        },
-        {
-          id: "audit",
-          label: "Redaction & Audit",
-          sublabel: "Postgres + SSE",
-          layer: "data",
-          responsibility: "Replaces secrets/PII with `[REDACTED_*]` markers before committing immutable PostgreSQL audit records.",
-        },
-      ],
-      architectureEdges: [
-        { from: "agent", to: "gateway" },
-        { from: "gateway", to: "policy" },
-        { from: "policy", to: "advisor" },
-        { from: "advisor", to: "human", label: "if gated" },
-        { from: "advisor", to: "audit", label: "decision" },
-      ],
-      technologyDetails: [
-        {
-          area: "Control Plane UI",
-          stack: "React 18, TypeScript, Vite, Tailwind CSS, SSE",
-          rationale: "Streams live decisions and approval timers with zero security enforcement in client JS.",
-        },
-        {
-          area: "Gateway & Audit",
-          stack: "Node.js, Express, TypeScript, PostgreSQL, Prisma",
-          rationale: "ACID audit trail integrity, tenant foreign keys, and atomic token invalidation.",
-        },
-      ],
-      keyFeatures: [
-        "Default-deny posture for unregistered agents, unknown tools, or unmatched policies.",
-        "Fail-safe advisory isolation: Gemini outages degrade to deterministic rules instead of failing open.",
-        "Atomic 300s single-use approval tokens preventing replay attacks.",
-        "Automated regex redaction prior to PostgreSQL storage and SSE broadcasting.",
-      ],
-      myImplementation: [
-        "Architected the 7-stage evaluation flow and strict separation between deterministic rules and advisory LLM signals.",
-        "Modeled the Prisma schema for workspaces, policy versions, approval tokens, and redacted audit events.",
-      ],
-      challenges: [
-        {
-          challenge: "Preventing LLM API latency or errors from halting or bypassing enforcement",
-          resolution: "Wrapped advisory Gemini scans with safe timeouts so deterministic rules always govern execution.",
-        },
-        {
-          challenge: "Eliminating duplicate approval execution",
-          resolution: "Invalidated `tok_live_...` tokens inside the approval decision transaction and logged replay attempts.",
-        },
-      ],
-      tradeOffs: [
-        "Deterministic rule supremacy over ML-only moderation: trades fuzzy flexibility for predictable, auditable fail-closed gates.",
-        "Mock downstream tools in prototype scope: prevents real destructive execution while proving gateway mechanics.",
-      ],
-      testingAndResults: [
-        "Verified gateway pipeline, policy decisions, approval countdowns, and audit redaction locally with simulated tools.",
-      ],
-      limitationsAndNextSteps: [
-        "Prototype targets mock local handlers (`mock DB`, `mock email`, `mock git`) rather than production SaaS APIs.",
+        "Simulated demo only; real deployment requires authenticated center operator accounts, database persistence, and payment rails.",
       ],
     },
   },
@@ -549,7 +572,14 @@ export const projects: PortfolioProject[] = [
     category: "Android Campus Application",
     systemBadge: "ANDROID APPLICATION",
     statusLabel: "PROTOTYPE · EMULATOR VERIFIED",
+    statusKind: "ANDROID",
+    repoVisibility: "public",
+    deploymentVisibility: "android-build",
     period: "2026",
+    problemLine:
+      "Campus timetables, department notices, event passes, canteen orders, and bus updates live across fragmented chats and PDFs without unified role-scoped state.",
+    builtLine:
+      "Engineered a native Kotlin & Jetpack Compose Android platform across 7 Firebase custom-claim workspaces backed by transactional Node 22 Cloud Functions and locked-down Firestore rules.",
     summary:
       "Native Kotlin & Jetpack Compose campus platform unifying student timetables, academic overrides, notices, event QR tickets, canteen food orders, mess passes, and campus bus tracking.",
     depthDescriptions: {
@@ -695,108 +725,153 @@ export const projects: PortfolioProject[] = [
     },
   },
   {
-    slug: "kish",
+    slug: "agentshield",
     index: "05",
-    name: "KISH",
+    name: "AgentShield",
     tier: "product",
     isFlagship: true,
-    category: "Bilingual Agricultural Procurement Platform",
-    systemBadge: "PROCUREMENT SYSTEM",
-    statusLabel: "INTERACTIVE DEMO · TAMIL / ENGLISH",
+    category: "AI Agent Security Control Plane",
+    systemBadge: "AGENT SECURITY",
+    statusLabel: "DEVELOPMENT PROTOTYPE",
+    statusKind: "PROTOTYPE",
+    repoVisibility: "private",
+    deploymentVisibility: "none",
     period: "2026",
+    problemLine:
+      "Autonomous AI agents with direct tool credentials risk destructive mutations, prompt-injection bypasses, and unredacted secret leaks in audit logs.",
+    builtLine:
+      "Architected a 7-stage Express + Prisma/PostgreSQL security gateway where deterministic policy rules overrule advisory Gemini scans, enforce 300s single-use approval tokens, and redact PII/secrets before logging.",
     summary:
-      "Bilingual (English / தமிழ்) agricultural procurement demonstration supporting farmer crop booking, collection center queue progression, weight and grading capture, and digital receipt issuance.",
+      "Deterministic AI agent security gateway prototype evaluating tool requests through a 7-stage server pipeline: identity, policy rules, risk scoring, advisory Gemini scan, human approval gates, and redacted audit trails.",
     depthDescriptions: {
       brief:
-        "Helps farmers and procurement operators book crop drop-off slots, track weighbridge queues, record quality grades, and generate receipts in English or Tamil.",
+        "Acts as a security checkpoint between autonomous AI agents and tools—allowing safe reads, blocking restricted access, and pausing risky actions for human sign-off.",
       systems:
-        "React + TypeScript state machine modeling sequential procurement transitions (Registered -> Booked -> Weighed & Graded -> Receipt Issued) with bilingual UI dictionary mapping.",
+        "Express + PostgreSQL (Prisma) gateway exposing POST /api/v1/actions/execute with SSE telemetry, sliding-window rate limits, 300s single-use approval tokens, and regex audit sanitization.",
       deep:
-        "Strict TypeScript discriminated state transitions prevent skipping weighbridge grading before receipt issuance while storing simulated procurement records locally for zero-backend demonstration.",
+        "Isolates Gemini Flash strictly as an advisory signal beneath deterministic PolicyVersion capability rules: if the LLM fails or passes an injection, hard server policy rules still fail-closed without crashing.",
     },
-    stack: ["React", "TypeScript", "Tailwind CSS"],
+    stack: ["React", "TypeScript", "Express", "PostgreSQL", "Prisma"],
     highlights: [
-      "Bilingual English / தமிழ் (Tamil) UI tailored for regional procurement accessibility",
-      "End-to-end slot booking, queue tracking, weight/moisture grading, and receipt generation",
+      "Default-deny 7-stage evaluation pipeline (`ALLOW`, `APPROVAL_REQUIRED`, `BLOCK`)",
+      "Deterministic Policy Engine strictly overrules advisory Gemini Flash signals",
+      "Single-use 300s cryptographic approval tokens (`tok_live_...`) with `409` anti-replay",
+      "Mandatory regex PII/secret redaction before PostgreSQL audit writes and SSE streams",
     ],
     caveat:
-      "Live demo operates on local device/browser state with simulated procurement operations.",
-    repoUrl: "https://github.com/Sachinkanna07/Kish",
-    demoUrl: "https://kish-app.vercel.app",
+      "Development prototype routing allowed actions to safe local mock/sandbox tools rather than live production SaaS APIs.",
     includeSoftwareSchema: true,
-    labAnchor: "/systems#kish-lab",
-    labLabel: "Open KISH Bilingual Lab",
+    labAnchor: "/systems#agentshield-lab",
+    labLabel: "Open Policy Lab",
     caseStudy: {
       overview:
-        "KISH is a bilingual (English / தமிழ்) agricultural procurement workflow prototype demonstrating transparent slot booking, collection queue visibility, weight/quality grading, and itemized receipts.",
+        "AgentShield is an AI agent security gateway prototype built to govern autonomous tool invocations. No AI agent talks directly to backend tools—every request passes through server-side identity, schema, policy, risk, human-gate, and audit stages.",
       problem:
-        "Paper-based crop intake at collection centers leads to unpredictable wait queues, language barriers, and opaque grading/payout calculations.",
+        "Agents given database, email, or code tools face prompt injection and unintended destructive mutations. Prompt-only guardrails inside the LLM are non-deterministic and can be bypassed.",
       solution:
-        "Built a responsive bilingual React + TypeScript interface guiding farmers and operators step-by-step from crop booking through weighbridge grading and receipt export.",
+        "Built a non-bypassable server proxy where deterministic policy rules always overrule advisory LLM checks, high-blast-radius calls pause for 300s single-use human approval, and every payload is redacted before audit storage.",
       architectureSummary:
-        "Client-side React + TypeScript workflow state engine with bilingual translation dictionaries and simulated local storage.",
+        "React control plane frontend (view-only SSE telemetry + approval queue) paired with an Express/TypeScript API gateway, deterministic Policy Engine, Gemini Flash advisory scanner, Prisma/PostgreSQL audit log, and mock tool proxy.",
       dataFlow: [
-        "1. Select interface language (English / தமிழ்)",
-        "2. Register farmer & select crop variety + estimated quintals",
-        "3. Book procurement slot & enter active center queue",
-        "4. Record measured weight, moisture %, and quality grade (A/B/C)",
-        "5. Compute estimated value and generate itemized procurement receipt",
+        "1. Agent submits POST /api/v1/actions/execute with Bearer key & arguments",
+        "2. Gateway verifies workspace tenant, rate limit & JSON schema",
+        "3. Deterministic Policy Engine checks agent-tool capability bounds",
+        "4. Risk Engine + advisory Gemini scan score payload sensitivity (0–100)",
+        "5. Decision Router emits ALLOW, APPROVAL_REQUIRED (300s queue), or BLOCK",
+        "6. Redaction Engine strips secrets/PII before PostgreSQL & SSE logging",
       ],
       architectureNodes: [
         {
-          id: "i18n",
-          label: "Bilingual UI Layer",
-          sublabel: "English / தமிழ் Toggle",
+          id: "agent",
+          label: "AI Agent Client",
+          sublabel: "Bearer Key (sh_live_)",
           layer: "client",
-          responsibility: "Switches all field labels, crop terms, status stages, and receipt headers cleanly between English and Tamil.",
+          responsibility: "Submits structured tool call intentions; holds zero direct credentials for downstream tools.",
         },
         {
-          id: "sm",
-          label: "Workflow State Engine",
-          sublabel: "Booking -> Queue -> Grade",
+          id: "gateway",
+          label: "Security Gateway",
+          sublabel: "Auth & Schema Check",
           layer: "core",
-          responsibility: "Enforces sequential procurement stages and validates weight/moisture inputs before receipt generation.",
+          responsibility: "Authenticates workspace bearer keys, enforces sliding-window rate limits, and rejects unknown tools (`401`/`403`).",
         },
         {
-          id: "store",
-          label: "Local Demo Store",
-          sublabel: "Simulated Records",
+          id: "policy",
+          label: "Policy Engine",
+          sublabel: "Deterministic Authority",
+          layer: "core",
+          responsibility: "Evaluates active workspace rules (`PolicyVersion`) and strictly overrules all advisory model outputs.",
+        },
+        {
+          id: "advisor",
+          label: "Risk & LLM Advisor",
+          sublabel: "0–100 + Gemini Scan",
+          layer: "external",
+          responsibility: "Computes risk heuristics and runs optional Gemini prompt-injection scan; degrades safely if unreachable.",
+        },
+        {
+          id: "human",
+          label: "Approval Queue",
+          sublabel: "300s Single-Use Token",
+          layer: "core",
+          responsibility: "Holds high-risk calls with countdown expiration and atomic single-use confirmation (`409` on replay).",
+        },
+        {
+          id: "audit",
+          label: "Redaction & Audit",
+          sublabel: "Postgres + SSE",
           layer: "data",
-          responsibility: "Maintains simulated queue tickets and receipts strictly in browser memory/storage.",
+          responsibility: "Replaces secrets/PII with `[REDACTED_*]` markers before committing immutable PostgreSQL audit records.",
         },
       ],
       architectureEdges: [
-        { from: "i18n", to: "sm" },
-        { from: "sm", to: "store" },
+        { from: "agent", to: "gateway" },
+        { from: "gateway", to: "policy" },
+        { from: "policy", to: "advisor" },
+        { from: "advisor", to: "human", label: "if gated" },
+        { from: "advisor", to: "audit", label: "decision" },
       ],
       technologyDetails: [
         {
-          area: "Frontend & Types",
-          stack: "React, TypeScript, Tailwind CSS",
-          rationale: "Type-safe state transitions and fast responsive mobile layout for field/center use.",
+          area: "Control Plane UI",
+          stack: "React 18, TypeScript, Vite, Tailwind CSS, SSE",
+          rationale: "Streams live decisions and approval timers with zero security enforcement in client JS.",
+        },
+        {
+          area: "Gateway & Audit",
+          stack: "Node.js, Express, TypeScript, PostgreSQL, Prisma",
+          rationale: "ACID audit trail integrity, tenant foreign keys, and atomic token invalidation.",
         },
       ],
       keyFeatures: [
-        "Live English / Tamil bilingual interface.",
-        "Crop booking, queue progression, grading calculation, and receipt preview.",
+        "Default-deny posture for unregistered agents, unknown tools, or unmatched policies.",
+        "Fail-safe advisory isolation: Gemini outages degrade to deterministic rules instead of failing open.",
+        "Atomic 300s single-use approval tokens preventing replay attacks.",
+        "Automated regex redaction prior to PostgreSQL storage and SSE broadcasting.",
       ],
       myImplementation: [
-        "Designed the procurement workflow state machine and bilingual dictionary structure, deployed at `kish-app.vercel.app`.",
+        "Architected the 7-stage evaluation flow and strict separation between deterministic rules and advisory LLM signals.",
+        "Modeled the Prisma schema for workspaces, policy versions, approval tokens, and redacted audit events.",
       ],
       challenges: [
         {
-          challenge: "Keeping bilingual agricultural labels concise on mobile viewports",
-          resolution: "Structured compact step cards and clear numeric badges across both scripts.",
+          challenge: "Preventing LLM API latency or errors from halting or bypassing enforcement",
+          resolution: "Wrapped advisory Gemini scans with safe timeouts so deterministic rules always govern execution.",
+        },
+        {
+          challenge: "Eliminating duplicate approval execution",
+          resolution: "Invalidated `tok_live_...` tokens inside the approval decision transaction and logged replay attempts.",
         },
       ],
       tradeOffs: [
-        "Local browser state vs remote backend: enables instant offline-friendly demonstration while deferring weighbridge hardware and payout APIs.",
+        "Deterministic rule supremacy over ML-only moderation: trades fuzzy flexibility for predictable, auditable fail-closed gates.",
+        "Mock downstream tools in prototype scope: prevents real destructive execution while proving gateway mechanics.",
       ],
       testingAndResults: [
-        "Deployed interactive demo at `kish-app.vercel.app`.",
+        "Verified gateway pipeline, policy decisions, approval countdowns, and audit redaction locally with simulated tools.",
       ],
       limitationsAndNextSteps: [
-        "Simulated demo only; real deployment requires authenticated center operator accounts, database persistence, and payment rails.",
+        "Prototype targets mock local handlers (`mock DB`, `mock email`, `mock git`) rather than production SaaS APIs.",
       ],
     },
   },
@@ -809,7 +884,14 @@ export const projects: PortfolioProject[] = [
     category: "Builder & Problem-Solving Platform Prototype",
     systemBadge: "WEB PROTOTYPE",
     statusLabel: "PROTOTYPE",
+    statusKind: "PROTOTYPE",
+    repoVisibility: "public",
+    deploymentVisibility: "sso-protected",
     period: "2025–2026",
+    problemLine:
+      "Student and indie portfolios often show isolated code demos without mapping deliverables to explicit problem requirements or iterative proof of work.",
+    builtLine:
+      "Prototyped a builder discovery platform featuring Zod-validated Project Passports, requirement coverage matrices, BuildLog timelines, and Playwright accessibility checks.",
     summary:
       "A platform concept connecting problem creators with builders through structured requirements, solution coverage, and BuildLogs.",
     depthDescriptions: {
@@ -894,7 +976,14 @@ export const projects: PortfolioProject[] = [
     category: "Urban Rooftop Farming Marketplace Concept",
     systemBadge: "CONCEPT + PATENT CONTEXT",
     statusLabel: "PROTOTYPE",
+    statusKind: "SOURCE",
+    repoVisibility: "private",
+    deploymentVisibility: "none",
     period: "2025",
+    problemLine:
+      "Aspiring urban growers lack accessible cultivation space while residential rooftops sit underutilized without structured discovery or booking.",
+    builtLine:
+      "Built a React + Python Flask + SQLite rooftop farming marketplace prototype with Authlib Google OAuth state/nonce verification and ORM listing/booking models.",
     summary:
       "A rooftop gardening marketplace concept connecting terrace owners with aspiring urban growers for space discovery and bookings.",
     depthDescriptions: {
@@ -908,7 +997,6 @@ export const projects: PortfolioProject[] = [
       "Associated with published Indian Patent Application 202541107144 A (team filing)",
     ],
     caveat: "Academic and prototype marketplace concept.",
-    repoUrl: "https://github.com/Sachinkanna07/TerraFarm",
     screenshots: [
       {
         src: "/images/projects/terrafarm/system-architecture.png",
@@ -1001,7 +1089,14 @@ export const projects: PortfolioProject[] = [
     category: "Academic Timetable & Conflict Detection",
     systemBadge: "SCHEDULING TOOL",
     statusLabel: "PROJECT",
+    statusKind: "PROTOTYPE",
+    repoVisibility: "private",
+    deploymentVisibility: "none",
     period: "2025",
+    problemLine:
+      "Manual spreadsheet timetabling in colleges frequently introduces double-booked classrooms, faculty overlaps, and broken multi-hour lab blocks.",
+    builtLine:
+      "Created a React grid UI and Python Flask conflict solver evaluating hard faculty, room, and student-batch collisions across single and contiguous lab periods.",
     summary:
       "A scheduling system considering faculty, classrooms, and student batches with automated collision checks.",
     depthDescriptions: {
@@ -1014,7 +1109,6 @@ export const projects: PortfolioProject[] = [
       "Hard-constraint collision detection across faculty, rooms, and student batches",
     ],
     caveat: "Academic scheduling utility prototype.",
-    repoUrl: "https://github.com/Sachinkanna07/Smart-Scheduler",
     caseStudy: {
       overview:
         "Smart Scheduler automates college timetable allocation across faculty, classrooms, and student batches while flagging conflicts.",
@@ -1085,7 +1179,14 @@ export const projects: PortfolioProject[] = [
     category: "Java Event & Seat Allocation App",
     systemBadge: "JAVA WEB APP",
     statusLabel: "PROJECT",
+    statusKind: "SOURCE",
+    repoVisibility: "public",
+    deploymentVisibility: "none",
     period: "2025",
+    problemLine:
+      "Ad-hoc campus sign-up forms cannot enforce live event seat caps or prevent over-allocation in relational registration records.",
+    builtLine:
+      "Implemented a Java Servlets + JSP MVC portal backed by MySQL and parameterized JDBC transactions to enforce real-time seat capacity on registration.",
     summary:
       "A Java-based registration application with MySQL database connectivity and transactional seat allocation.",
     depthDescriptions: {
@@ -1179,7 +1280,14 @@ export const projects: PortfolioProject[] = [
     category: "Symptom-Based Diagnostic App",
     systemBadge: "DIAGNOSTIC APP",
     statusLabel: "PROJECT",
+    statusKind: "PROTOTYPE",
+    repoVisibility: "private",
+    deploymentVisibility: "none",
     period: "2025",
+    problemLine:
+      "Growers often struggle to map overlapping leaf and stem symptoms to candidate plant diseases and actionable care steps.",
+    builtLine:
+      "Developed a React symptom-checker interface paired with a Python Flask scoring endpoint ranking candidate plant conditions by multi-symptom overlap.",
     summary:
       "A plant disease diagnosis application using Python, Flask, and React to match observed symptoms to candidate treatments.",
     depthDescriptions: {
@@ -1192,7 +1300,6 @@ export const projects: PortfolioProject[] = [
       "Multi-symptom lookup & ranked candidate disease matching with care recommendations",
     ],
     caveat: "Symptom-matching prototype; not an agronomic diagnostic substitute.",
-    repoUrl: "https://github.com/Sachinkanna07/Plant-Disease-Diagnosis",
     caseStudy: {
       overview:
         "A Python, Flask, and React web utility matching observed plant symptoms to ranked candidate diseases and treatment guidance.",
@@ -1263,7 +1370,14 @@ export const projects: PortfolioProject[] = [
     category: "Streamlit AI Q&A Application",
     systemBadge: "AI UTILITY",
     statusLabel: "PROJECT",
+    statusKind: "SOURCE",
+    repoVisibility: "public",
+    deploymentVisibility: "none",
     period: "2025",
+    problemLine:
+      "Needed a lightweight Python testbed for rapid Gemini API prompt iteration, revealing how stateless chat histories bloat context windows.",
+    builtLine:
+      "Built a Streamlit conversational Q&A prototype integrating the Gemini SDK with session-state turn tracking—the direct precursor to ContextOS.",
     summary:
       "A Streamlit-based AI chat application using Python and the Gemini API for rapid prompt experimentation.",
     depthDescriptions: {

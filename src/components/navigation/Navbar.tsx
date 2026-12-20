@@ -8,16 +8,16 @@ import { profile } from "@/data/profile";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
 
 const navItems = [
-  { label: "About", href: "/about" },
-  { label: "Systems", href: "/systems" },
   { label: "Projects", href: "/projects" },
+  { label: "Labs", href: "/systems" },
+  { label: "Experience", href: "/experience" },
   { label: "Journal", href: "/journal" },
   { label: "Resume", href: "/resume" },
   { label: "Contact", href: "/contact" },
 ];
 
 const mobileExtraItems = [
-  { label: "Experience", href: "/experience" },
+  { label: "About", href: "/about" },
   { label: "Credentials", href: "/credentials" },
 ];
 
@@ -54,7 +54,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`rounded-md px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                className={`whitespace-nowrap rounded-md px-2.5 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors lg:px-3 ${
                   active
                     ? "border border-[#263449] bg-[#121D2E] text-[#67E8F9]"
                     : "text-[#9AA9BD] hover:bg-[#0E1625] hover:text-[#F8FAFC]"

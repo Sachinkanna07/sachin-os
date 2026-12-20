@@ -2,8 +2,18 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, GitBranch, Table2 } from "lucide-react";
+import { GitBranch, Table2 } from "lucide-react";
 import { flagshipProjects, projects } from "@/data/projects";
+import { StatusBadge } from "@/components/projects/StatusBadge";
+import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
+
+const SECURITY_BOUNDARIES: Record<string, string> = {
+  "giggle-gallery": "Server Auth.js + signed Blob/Razorpay",
+  contextos: "PatternSecretScanner + loopback PID lock",
+  kish: "Client state machine (demo only)",
+  civora: "Firebase custom claims + Cloud Functions",
+  agentshield: "Default-deny proxy + deterministic policy",
+};
 
 const TECH_NODES = [
   "Python",
@@ -42,14 +52,15 @@ export function SystemsComparisonAndGraph() {
         </h2>
 
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#263449] font-mono text-[11px] uppercase text-[#67E8F9]">
                 <th className="py-3 pr-4">System</th>
+                <th className="py-3 pr-4">Status</th>
                 <th className="py-3 pr-4">Primary Domain</th>
                 <th className="py-3 pr-4">Persistence</th>
                 <th className="py-3 pr-4">Trust / Security Boundary</th>
-                <th className="py-3">Documented Scope</th>
+                <th className="py-3">Source &amp; Demo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#263449]/70 text-[#CBD5E1]">
@@ -63,6 +74,14 @@ export function SystemsComparisonAndGraph() {
                       {p.index} {p.name}
                     </Link>
                   </td>
+                  <td className="py-3 pr-4">
+                    <div className="flex flex-col items-start gap-1">
+                      <StatusBadge kind={p.statusKind} size="xs" />
+                      <span className="font-mono text-[10px] text-[#9AA9BD]">
+                        {p.statusLabel}
+                      </span>
+                    </div>
+                  </td>
                   <td className="py-3 pr-4">{p.category}</td>
                   <td className="py-3 pr-4 font-mono text-[11px]">
                     {p.stack.filter((s) =>
@@ -70,18 +89,15 @@ export function SystemsComparisonAndGraph() {
                     ).join(", ") || "Browser Demo State"}
                   </td>
                   <td className="py-3 pr-4 text-[#9AA9BD]">
-                    {p.slug === "contextos"
-                      ? "PatternSecretScanner + loopback PID lock"
-                      : p.slug === "giggle-gallery"
-                        ? "Server Auth.js + signed Blob/Razorpay"
-                        : p.slug === "agentshield"
-                          ? "Default-deny proxy + deterministic policy"
-                          : p.slug === "civora"
-                            ? "Firebase custom claims + Cloud Functions"
-                            : "Client state machine (demo only)"}
+                    {SECURITY_BOUNDARIES[p.slug] ?? "Scoped runtime boundary"}
                   </td>
-                  <td className="py-3 font-mono text-[11px] text-[#A78BFA]">
-                    {p.statusLabel}
+                  <td className="py-3">
+                    <ProjectActionBar
+                      project={p}
+                      variant="compact"
+                      hideCaseStudy
+                      showLab={false}
+                    />
                   </td>
                 </tr>
               ))}
@@ -126,38 +142,49 @@ export function SystemsComparisonAndGraph() {
 
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {connectedProjects.map((project) => (
-            <Link
+            <article
               key={project.slug}
-              href={`/projects/${project.slug}`}
-              className="group flex flex-col justify-between rounded-xl border border-[#263449] bg-[#121D2E]/85 p-4 transition-colors hover:border-[#67E8F9]/60"
+              className="flex flex-col justify-between rounded-xl border border-[#263449] bg-[#121D2E]/85 p-4 transition-colors hover:border-[#67E8F9]/60"
             >
               <div>
-                <div className="flex items-center justify-between font-mono text-[11px] text-[#67E8F9]">
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#67E8F9]">
                   <span>
                     {project.index} · {project.isFlagship ? "FLAGSHIP" : "ARCHIVE"}
                   </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 opacity-70 group-hover:opacity-100" />
+                  <StatusBadge kind={project.statusKind} size="xs" />
                 </div>
-                <div className="mt-1.5 font-display text-base font-bold text-[#F8FAFC] group-hover:text-[#67E8F9]">
-                  {project.name}
+                <div className="mt-1.5 font-display text-base font-bold text-[#F8FAFC]">
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className="transition-colors hover:text-[#67E8F9]"
+                  >
+                    {project.name}
+                  </Link>
                 </div>
                 <p className="mt-1 text-xs text-[#9AA9BD]">{project.category}</p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  {project.stack.map((s) => (
+                    <span
+                      key={s}
+                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                        s.toLowerCase().includes(selectedTech.toLowerCase())
+                          ? "border-[#67E8F9]/50 bg-[#67E8F9]/15 text-[#67E8F9]"
+                          : "border-[#263449] bg-[#080D18] text-[#9AA9BD]"
+                      }`}
+                    >
+                      {s}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="mt-3 flex flex-wrap gap-1">
-                {project.stack.map((s) => (
-                  <span
-                    key={s}
-                    className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
-                      s.toLowerCase().includes(selectedTech.toLowerCase())
-                        ? "border-[#67E8F9]/50 bg-[#67E8F9]/15 text-[#67E8F9]"
-                        : "border-[#263449] bg-[#080D18] text-[#9AA9BD]"
-                    }`}
-                  >
-                    {s}
-                  </span>
-                ))}
+              <div className="mt-4 border-t border-[#263449] pt-3">
+                <ProjectActionBar
+                  project={project}
+                  variant="compact"
+                  showLab={false}
+                />
               </div>
-            </Link>
+            </article>
           ))}
         </div>
       </section>

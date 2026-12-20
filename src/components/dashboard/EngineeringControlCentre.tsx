@@ -1,17 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import {
-  ArrowUpRight,
-  Cpu,
-  ExternalLink,
-  FlaskConical,
-  FolderGit2,
-  Layers,
-} from "lucide-react";
+import { Cpu, Layers } from "lucide-react";
 import { flagshipProjects } from "@/data/projects";
 import { ArchitectureDiagram } from "@/components/visualizations/ArchitectureDiagram";
+import { StatusBadge } from "@/components/projects/StatusBadge";
+import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
 
 export function EngineeringControlCentre() {
   const [selectedSlug, setSelectedSlug] = useState<string>(
@@ -66,9 +60,7 @@ export function EngineeringControlCentre() {
                     <span className="text-[#67E8F9]">
                       {item.index} · {item.systemBadge}
                     </span>
-                    <span className="rounded border border-[#263449] bg-[#0E1625] px-1.5 py-0.5 text-[10px] text-[#9AA9BD]">
-                      FLAGSHIP
-                    </span>
+                    <StatusBadge kind={item.statusKind} size="xs" />
                   </div>
                   <div className="mt-1.5 font-display text-lg font-semibold text-[#F8FAFC]">
                     {item.name}
@@ -92,15 +84,35 @@ export function EngineeringControlCentre() {
                 <h3 className="mt-1 font-display text-2xl font-bold text-[#F8FAFC]">
                   {active.name}
                 </h3>
+                <p className="mt-1 font-mono text-[11px] text-[#9AA9BD]">
+                  {active.statusLabel}
+                </p>
               </div>
-              <span className="rounded-md border border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2.5 py-1 font-mono text-[11px] text-[#EDE9FE]">
-                {active.statusLabel}
-              </span>
+              <StatusBadge kind={active.statusKind} size="sm" />
             </div>
 
             <p className="text-sm leading-relaxed text-[#CBD5E1]">
               {active.summary}
             </p>
+
+            <div className="grid gap-3 rounded-lg border border-[#263449] bg-[#0E1625] p-3.5 text-xs sm:grid-cols-2">
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-wider text-[#9AA9BD]">
+                  Problem
+                </span>
+                <p className="mt-1 leading-relaxed text-[#CBD5E1]">
+                  {active.problemLine}
+                </p>
+              </div>
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-wider text-[#67E8F9]">
+                  What Was Built
+                </span>
+                <p className="mt-1 leading-relaxed text-[#CBD5E1]">
+                  {active.builtLine}
+                </p>
+              </div>
+            </div>
 
             <div>
               <div className="mb-2 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#9AA9BD]">
@@ -149,47 +161,12 @@ export function EngineeringControlCentre() {
               {active.caveat}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link
-                href={`/projects/${active.slug}`}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#67E8F9] px-4 py-2 text-xs font-semibold text-[#080D18] transition-colors hover:bg-[#a5f3fc]"
-              >
-                <span>Read Case Study</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-
-              {active.labAnchor && (
-                <a
-                  href={`#${active.labAnchor.split("#")[1]}`}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#A78BFA]/50 bg-[#A78BFA]/15 px-4 py-2 text-xs font-semibold text-[#EDE9FE] transition-colors hover:bg-[#A78BFA]/25"
-                >
-                  <FlaskConical className="h-3.5 w-3.5 text-[#A78BFA]" />
-                  <span>{active.labLabel ?? "Jump to Lab"}</span>
-                </a>
-              )}
-
-              <a
-                href={active.repoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#121D2E] px-4 py-2 text-xs font-medium text-[#F8FAFC] transition-colors hover:border-[#67E8F9]/60"
-              >
-                <FolderGit2 className="h-3.5 w-3.5" />
-                <span>Repository</span>
-              </a>
-
-              {active.demoUrl && (
-                <a
-                  href={active.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#121D2E] px-4 py-2 text-xs font-medium text-[#67E8F9] transition-colors hover:border-[#67E8F9]/60"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  <span>Live Demo</span>
-                </a>
-              )}
-            </div>
+            <ProjectActionBar
+              project={active}
+              variant="showcase"
+              labUseHashOnSystems
+              className="pt-1"
+            />
           </div>
         </div>
       </div>

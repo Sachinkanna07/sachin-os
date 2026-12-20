@@ -1,6 +1,34 @@
 import { profile, SITE_URL } from "@/data/profile";
-import { projects } from "@/data/projects";
+import {
+  archiveProjects,
+  flagshipProjects,
+  type PortfolioProject,
+} from "@/data/projects";
 import { internshipExperience } from "@/data/experience";
+
+function formatProjectLine(p: PortfolioProject): string {
+  const links: string[] = [];
+
+  if (p.deploymentVisibility === "public-live" && p.demoUrl) {
+    links.push(`demo: ${p.demoUrl}`);
+  } else if (p.deploymentVisibility === "sso-protected") {
+    links.push("preview: SSO-protected");
+  }
+
+  if (p.repoVisibility === "public" && p.repoUrl) {
+    links.push(`repo: ${p.repoUrl}`);
+  } else {
+    links.push("repo: private");
+  }
+
+  if (p.releaseUrl) {
+    links.push(`release: ${p.releaseUrl}`);
+  }
+
+  links.push(`caseStudy: ${SITE_URL}/projects/${p.slug}`);
+
+  return `- ${p.index}. ${p.name} [statusKind: ${p.statusKind} | deploymentVisibility: ${p.deploymentVisibility} | repoVisibility: ${p.repoVisibility}] — ${p.problemLine} ${p.builtLine} (${links.join(" | ")})`;
+}
 
 export function GET() {
   const lines = [
@@ -28,11 +56,11 @@ export function GET() {
     `- Contact: ${SITE_URL}/contact`,
     `- Structured JSON: ${SITE_URL}/profile.json`,
     "",
-    "## Projects",
-    ...projects.map(
-      (p) =>
-        `- ${p.index}. ${p.name} (${p.statusLabel}): ${p.summary} [${p.repoUrl}] (${SITE_URL}/projects/${p.slug})`
-    ),
+    "## Featured Projects (01–05)",
+    ...flagshipProjects.map(formatProjectLine),
+    "",
+    "## Archive Projects (06–11)",
+    ...archiveProjects.map(formatProjectLine),
   ];
 
   return new Response(lines.join("\n"), {

@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink, FlaskConical, FolderGit2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { getProjectBySlug, projects } from "@/data/projects";
 import { SITE_URL, profile } from "@/data/profile";
 import { ArchitectureDiagram } from "@/components/visualizations/ArchitectureDiagram";
 import { CaseStudyDepthOverview } from "@/components/projects/CaseStudyDepthOverview";
+import { StatusBadge } from "@/components/projects/StatusBadge";
+import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -51,7 +53,9 @@ export default async function ProjectCaseStudyPage({
           project.slug === "civora" ? "Android" : "Web / Cross-platform",
         description: project.summary,
         url: `${SITE_URL}/projects/${project.slug}`,
-        codeRepository: project.repoUrl,
+        ...(project.repoVisibility === "public" && project.repoUrl
+          ? { codeRepository: project.repoUrl }
+          : {}),
         author: {
           "@type": "Person",
           name: profile.name,
@@ -83,10 +87,10 @@ export default async function ProjectCaseStudyPage({
             <span className="text-[#67E8F9]">
               SYSTEM {project.index} · {project.category}
             </span>
-            <span className="rounded border border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2 py-0.5 text-[#EDE9FE]">
-              {project.statusLabel}
+            <StatusBadge kind={project.statusKind} size="sm" />
+            <span className="text-[#9AA9BD]">
+              {project.statusLabel} · {project.period}
             </span>
-            <span className="text-[#9AA9BD]">· {project.period}</span>
           </div>
 
           <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-5xl">
@@ -96,6 +100,25 @@ export default async function ProjectCaseStudyPage({
           <p className="mt-3 text-base leading-relaxed text-[#CBD5E1]">
             {project.summary}
           </p>
+
+          <div className="mt-4 grid gap-3 rounded-xl border border-[#263449] bg-[#0E1625] p-4 text-xs sm:grid-cols-2">
+            <div>
+              <span className="block font-mono text-[10px] uppercase tracking-wider text-[#9AA9BD]">
+                Problem
+              </span>
+              <p className="mt-1 leading-relaxed text-[#CBD5E1]">
+                {project.problemLine}
+              </p>
+            </div>
+            <div>
+              <span className="block font-mono text-[10px] uppercase tracking-wider text-[#67E8F9]">
+                What Was Built
+              </span>
+              <p className="mt-1 leading-relaxed text-[#CBD5E1]">
+                {project.builtLine}
+              </p>
+            </div>
+          </div>
 
           <div className="mt-5 flex flex-wrap gap-2">
             {project.stack.map((tech) => (
@@ -107,6 +130,13 @@ export default async function ProjectCaseStudyPage({
               </span>
             ))}
           </div>
+
+          <ProjectActionBar
+            project={project}
+            variant="showcase"
+            hideCaseStudy
+            className="mt-5"
+          />
         </div>
       </div>
 
@@ -332,51 +362,13 @@ export default async function ProjectCaseStudyPage({
         <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
           12 — Repository, Demo &amp; Engineering Playground
         </h2>
-        <div className="mt-3 flex flex-wrap gap-3">
-          <a
-            href={project.repoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#67E8F9] px-4 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
-          >
-            <FolderGit2 className="h-4 w-4" />
-            <span>GitHub Repository</span>
-          </a>
-
-          {project.demoUrl && (
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#263449] bg-[#080D18] px-4 py-2 text-xs font-semibold text-[#67E8F9] hover:border-[#67E8F9]/60"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span>Live Demo</span>
-            </a>
-          )}
-
-          {project.releaseUrl && (
-            <a
-              href={project.releaseUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#263449] bg-[#080D18] px-4 py-2 text-xs font-semibold text-[#67E8F9] hover:border-[#67E8F9]/60"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span>RC4 Release Tag</span>
-            </a>
-          )}
-
-          {project.labAnchor && (
-            <Link
-              href={project.labAnchor}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#A78BFA]/50 bg-[#A78BFA]/15 px-4 py-2 text-xs font-semibold text-[#EDE9FE] hover:bg-[#A78BFA]/25"
-            >
-              <FlaskConical className="h-4 w-4 text-[#A78BFA]" />
-              <span>{project.labLabel ?? "Open Playground Lab"}</span>
-            </Link>
-          )}
-        </div>
+        <p className="mt-2 text-xs text-[#9AA9BD]">{project.caveat}</p>
+        <ProjectActionBar
+          project={project}
+          variant="showcase"
+          hideCaseStudy
+          className="mt-4"
+        />
       </section>
     </article>
   );
