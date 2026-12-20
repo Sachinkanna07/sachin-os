@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #080d18;
-  --bg-secondary: #0e1625;
-  --bg-card: #121d2e;
+  --bg-primary: #060a13;
+  --bg-secondary: #0c1424;
+  --bg-card: #101b2e;
   --accent-cyan: #67e8f9;
   --accent-violet: #a78bfa;
   --accent-success: #4ade80;
   --text-main: #f8fafc;
   --text-muted: #9aa9bd;
-  --border-subtle: #263449;
+  --border-subtle: #1f2d42;
 }
 
 @theme inline {
@@ -29,7 +29,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 5.75rem;
   color-scheme: dark;
 }
 
@@ -45,18 +45,58 @@ body {
   outline-offset: 2px;
 }
 
-/* Subtle engineering grid background */
+/* Precision engineering blueprint background */
 .engineering-grid {
   background-image:
-    linear-gradient(to right, rgba(38, 52, 73, 0.28) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(38, 52, 73, 0.28) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(31, 45, 66, 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 45, 66, 0.34) 1px, transparent 1px);
+  background-size: 52px 52px;
 }
 
 .engineering-grid-radial {
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(103, 232, 249, 0.06), transparent 38%),
-    radial-gradient(circle at 82% 18%, rgba(167, 139, 250, 0.06), transparent 38%);
+    radial-gradient(circle at 16% 10%, rgba(103, 232, 249, 0.08), transparent 40%),
+    radial-gradient(circle at 84% 16%, rgba(167, 139, 250, 0.07), transparent 42%),
+    radial-gradient(circle at 50% 85%, rgba(74, 222, 128, 0.035), transparent 45%);
+}
+
+/* Subtle SVG signal flow animation */
+@keyframes svgDashFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-flow-line {
+  stroke-dasharray: 5 5;
+  animation: svgDashFlow 1.6s linear infinite;
+}
+
+@keyframes pulseBeacon {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.beacon-ring {
+  animation: pulseBeacon 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Desktop custom cursor support (strictly scoped) */
+@media (hover: hover) and (pointer: fine) {
+  html.sachin-custom-cursor body,
+  html.sachin-custom-cursor a,
+  html.sachin-custom-cursor button {
+    cursor: none;
+  }
 }
 
 /* Custom subtle scrollbars */
@@ -65,19 +105,23 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #080d18;
+  background: #060a13;
 }
 ::-webkit-scrollbar-thumb {
-  background: #263449;
+  background: #1f2d42;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #364a66;
+  background: #334a6b;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .svg-flow-line,
+  .beacon-ring {
+    animation: none !important;
   }
   *,
   *::before,

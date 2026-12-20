@@ -4,6 +4,10 @@ import "./globals.css";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Footer } from "@/components/footer/Footer";
 import { AmbientGrid } from "@/components/visualizations/AmbientGrid";
+import {
+  CustomCursor,
+  MotionProvider,
+} from "@/components/motion/MotionPrimitives";
 import { profile, SITE_URL } from "@/data/profile";
 
 const inter = localFont({
@@ -70,19 +74,22 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#080D18] text-[#F8FAFC] selection:bg-[#67E8F9]/20 selection:text-[#67E8F9]">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#67E8F9] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[#080D18]"
-        >
-          Skip to main content
-        </a>
-        <AmbientGrid />
-        <Navbar />
-        <main id="main-content" className="relative z-10 flex-1">
-          {children}
-        </main>
-        <Footer />
+      <body className="min-h-full flex flex-col bg-[#060A13] text-[#F8FAFC] selection:bg-[#67E8F9]/20 selection:text-[#67E8F9]">
+        <MotionProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#67E8F9] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[#080D18]"
+          >
+            Skip to main content
+          </a>
+          <AmbientGrid />
+          <CustomCursor />
+          <Navbar />
+          <main id="main-content" className="relative z-10 flex-1">
+            {children}
+          </main>
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

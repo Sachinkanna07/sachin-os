@@ -1,8 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { Play, RotateCcw } from "lucide-react";
 import type { ArchitectureEdge, ArchitectureNode } from "@/data/projects";
+
+const LAYERS: ("all" | ArchitectureNode["layer"])[] = [
+  "all",
+  "client",
+  "core",
+  "data",
+  "external",
+];
 
 const layerColors: Record<
   ArchitectureNode["layer"],
@@ -27,6 +36,7 @@ export function ArchitectureDiagram({
 }) {
   const [selectedId, setSelectedId] = useState<string>(nodes[0]?.id ?? "");
   const [traceStep, setTraceStep] = useState<number>(-1);
+  const [layerFilter, setLayerFilter] = useState<"all" | ArchitectureNode["layer"]>("all");
 
   const activeNodeId =
     traceStep >= 0 && traceStep < nodes.length ? nodes[traceStep].id : selectedId;
@@ -70,11 +80,27 @@ export function ArchitectureDiagram({
           <p className="text-sm font-medium text-[#F8FAFC]">{title}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {LAYERS.filter(
+            (l) => l === "all" || nodes.some((n) => n.layer === l)
+          ).map((layer) => (
+            <button
+              key={layer}
+              type="button"
+              onClick={() => setLayerFilter(layer)}
+              className={`rounded-md border px-2 py-1 font-mono text-[10px] uppercase transition-colors ${
+                layerFilter === layer
+                  ? "border-[#67E8F9]/60 bg-[#101B2E] text-[#67E8F9]"
+                  : "border-[#1F2D42] bg-[#0C1424] text-[#9AA9BD] hover:text-[#F8FAFC]"
+              }`}
+            >
+              {layer}
+            </button>
+          ))}
           <button
             type="button"
             onClick={advanceTrace}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-[#67E8F9]/50 bg-[#67E8F9]/10 px-2.5 py-1 font-mono text-[11px] text-[#67E8F9] hover:bg-[#67E8F9]/20"
+            className="ml-1 inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-[#67E8F9]/50 bg-[#67E8F9]/10 px-2.5 py-1 font-mono text-[11px] text-[#67E8F9] hover:bg-[#67E8F9]/20"
           >
             <Play className="h-3 w-3" />
             <span>
@@ -135,8 +161,9 @@ export function ArchitectureDiagram({
                   x2={to.cx}
                   y2={to.cy}
                   stroke={isActiveEdge ? "#67E8F9" : "#334766"}
-                  strokeWidth={isActiveEdge ? 2 : 1.3}
-                  strokeDasharray={isActiveEdge ? undefined : "4 3"}
+                  strokeWidth={isActiveEdge ? 2.2 : 1.2}
+                  strokeDasharray={isActiveEdge ? "6 4" : "4 3"}
+                  className={isActiveEdge ? "svg-flow-line" : undefined}
                   markerEnd="url(#arch-arrow)"
                 />
                 {edge.label && (
@@ -160,6 +187,7 @@ export function ArchitectureDiagram({
             const pos = coords.get(node.id);
             if (!pos) return null;
             const isSelected = node.id === selected?.id;
+            const dimmed = layerFilter !== "all" && node.layer !== layerFilter;
             const strokeColor = isSelected
               ? "#67E8F9"
               : layerColors[node.layer].stroke;
@@ -168,6 +196,7 @@ export function ArchitectureDiagram({
                 key={node.id}
                 role="button"
                 tabIndex={0}
+                opacity={dimmed ? 0.32 : 1}
                 onClick={() => {
                   setTraceStep(-1);
                   setSelectedId(node.id);
@@ -227,7 +256,15 @@ export function ArchitectureDiagram({
 
       {/* Selected Stage Responsibility Inspector */}
       {selected && (
-        <div className="mt-4 rounded-lg border border-[#263449] bg-[#121D2E]/90 p-3.5 text-xs">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={selected.id}
+            initial={{ opacity: 0.25, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0.25 }}
+            transition={{ duration: 0.2 }}
+            className="mt-4 rounded-lg border border-[#263449] bg-[#121D2E]/90 p-3.5 text-xs"
+          >
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
             <span className="text-[#F8FAFC]">
               Stage:{" "}
@@ -264,7 +301,8 @@ export function ArchitectureDiagram({
                 : "Terminal Output / Sink"}
             </div>
           </div>
-        </div>
+          </motion.div>
+        </AnimatePresence>
       )}
 
       {dataFlow.length > 0 && traceStep >= 0 && (

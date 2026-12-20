@@ -1,7 +1,14 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, GraduationCap, Shield } from "lucide-react";
 import { profile } from "@/data/profile";
 import { internshipExperience } from "@/data/experience";
+
+let registered = false;
 
 const TIMELINE_EVENTS = [
   {
@@ -55,11 +62,62 @@ const TIMELINE_EVENTS = [
 
 export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
   const items = compact ? TIMELINE_EVENTS.slice(0, 4) : TIMELINE_EVENTS;
+  const listRef = useRef<HTMLOListElement>(null);
+  const spineRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const listEl = listRef.current;
+    const spineEl = spineRef.current;
+    if (!listEl || !spineEl || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    if (!registered) {
+      gsap.registerPlugin(ScrollTrigger);
+      registered = true;
+    }
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        spineEl,
+        { scaleY: 0 },
+        {
+          scaleY: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: listEl,
+            start: "top 80%",
+            end: "bottom 75%",
+            scrub: 0.4,
+          },
+        }
+      );
+
+      gsap.fromTo(
+        listEl.querySelectorAll("[data-timeline-item]"),
+        { x: -12, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.5,
+          stagger: 0.1,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: {
+            trigger: listEl,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    }, listEl);
+
+    return () => ctx.revert();
+  }, []);
 
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
+        <div className="rounded-xl border border-[#263449] bg-[#101B2E]/85 p-5">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-[#67E8F9]">
             <GraduationCap className="h-4 w-4" />
             <span>Education · {profile.education.period}</span>
@@ -73,7 +131,7 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
+        <div className="rounded-xl border border-[#263449] bg-[#101B2E]/85 p-5">
           <div className="flex items-center gap-2 font-mono text-xs uppercase text-[#A78BFA]">
             <Shield className="h-4 w-4" />
             <span>Internship Training · {internshipExperience.period}</span>
@@ -88,13 +146,22 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
-      <ol className="space-y-4 border-l border-[#263449] pl-5">
+      <ol ref={listRef} className="relative space-y-5 border-l border-[#1F2D42] pl-6">
+        <div
+          ref={spineRef}
+          aria-hidden="true"
+          className="absolute bottom-0 left-[-1px] top-0 w-[2px] origin-top bg-gradient-to-b from-[#67E8F9] via-[#A78BFA] to-[#4ADE80]"
+        />
         {items.map((ev) => (
-          <li key={`${ev.date}-${ev.title}`} className="relative">
-            <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border border-[#080D18] bg-[#67E8F9]" />
+          <li
+            key={`${ev.date}-${ev.title}`}
+            data-timeline-item=""
+            className="relative rounded-xl border border-[#1F2D42]/80 bg-[#0C1424]/70 p-4 transition-colors hover:border-[#2B3D59]"
+          >
+            <span className="absolute -left-[29px] top-5 h-2.5 w-2.5 rounded-full border-2 border-[#060A13] bg-[#67E8F9]" />
             <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
               <span className="text-[#67E8F9]">{ev.date}</span>
-              <span className="rounded border border-[#263449] bg-[#0E1625] px-2 py-0.5 text-[10px] uppercase text-[#EDE9FE]">
+              <span className="rounded border border-[#263449] bg-[#060A13] px-2 py-0.5 text-[10px] uppercase text-[#EDE9FE]">
                 {ev.kind}
               </span>
             </div>
@@ -106,7 +173,7 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
             </p>
             <Link
               href={ev.href}
-              className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-[#67E8F9] hover:underline"
+              className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] text-[#67E8F9] hover:underline"
             >
               <span>Inspect Details</span>
               <ArrowUpRight className="h-3 w-3" />

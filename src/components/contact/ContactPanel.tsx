@@ -17,13 +17,38 @@ const contactSchema = z.object({
 
 type ContactFormValues = z.infer<typeof contactSchema>;
 
+const INQUIRY_PRESETS = [
+  {
+    id: "swe",
+    label: "SWE Internship",
+    subject: "Software Engineering Internship Inquiry",
+  },
+  {
+    id: "ai",
+    label: "Applied AI",
+    subject: "Applied AI / Retrieval Engineering Discussion",
+  },
+  {
+    id: "fullstack",
+    label: "Full-Stack Role",
+    subject: "Full-Stack Product Engineering Opportunity",
+  },
+  {
+    id: "arch",
+    label: "Architecture Review",
+    subject: "Feedback / Question on SACHIN.OS Case Studies",
+  },
+] as const;
+
 export function ContactPanel() {
   const [copied, setCopied] = useState(false);
   const [preparedMailto, setPreparedMailto] = useState<string | null>(null);
+  const [activePreset, setActivePreset] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
@@ -134,14 +159,37 @@ export function ContactPanel() {
         <div className="flex items-center justify-between gap-2 border-b border-[#253247] pb-3">
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-              VALIDATED MESSAGE COMPOSER
+              SIGNAL TRANSMISSION COMPOSER
             </p>
             <p className="mt-0.5 text-xs text-[#94A3B8]">
-              Validates fields client-side and launches a pre-filled email draft
-              to {profile.contact.email}.
+              Pick an intent preset or write directly; validates fields
+              client-side and launches a mailto draft to {profile.contact.email}.
             </p>
           </div>
           <Mail className="h-4 w-4 text-[#67E8F9]" />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {INQUIRY_PRESETS.map((preset) => {
+            const active = activePreset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => {
+                  setActivePreset(preset.id);
+                  setValue("subject", preset.subject, { shouldValidate: true });
+                }}
+                className={`rounded-md border px-2.5 py-1 font-mono text-[10px] transition-colors ${
+                  active
+                    ? "border-[#67E8F9]/60 bg-[#67E8F9]/15 text-[#67E8F9]"
+                    : "border-[#253247] bg-[#080D18] text-[#94A3B8] hover:text-[#F8FAFC]"
+                }`}
+              >
+                + {preset.label}
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

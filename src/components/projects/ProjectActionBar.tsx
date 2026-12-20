@@ -69,6 +69,7 @@ export function ProjectActionBar({
           href={project.demoUrl}
           target="_blank"
           rel="noopener noreferrer"
+          data-cursor="LIVE ↗"
           className={`inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 font-semibold text-[#080D18] shadow-sm shadow-emerald-500/20 transition-colors hover:bg-emerald-300 ${sizing.button}`}
         >
           <ExternalLink className={sizing.icon} aria-hidden="true" />
@@ -83,6 +84,7 @@ export function ProjectActionBar({
       {!hideCaseStudy && (
         <Link
           href={`/projects/${project.slug}`}
+          data-cursor="CASE →"
           className={`inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors ${sizing.button} ${
             hasPublicDemo
               ? "border border-[#67E8F9]/50 bg-[#67E8F9]/12 text-[#67E8F9] hover:bg-[#67E8F9]/22"
