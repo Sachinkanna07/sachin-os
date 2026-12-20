@@ -4,13 +4,58 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { ArrowDownRight, ArrowRight, FileText, Mail } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowRight,
+  ArrowUpRight,
+  FileText,
+  Mail,
+} from "lucide-react";
 import { profile } from "@/data/profile";
+import { flagshipProjects } from "@/data/projects";
+import { HeroParticleCanvas } from "@/components/hero/HeroParticleCanvas";
+import { CountUpMetric } from "@/components/motion/CountUpMetric";
+
+const EASE_EXPO = [0.22, 1, 0.36, 1] as const;
 
 const HERO_METRICS = [
-  { value: profile.education.cgpa, label: "CGPA", detail: `B.E. CSE · ${profile.education.shortInstitution}` },
-  { value: "11", label: "PROJECTS", detail: "5 Flagship · 6 Archive" },
-  { value: "01", label: "INTERNSHIP", detail: "VSecure Networks · Cyber Sec" },
+  {
+    target: profile.education.cgpaNumeric,
+    decimals: 2,
+    padZero: 0,
+    label: "CGPA",
+    detail: `B.E. CSE · ${profile.education.shortInstitution}`,
+  },
+  {
+    target: 11,
+    decimals: 0,
+    padZero: 0,
+    label: "PROJECTS",
+    detail: "5 Flagship · 6 Archive",
+  },
+  {
+    target: 1,
+    decimals: 0,
+    padZero: 2,
+    label: "INTERNSHIP",
+    detail: "VSecure Networks · Cyber Sec",
+  },
+] as const;
+
+const FLAGSHIP_META: Record<string, string> = {
+  "giggle-gallery": "Art Marketplace",
+  contextos: "AI Memory Engine",
+  kish: "Agri Workflow UI",
+  civora: "Campus Android",
+  agentshield: "Policy Gateway",
+};
+
+const FLAGSHIP_CELL_BORDERS = [
+  "",
+  "border-l border-[#DAD6CC]",
+  "border-t border-[#DAD6CC] sm:border-t-0 sm:border-l",
+  "border-t border-l border-[#DAD6CC] sm:border-l-0 lg:border-t-0 lg:border-l",
+  "col-span-2 border-t border-[#DAD6CC] sm:border-l lg:col-span-1 lg:border-t-0",
 ] as const;
 
 const DIAGRAM_NODES = [
@@ -86,10 +131,22 @@ export function HeroSection() {
     };
   }, []);
 
-  const entrance = (delay: number) => ({
+  const handleJumpChapter = (slug: string) => {
+    if (typeof window === "undefined") return;
+    window.history.replaceState(null, "", `#showcase-${slug}`);
+    window.dispatchEvent(new CustomEvent("sachin:jump-chapter", { detail: slug }));
+  };
+
+  const entrance = (delay: number, duration = 0.48) => ({
     initial: { opacity: 0, y: 14 },
     animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration, delay, ease: EASE_EXPO },
+  });
+
+  const maskLine = (delay: number) => ({
+    initial: { y: "108%" },
+    animate: { y: "0%" },
+    transition: { duration: 0.62, delay, ease: EASE_EXPO },
   });
 
   return (
@@ -97,51 +154,78 @@ export function HeroSection() {
       aria-label="Introduction"
       className="relative overflow-x-clip bg-[#F6F3EC] text-[#141413]"
     >
-      <div className="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-8 sm:pt-14 lg:pb-20 lg:pt-16">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
-          {/* Left Column — Editorial Split Copy */}
-          <div className="min-w-0 lg:col-span-7">
-            <motion.div
-              {...entrance(0)}
-              className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]"
-            >
-              <span
-                aria-hidden="true"
-                className="inline-block h-[2px] w-7 bg-[#E84A27]"
-              />
-              <span>001 / PRODUCT ENGINEER · COIMBATORE</span>
-            </motion.div>
+      {/* Subtle desktop-only particle & engineering node field (zero mobile cost) */}
+      <HeroParticleCanvas />
 
-            <motion.h1
-              {...entrance(0.08)}
-              className="mt-6 font-display text-[clamp(2.55rem,5.7vw,4.95rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#141413]"
-            >
-              <span className="block">I turn</span>
-              <span className="block font-serif font-normal italic tracking-[-0.01em] text-[#141413]">
-                complex ideas
+      <div className="relative z-10 mx-auto max-w-7xl px-5 pb-10 pt-10 sm:px-8 sm:pt-14 lg:pb-12 lg:pt-16">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column — Editorial Split Copy with Masked Cinematic Entrance */}
+          <div className="min-w-0 lg:col-span-7">
+            <div className="flex flex-wrap items-center gap-3 overflow-hidden font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: 0.48, delay: 0.02, ease: EASE_EXPO }}
+                className="inline-block h-[2px] w-7 origin-left bg-[#E84A27]"
+              />
+              <motion.span
+                initial={{ y: "110%", opacity: 0 }}
+                animate={{ y: "0%", opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.06, ease: EASE_EXPO }}
+              >
+                001 / PRODUCT ENGINEER · COIMBATORE
+              </motion.span>
+            </div>
+
+            <h1 className="mt-6 font-display text-[clamp(2.55rem,5.7vw,4.95rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#141413]">
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span {...maskLine(0.08)} className="block">
+                  I turn
+                </motion.span>
               </span>
-              <span className="block">into</span>
-              <span className="relative inline-block font-serif font-normal italic tracking-[-0.01em] text-[#141413]">
-                working products.
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 360 18"
-                  preserveAspectRatio="none"
-                  className="pointer-events-none mt-1 block h-3 w-full text-[#E84A27]"
+              <span className="block overflow-hidden pb-[0.07em]">
+                <motion.span
+                  {...maskLine(0.16)}
+                  className="block font-serif font-normal italic tracking-[-0.01em] text-[#141413]"
                 >
-                  <path
-                    d="M2 11 C74 4, 148 15, 224 8 C278 3, 326 11, 358 6"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
+                  complex ideas
+                </motion.span>
               </span>
-            </motion.h1>
+              <span className="block overflow-hidden pb-[0.04em]">
+                <motion.span {...maskLine(0.24)} className="block">
+                  into
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-[0.12em]">
+                <motion.span
+                  {...maskLine(0.32)}
+                  className="relative inline-block font-serif font-normal italic tracking-[-0.01em] text-[#141413]"
+                >
+                  working products.
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 360 18"
+                    preserveAspectRatio="none"
+                    className="pointer-events-none mt-1 block h-3 w-full text-[#E84A27]"
+                  >
+                    <motion.path
+                      d="M2 11 C74 4, 148 15, 224 8 C278 3, 326 11, 358 6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.8"
+                      strokeLinecap="round"
+                      initial={{ pathLength: 0, opacity: 0.4 }}
+                      animate={{ pathLength: 1, opacity: 1 }}
+                      transition={{ duration: 0.56, delay: 0.62, ease: EASE_EXPO }}
+                    />
+                  </svg>
+                </motion.span>
+              </span>
+            </h1>
 
             <motion.p
-              {...entrance(0.18)}
+              {...entrance(0.42, 0.52)}
               className="mt-6 max-w-xl font-sans text-base leading-relaxed text-[#5E5C57] sm:text-[17px]"
             >
               B.E. Computer Science &amp; Engineering undergraduate at{" "}
@@ -155,7 +239,7 @@ export function HeroSection() {
 
             {/* Primary CTAs */}
             <motion.div
-              {...entrance(0.26)}
+              {...entrance(0.54, 0.48)}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <a
@@ -185,7 +269,7 @@ export function HeroSection() {
 
             {/* Social Links */}
             <motion.div
-              {...entrance(0.32)}
+              {...entrance(0.64, 0.44)}
               className="mt-5 flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5E5C57]"
             >
               <a
@@ -217,9 +301,9 @@ export function HeroSection() {
               </Link>
             </motion.div>
 
-            {/* Hairline Editorial Metrics */}
+            {/* Hairline Editorial Metrics with Viewport Count-Up */}
             <motion.dl
-              {...entrance(0.38)}
+              {...entrance(0.74, 0.46)}
               className="mt-10 grid grid-cols-3 divide-x divide-[#DAD6CC] border-y border-[#DAD6CC] py-4"
             >
               {HERO_METRICS.map((metric, idx) => (
@@ -237,7 +321,11 @@ export function HeroSection() {
                     {metric.label}
                   </dt>
                   <dd className="mt-1 font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
-                    {metric.value}
+                    <CountUpMetric
+                      target={metric.target}
+                      decimals={metric.decimals}
+                      padZero={metric.padZero}
+                    />
                   </dd>
                   <dd className="mt-0.5 text-[11px] leading-snug text-[#5E5C57]">
                     {metric.detail}
@@ -251,7 +339,7 @@ export function HeroSection() {
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.52, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.68, delay: 0.14, ease: EASE_EXPO }}
             className="min-w-0 lg:col-span-5"
           >
             <div
@@ -381,14 +469,21 @@ export function HeroSection() {
                         "polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%)",
                     }}
                   >
-                    <Image
-                      src={profile.portrait}
-                      alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
-                      fill
-                      priority
-                      sizes="(max-width: 768px) 84vw, 390px"
-                      className="object-cover object-top"
-                    />
+                    <motion.div
+                      initial={{ scale: 1.06 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.9, delay: 0.14, ease: EASE_EXPO }}
+                      className="relative h-full w-full"
+                    >
+                      <Image
+                        src={profile.portrait}
+                        alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
+                        fill
+                        priority
+                        sizes="(max-width: 768px) 84vw, 390px"
+                        className="object-cover object-top"
+                      />
+                    </motion.div>
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141413]/75 via-[#141413]/20 to-transparent"
@@ -415,6 +510,72 @@ export function HeroSection() {
             </div>
           </motion.div>
         </div>
+
+        {/* Bottom Quick-Jump Flagship Preview Index (01..05) */}
+        <motion.nav
+          aria-label="Flagship projects quick jump"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: 0.86, ease: EASE_EXPO }}
+          className="mt-10 border border-[#DAD6CC] bg-[#FAF8F4]/90 backdrop-blur-[2px] lg:mt-12"
+        >
+          <div className="flex items-center justify-between border-b border-[#DAD6CC] bg-[#EFECE3]/65 px-4 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5C57]">
+            <span className="inline-flex items-center gap-2 text-[#141413]">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 bg-[#E84A27]"
+              />
+              FLAGSHIP INDEX · 01–05
+            </span>
+            <a
+              href="#flagship-showcases"
+              className="hidden items-center gap-1 text-[#C93818] transition-colors hover:text-[#141413] sm:inline-flex"
+            >
+              <span>Jump to Showcases</span>
+              <ArrowDownRight className="h-3 w-3" aria-hidden="true" />
+            </a>
+          </div>
+
+          <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+            {flagshipProjects.map((project, idx) => (
+              <li
+                key={project.slug}
+                className={`group flex min-w-0 items-stretch justify-between transition-colors hover:bg-[#EFECE3]/70 ${
+                  FLAGSHIP_CELL_BORDERS[idx] ?? ""
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => handleJumpChapter(project.slug)}
+                  className="flex min-h-[54px] min-w-0 flex-1 cursor-pointer flex-col items-stretch justify-center px-3.5 py-2.5 text-left focus-visible:z-10"
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C93818]">
+                      {project.index}
+                    </span>
+                    <span className="truncate font-mono text-[9px] uppercase tracking-[0.12em] text-[#77756F]">
+                      {project.statusKind}
+                    </span>
+                  </div>
+                  <span className="mt-0.5 truncate font-display text-[13px] font-bold tracking-tight text-[#141413] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#C93818]">
+                    {project.name}
+                  </span>
+                  <span className="truncate text-[10px] text-[#5E5C57]">
+                    {FLAGSHIP_META[project.slug] ?? project.category}
+                  </span>
+                </button>
+                <Link
+                  href={`/projects/${project.slug}`}
+                  aria-label={`Open ${project.name} case study`}
+                  title={`Open ${project.name} case study`}
+                  className="inline-flex w-9 shrink-0 items-center justify-center border-l border-[#DAD6CC]/70 text-[#77756F] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4]"
+                >
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </motion.nav>
       </div>
 
       {/* Hand-drawn SVG jagged/sketch transition divider */}

@@ -223,6 +223,74 @@ export function SectionReveal({
   );
 }
 
+export interface TextMaskRevealProps {
+  children: ReactNode;
+  className?: string;
+  innerClassName?: string;
+  delay?: number;
+  /** Animation duration in seconds, clamped cleanly to 0.2s–0.7s. */
+  duration?: number;
+  /** Trigger once on mount or once when scrolled into view. */
+  trigger?: "inView" | "mount";
+  /** Initial vertical mask offset before reveal (default "105%"). */
+  yOffset?: string;
+  /** Outer wrapper element ("div" for blocks, "span" for inline phrasing). */
+  as?: "div" | "span";
+}
+
+/**
+ * Masked line/block wipe reveal (`overflow-hidden` clip + vertical slide).
+ * SSR hydration-safe: identical DOM tree on server and client; reduced motion
+ * is handled cleanly by `<MotionConfig reducedMotion="user">`.
+ */
+export function TextMaskReveal({
+  children,
+  className = "",
+  innerClassName = "",
+  delay = 0,
+  duration = 0.52,
+  trigger = "inView",
+  yOffset = "105%",
+  as = "div",
+}: TextMaskRevealProps) {
+  const safeDuration = Math.max(0.2, Math.min(0.7, duration));
+  const OuterTag = as === "span" ? "span" : "div";
+  const outerDisplay = as === "span" ? "inline-block" : "block";
+  const innerDisplay = as === "span" ? "inline-block" : "block";
+  const MotionTag = as === "span" ? motion.span : motion.div;
+
+  const transition = {
+    duration: safeDuration,
+    delay: Math.max(0, delay),
+    ease: [0.22, 1, 0.36, 1] as const,
+  };
+
+  return (
+    <OuterTag className={`${outerDisplay} overflow-hidden ${className}`.trim()}>
+      {trigger === "mount" ? (
+        <MotionTag
+          className={`${innerDisplay} will-change-transform ${innerClassName}`.trim()}
+          initial={{ y: yOffset, opacity: 0 }}
+          animate={{ y: "0%", opacity: 1 }}
+          transition={transition}
+        >
+          {children}
+        </MotionTag>
+      ) : (
+        <MotionTag
+          className={`${innerDisplay} will-change-transform ${innerClassName}`.trim()}
+          initial={{ y: yOffset, opacity: 0 }}
+          whileInView={{ y: "0%", opacity: 1 }}
+          viewport={{ once: true, margin: "0px 0px -32px 0px" }}
+          transition={transition}
+        >
+          {children}
+        </MotionTag>
+      )}
+    </OuterTag>
+  );
+}
+
 /** Backward-compatible alias for SectionReveal. */
 export const ScrollReveal = SectionReveal;
 

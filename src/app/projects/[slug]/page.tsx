@@ -10,6 +10,8 @@ import { CaseStudyDepthOverview } from "@/components/projects/CaseStudyDepthOver
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
 import { ProjectFilmPlayer } from "@/components/projects/ProjectFilmPlayer";
+import { CaseStudyTitleReveal } from "@/components/projects/ProjectShowcase";
+import { SectionReveal } from "@/components/motion/MotionPrimitives";
 import { getFilmBySlug } from "@/data/films";
 
 export function generateStaticParams() {
@@ -89,20 +91,21 @@ export default async function ProjectCaseStudyPage({
           <span>Back to Project Explorer (11)</span>
         </Link>
 
-        <header className="mt-6 border-b border-[#141413] pb-8">
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
-            <span className="font-semibold text-[#C93818]">
-              SYSTEM {project.index} · {project.category}
-            </span>
-            <StatusBadge kind={project.statusKind} size="sm" />
-            <span className="text-[#5E5C57]">
-              {project.statusLabel} · {project.period}
-            </span>
-          </div>
+        <SectionReveal variant="clip">
+          <header className="mt-6 border-b border-[#141413] pb-8">
+            <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
+              <span className="font-semibold text-[#C93818]">
+                SYSTEM {project.index} · {project.category}
+              </span>
+              <StatusBadge kind={project.statusKind} size="sm" />
+              <span className="text-[#5E5C57]">
+                {project.statusLabel} · {project.period}
+              </span>
+            </div>
 
-          <h1 className="mt-3 font-serif text-5xl font-normal leading-[1.05] text-[#141413] sm:text-6xl">
-            {project.name}
-          </h1>
+            <h1 className="mt-3 font-serif text-5xl font-normal leading-[1.05] text-[#141413] sm:text-6xl">
+              <CaseStudyTitleReveal slug={project.slug} name={project.name} />
+            </h1>
 
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#5E5C57] sm:text-lg">
             {project.summary}
@@ -138,13 +141,14 @@ export default async function ProjectCaseStudyPage({
             ))}
           </div>
 
-          <ProjectActionBar
-            project={project}
-            variant="showcase"
-            hideCaseStudy
-            className="mt-6"
-          />
-        </header>
+            <ProjectActionBar
+              project={project}
+              variant="showcase"
+              hideCaseStudy
+              className="mt-6"
+            />
+          </header>
+        </SectionReveal>
       </div>
 
       {/* 3-Level Technical Depth Switcher */}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -60,10 +60,26 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
     register,
     handleSubmit,
     setValue,
+    control,
     formState: { errors },
   } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
   });
+
+  const watchedSubject = useWatch({ control, name: "subject" });
+  const watchedEmail = useWatch({ control, name: "email" });
+
+  const activePresetObj = INQUIRY_PRESETS.find((p) => p.id === activePreset);
+  const terminalTopic =
+    activePresetObj && watchedSubject === activePresetObj.subject
+      ? activePresetObj.label
+      : watchedSubject?.trim()
+        ? watchedSubject.trim().slice(0, 48)
+        : "SWE Internship";
+  const terminalFrom = watchedEmail?.trim() ? watchedEmail.trim().slice(0, 42) : "";
+  const terminalCommand = terminalFrom
+    ? `contact --to ${profile.contact.email} --topic "${terminalTopic}" --from "${terminalFrom}"`
+    : `contact --to ${profile.contact.email} --topic "${terminalTopic}"`;
 
   const copyEmail = async () => {
     try {
@@ -236,6 +252,28 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
               </p>
             </div>
             <Mail className="h-4 w-4 shrink-0 text-[#C93818]" aria-hidden="true" />
+          </div>
+
+          {/* Interactive Terminal Command Preview (client-side mailto formatter only) */}
+          <div
+            aria-label="Live command preview for selected inquiry intent"
+            className="overflow-hidden rounded-sm border border-[#141413] bg-[#141413] text-[#FAF8F4]"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-[#2B2A27] px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF8F4]/60">
+              <div className="flex items-center gap-1.5">
+                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#E84A27]" />
+                <span>dispatch preview</span>
+              </div>
+              <span className="text-[#C8F135]">local mailto</span>
+            </div>
+            <div className="overflow-x-auto px-3.5 py-2.5 font-mono text-[11px] leading-relaxed">
+              <span className="select-none text-[#C8F135]">$ </span>
+              <span className="break-all text-[#FAF8F4]">{terminalCommand}</span>
+              <span
+                aria-hidden="true"
+                className="ml-1 inline-block h-[13px] w-[7px] translate-y-[2px] bg-[#C8F135] animate-pulse motion-reduce:animate-none"
+              />
+            </div>
           </div>
 
           {/* Intent Presets */}

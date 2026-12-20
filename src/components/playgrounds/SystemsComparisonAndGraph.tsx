@@ -6,6 +6,7 @@ import { GitBranch, Table2 } from "lucide-react";
 import { flagshipProjects, projects } from "@/data/projects";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
+import { SpatialSystemsCanvas } from "@/components/playgrounds/SpatialSystemsCanvas";
 
 interface SystemMatrixMeta {
   persistence: string;
@@ -82,6 +83,9 @@ export function SystemsComparisonAndGraph() {
 
   return (
     <div className="space-y-10">
+      {/* Interactive 3D-Projected Spatial Systems Polyhedron */}
+      <SpatialSystemsCanvas useHashAnchors />
+
       {/* Flagship Comparison Matrix */}
       <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
         <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
