@@ -89,8 +89,8 @@ const CAPABILITY_MATRIX: readonly CapabilityEntry[] = [
     secondarySlug: "contextos",
     evidence: [
       "Built 7-stage AgentShield interceptor where deterministic policy rules strictly outrank advisory LLM risk scans",
-      "Implemented 300s single-use approval tokens with replay rejection and PII/secret audit trail redaction",
-      "Authored PatternSecretScanner in ContextOS combining regex rules and entropy checks prior to persistence",
+      "Implemented single-use approval window tokens with replay rejection and PII/secret audit trail redaction",
+      "Authored PatternSecretScanner in ContextOS combining pattern rules and entropy checks prior to persistence",
     ],
     stack: ["TypeScript", "Express", "PostgreSQL", "Prisma", "SSE", "Policy Rules"],
     honestScope: "Development prototype using simulated mock tool handlers",
@@ -110,7 +110,7 @@ export function ProofStrip() {
       <div className="min-w-0 space-y-6 lg:col-span-5">
         <div className="border border-[#DAD6CC] bg-[#FAF8F4] p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               Indian Patent Application
             </span>
             <span className="border border-[#141413]/25 bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#141413]">
@@ -136,7 +136,7 @@ export function ProofStrip() {
             </h3>
             <Link
               href="/credentials"
-              className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C93818] hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#A82E12] hover:underline"
             >
               <span>View all {credentials.length}</span>
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function ProofStrip() {
       {/* Right: Animated Interactive Capability Matrix (Zero fake percentages) */}
       <div className="min-w-0 lg:col-span-7">
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3">
-          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
             Project-Backed Capabilities
           </h3>
           <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5E5C57]">
@@ -199,7 +199,7 @@ export function ProofStrip() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={`font-display text-sm font-bold transition-colors ${
-                          isExpanded ? "text-[#C93818]" : "text-[#141413]"
+                          isExpanded ? "text-[#A82E12]" : "text-[#141413]"
                         }`}
                       >
                         {row.capability}
@@ -271,7 +271,7 @@ export function ProofStrip() {
                             {primaryProject && (
                               <Link
                                 href={`/projects/${primaryProject.slug}`}
-                                className="inline-flex items-center gap-1 text-[#C93818] hover:underline"
+                                className="inline-flex items-center gap-1 text-[#A82E12] hover:underline"
                               >
                                 <span>{primaryProject.name}</span>
                                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -280,7 +280,7 @@ export function ProofStrip() {
                             {primaryProject?.labAnchor && (
                               <Link
                                 href={primaryProject.labAnchor}
-                                className="inline-flex items-center gap-1 text-[#141413] hover:text-[#C93818]"
+                                className="inline-flex items-center gap-1 text-[#141413] hover:text-[#A82E12]"
                               >
                                 <FlaskConical className="h-3 w-3" aria-hidden="true" />
                                 <span>Lab</span>
@@ -309,14 +309,14 @@ export function ProofStrip() {
         <div className="mt-5 flex flex-wrap items-center gap-6 font-mono text-xs">
           <Link
             href="/experience"
-            className="inline-flex items-center gap-1 font-semibold text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#C93818] hover:decoration-[#C93818]"
+            className="inline-flex items-center gap-1 font-semibold text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#A82E12] hover:decoration-[#A82E12]"
           >
             <span>Experience &amp; VSecure Report</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <Link
             href="/resume"
-            className="inline-flex items-center gap-1 font-semibold text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#C93818] hover:decoration-[#C93818]"
+            className="inline-flex items-center gap-1 font-semibold text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#A82E12] hover:decoration-[#A82E12]"
           >
             <span>3 Targeted Résumé Editions</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

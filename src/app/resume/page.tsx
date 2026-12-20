@@ -12,7 +12,7 @@ export default function ResumePage() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16 print:max-w-none print:space-y-0 print:p-0">
       <header className="border-b border-[#DAD6CC] pb-8 print:hidden">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C93818]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
           006 / Résumé Document Studio
         </p>
         <h1 className="mt-3 max-w-3xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl">

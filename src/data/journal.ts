@@ -143,8 +143,8 @@ temporal_service.accept(
       { stage: "02. Gateway Filter", detail: "Tenant isolation, schema & rate checks" },
       { stage: "03. Deterministic Policy", detail: "Hard capability rules (authoritative)" },
       { stage: "04. Risk + Gemini Scan", detail: "0–100 score + advisory injection scan" },
-      { stage: "05. Decision Router", detail: "ALLOW / APPROVAL_REQUIRED (300s) / BLOCK" },
-      { stage: "06. Redacted Audit", detail: "Regex sanitizer -> Postgres + SSE stream" },
+      { stage: "05. Decision Router", detail: "ALLOW / APPROVAL_REQUIRED / BLOCK" },
+      { stage: "06. Redacted Audit", detail: "Pattern-based redaction -> Postgres + SSE" },
     ],
     codeSnippet: {
       filename: "agentshield/decision-router.ts (authoritative rule pattern)",
@@ -154,7 +154,7 @@ if (!registry.has(toolName) || policyResult === "DENY") {
   return { decision: "BLOCK", reason: "DETERMINISTIC_POLICY_DENY" };
 }
 if (policyResult === "REQUIRES_HUMAN" || riskScore >= CRITICAL_THRESHOLD) {
-  const token = issueSingleUseToken({ ttlSeconds: 300 });
+  const token = issueApprovalToken({ singleUse: true });
   return { decision: "APPROVAL_REQUIRED", tokenId: token.id };
 }`,
     },
@@ -166,7 +166,7 @@ if (policyResult === "REQUIRES_HUMAN" || riskScore >= CRITICAL_THRESHOLD) {
       investigation:
         "Separated the gateway into a fast deterministic Policy & Risk Engine backed by PostgreSQL/Prisma and an isolated advisory threat scanner using Gemini Flash.",
       implementation:
-        "Implemented a 7-stage evaluation pipeline (`POST /api/v1/actions/execute`) outputting `ALLOW`, `APPROVAL_REQUIRED` (with 300-second single-use `tok_live_...` tokens), or `BLOCK`, followed by regex redaction before PostgreSQL audit writes.",
+        "Implemented a 7-stage server-side evaluation pipeline outputting `ALLOW`, `APPROVAL_REQUIRED` (using a single-use approval window token such as `demo_approval_token_XXXX`), or `BLOCK`, followed by pattern-based redaction, with known limits (e.g., unstructured natural-language PII or encoded/split secrets can evade static matchers), before PostgreSQL audit writes.",
       technicalDecisions:
         "Enforced default-deny for unknown tools/agents, kept zero security logic in the React frontend, and ensured Gemini API timeouts degrade safely to deterministic rules rather than failing open.",
       results:
@@ -181,7 +181,7 @@ if (policyResult === "REQUIRES_HUMAN" || riskScore >= CRITICAL_THRESHOLD) {
     slug: "engineering-marketplace-workflows",
     title: "Engineering Marketplace Workflows: Row Locks & Idempotent Checkout",
     status: "published",
-    date: "2026",
+    date: "Sep 2026",
     readTime: "6 min read",
     tags: ["Giggle Gallery", "Next.js", "PostgreSQL", "Drizzle", "Razorpay"],
     summary:
@@ -234,7 +234,7 @@ await db.transaction(async (tx) => {
     slug: "android-campus-application-architecture",
     title: "Android Campus Architecture with Custom Claims & StateFlow",
     status: "published",
-    date: "2026",
+    date: "Oct 2026",
     readTime: "5 min read",
     tags: ["Civora", "Kotlin", "Jetpack Compose", "Firebase", "Android"],
     summary:
@@ -296,7 +296,7 @@ interface CampusGateway {
     ],
     sections: {
       context:
-        "From 26 December 2025 to 25 January 2026, I completed a cybersecurity internship at VSecure Networks in Coimbatore (`VSN/HRD/CERT/JAN/2026`).",
+        "From 26 December 2025 to 25 January 2026, I completed a Cybersecurity Internship (Training) at VSecure Networks in Coimbatore.",
       problem:
         "Developers often treat infrastructure availability and security monitoring as separate silos—until sudden traffic spikes or repeated failed logins require joint NOC and SOC triage.",
       investigation:

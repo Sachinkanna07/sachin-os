@@ -134,7 +134,7 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
         startSec: 13.8,
         endSec: 18.0,
         stage: "Secret Quarantine Gate",
-        text: "Entering a credential-like string (sk-demo-secret-99999) triggers the simulated PatternSecretScanner quarantine boundary, excluding it from retrieval indexes.",
+        text: "Entering a credential-like string (demo_not_a_real_key_XXXX) triggers the simulated PatternSecretScanner quarantine boundary, excluding it from retrieval indexes.",
       },
     ],
   },
@@ -214,9 +214,9 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
     fileSizeLabel: "0.21 MB",
     sourceKind: "android-emulator",
     sourceBadge: "Android Emulator Footage",
-    sourceEnvironment: "Civora-Demo.mp4 (Android 15 Emulator 1080×2400 → 1280×720 studio frame)",
+    sourceEnvironment: "Android 15 Emulator recording (1080×2400 → 1280×720 studio frame)",
     disclosureNote:
-      "Montage composited from genuine Android 15 emulator footage (Civora-Demo.mp4) using fictional campus demo seed records. Civora-student-runtime.mp4 lacked a finalized moov atom and was excluded. No live production campus data is shown.",
+      "Montage composited from Android 15 emulator recording using fictional campus demo seed records. No live production campus data is shown.",
     captions: [
       {
         startTime: "00:00",
@@ -224,7 +224,7 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
         startSec: 0,
         endSec: 4.5,
         stage: "Student Today Workspace",
-        text: "Android 15 emulator footage (Civora-Demo.mp4): Student Today workspace displaying demo class schedule, transport status, and notices.",
+        text: "Android 15 emulator recording: Student Today workspace displaying demo class schedule, transport status, and notices.",
       },
       {
         startTime: "00:04",
@@ -267,9 +267,9 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
     fileSizeLabel: "0.60 MB",
     sourceKind: "client-simulation",
     sourceBadge: "Client-Side Policy Simulation",
-    sourceEnvironment: "SACHIN.OS /systems#agentshield-lab (browser fallback simulation)",
+    sourceEnvironment: "SACHIN.OS /systems#agentshield-lab (client-side deterministic policy simulation)",
     disclosureNote:
-      "Local E:\\WEBSITE\\AgentShield booted (/api/v1/health HTTP 200) and UI loaded, but POST /api/v1/actions/execute hung past 30s against its remote DB/advisory path. This film transparently records the client-side deterministic policy simulation — zero real privileged tools execute.",
+      "Client-side deterministic policy simulation mirroring the AgentShield 7-stage evaluation pipeline — zero real privileged tools execute.",
     captions: [
       {
         startTime: "00:00",
@@ -277,7 +277,7 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
         startSec: 0,
         endSec: 3.0,
         stage: "ALLOW (Read-Only)",
-        text: "Client-side AgentShield 7-Stage Policy Lab (browser simulation; fallback after local backend /actions/execute hung against remote DB/advisory path): read-only tool call returns ALLOW (risk 12/100).",
+        text: "Client-side deterministic policy simulation for AgentShield's 7-stage evaluation pipeline: read-only tool call returns ALLOW (risk 12/100).",
       },
       {
         startTime: "00:03",
@@ -285,7 +285,7 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
         startSec: 3.0,
         endSec: 6.5,
         stage: "APPROVAL_REQUIRED Gate",
-        text: "Selecting Send external email triggers APPROVAL_REQUIRED (risk 68/100), pausing execution behind a simulated 300-second single-use human approval token.",
+        text: "Selecting Send external email triggers APPROVAL_REQUIRED (risk 68/100), pausing execution behind a simulated single-use approval window.",
       },
       {
         startTime: "00:06",
@@ -293,7 +293,7 @@ export const PROJECT_FILMS: Record<string, ProjectFilm> = {
         startSec: 6.5,
         endSec: 10.0,
         stage: "BLOCK & Secret Redaction",
-        text: "Selecting Access restricted PII data returns deterministic BLOCK (risk 91/100) and redacts sk-demo-99182 to [REDACTED_SECRET] in the audit payload.",
+        text: "Selecting Access restricted PII data returns deterministic BLOCK (risk 91/100) and redacts demo_not_a_real_key_XXXX to [REDACTED_SECRET] in the audit payload.",
       },
       {
         startTime: "00:10",

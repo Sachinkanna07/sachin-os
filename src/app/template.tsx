@@ -13,19 +13,18 @@ export default function Template({ children }: { children: ReactNode }) {
         aria-hidden="true"
         initial={{ scaleX: 0, opacity: 0.9 }}
         animate={{ scaleX: 1, opacity: 0 }}
-        transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
+        transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
         className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[1.5px] origin-left bg-[#E84A27] motion-reduce:hidden print:hidden"
       />
-      {/* Blur-fade route entrance; clears transform/filter at rest for sticky & GSAP pin safety */}
+      {/* Identical SSR/Client DOM tree using GPU-only transform+opacity; <MotionConfig reducedMotion="user"> handles reduced motion without hydration mismatch */}
       <motion.div
-        initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+        initial={{ opacity: 0.92, y: 6 }}
         animate={{
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
-          transitionEnd: { filter: "none", transform: "none" },
+          transitionEnd: { transform: "none" },
         }}
-        transition={{ duration: 0.32, ease: EDITORIAL_EASE }}
+        transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
       >
         {children}
       </motion.div>

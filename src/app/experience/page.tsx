@@ -17,7 +17,7 @@ export default function ExperiencePage() {
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-20">
       {/* Masthead */}
       <header className="border-b border-[#DAD6CC] pb-10">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C93818]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
           002 / EXPERIENCE &amp; CHRONOLOGY
         </p>
         <h1 className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl">
@@ -40,7 +40,7 @@ export default function ExperiencePage() {
           >
             Section 01 — Featured Internship Training
           </h2>
-          <span className="font-mono text-[11px] text-[#77756F]">
+          <span className="font-mono text-[11px] text-[#595751]">
             26 Dec 2025 – 25 Jan 2026
           </span>
         </div>
@@ -79,7 +79,7 @@ export default function ExperiencePage() {
               href={publishedPatent.documentFile}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] items-center gap-2 bg-[#E84A27] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#C93818]"
+              className="inline-flex min-h-[42px] items-center gap-2 bg-[#B83214] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#A82E12]"
             >
               <FileText className="h-3.5 w-3.5" />
               <span>IPO Journal PDF</span>
@@ -132,7 +132,7 @@ export default function ExperiencePage() {
           >
             Section 02 — Complete Engineering Chronicle
           </h2>
-          <span className="font-mono text-[11px] text-[#77756F]">
+          <span className="font-mono text-[11px] text-[#595751]">
             2024 – 2028
           </span>
         </div>

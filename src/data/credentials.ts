@@ -273,11 +273,11 @@ export const credentials: CredentialItem[] = [
   // Cybersecurity
   {
     id: "vsecure-internship-cert",
-    name: "Cyber Security Internship Training",
+    name: "Cybersecurity Internship (Training)",
     issuer: "VSecure Networks, Coimbatore",
     date: "Jan 2026",
-    result: "26 Dec 2025 – 25 Jan 2026",
-    credentialId: "VSN/HRD/CERT/JAN/2026",
+    result: "Dec 2025 – Jan 2026 (Training)",
+    credentialId: null,
     credentialUrl: null,
     certificateFile: "/documents/certificates/vsecure-internship-certificate.pdf",
     certificateImage: null,
@@ -330,7 +330,7 @@ export const publishedPatent: PatentRecord = {
     "Nithilan B",
   ],
   projectContext:
-    "Academic team patent filing associated with the TerraFarm urban farming project context.",
+    'IPO Journal No. 48/2025 Abstract (28 Nov 2025): "The present invention is an advanced crack detection using AI and IoT for structural integrity. An urbanization has significantly reduced the availability of cultivable land, creating challenges for farming within city environments. A large amounts of terrace space remain underutilized in urban areas and TerraFarm, a mobile-based application modeled on hotel and room booking platforms, designed specifically to connect terrace owners with aspiring urban farmers and the system enables terrace owners to register their unused spaces, define rental terms, and manage availability, while farmers can browse, book, and cultivate suitable terraces based on location, cost, and preferences."',
   documentFile: "/documents/certificates/patent-202541107144A-journal.pdf",
   disclaimer:
     "Published patent application in the Official Journal of the Patent Office (India); patent publication is not a granted patent.",

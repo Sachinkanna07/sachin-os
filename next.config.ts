@@ -16,26 +16,6 @@ const enforcedCsp = [
   "upgrade-insecure-requests",
 ].join("; ");
 
-/**
- * Report-Only probe observing strict zero-'unsafe-inline' violations during
- * audits while keeping static prerendering + CDN caching intact on Next.js 16
- * Turbopack (where experimental.sri leaves inline App Router hydration scripts
- * and async chunks unhashed).
- */
-const strictCspReportOnly = [
-  "default-src 'self'",
-  "script-src 'self'",
-  "style-src 'self'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "media-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self' mailto:",
-].join("; ");
-
 const securityHeaders = [
   {
     key: "Strict-Transport-Security",
@@ -51,10 +31,13 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
   { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   { key: "Content-Security-Policy", value: enforcedCsp },
-  { key: "Content-Security-Policy-Report-Only", value: strictCspReportOnly },
 ];
 
 const nextConfig: NextConfig = {
+  images: {
+    deviceSizes: [384, 640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+  },
   turbopack: {
     root: path.resolve(__dirname),
     rules: {
@@ -69,6 +52,15 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/documents/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow, noarchive",
+          },
+        ],
       },
     ];
   },

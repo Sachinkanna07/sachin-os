@@ -31,7 +31,7 @@ export function Footer() {
 
           {/* Site Index */}
           <div className="md:col-span-4">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               Directory
             </p>
             <nav
@@ -67,7 +67,7 @@ export function Footer() {
 
           {/* Verified Socials & Machine Routes */}
           <div className="md:col-span-3">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               Profiles &amp; Feeds
             </p>
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-[#5E5C57] md:grid-cols-1">
@@ -95,24 +95,24 @@ export function Footer() {
               >
                 LeetCode ↗
               </a>
-              <a
-                href={`mailto:${profile.contact.email}`}
+              <Link
+                href="/contact"
                 className="transition-colors hover:text-[#141413]"
               >
-                Email
-              </a>
+                Email / Contact Form
+              </Link>
             </div>
-            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] text-[#5E5C57]">
-              <Link href="/profile.json" className="transition-colors hover:text-[#C93818]">
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] text-[#595751]">
+              <Link href="/profile.json" className="transition-colors hover:text-[#A82E12]">
                 /profile.json
               </Link>
-              <Link href="/llms.txt" className="transition-colors hover:text-[#C93818]">
+              <Link href="/llms.txt" className="transition-colors hover:text-[#A82E12]">
                 /llms.txt
               </Link>
-              <Link href="/sitemap.xml" className="transition-colors hover:text-[#C93818]">
+              <Link href="/sitemap.xml" className="transition-colors hover:text-[#A82E12]">
                 /sitemap.xml
               </Link>
-              <Link href="/robots.txt" className="transition-colors hover:text-[#C93818]">
+              <Link href="/robots.txt" className="transition-colors hover:text-[#A82E12]">
                 /robots.txt
               </Link>
             </div>

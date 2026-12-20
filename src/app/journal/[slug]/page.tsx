@@ -61,7 +61,7 @@ export default async function JournalArticlePage({
       <div>
         <Link
           href="/journal"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57] transition-colors hover:text-[#C93818]"
+          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57] transition-colors hover:text-[#A82E12]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           <span>Back to Engineering Journal</span>
@@ -70,18 +70,18 @@ export default async function JournalArticlePage({
         {/* Article Masthead */}
         <header className="mt-6 border-b-2 border-[#141413] pb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <div className="flex items-center gap-3 text-[#C93818]">
+            <div className="flex items-center gap-3 text-[#A82E12]">
               <span>Essay 0{index + 1}</span>
-              <span className="text-[#A8A49B]">·</span>
+              <span aria-hidden="true" className="text-[#595751]">·</span>
               <span className="text-[#5E5C57]">{article.date}</span>
-              <span className="text-[#A8A49B]">·</span>
+              <span aria-hidden="true" className="text-[#595751]">·</span>
               <span className="text-[#5E5C57]">{article.readTime}</span>
             </div>
 
             {article.relatedProjectSlug && article.relatedProjectName && (
               <Link
                 href={`/projects/${article.relatedProjectSlug}`}
-                className="inline-flex items-center gap-1 text-[#C93818] hover:underline"
+                className="inline-flex items-center gap-1 text-[#A82E12] hover:underline"
               >
                 <span>{article.relatedProjectName}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
@@ -115,7 +115,7 @@ export default async function JournalArticlePage({
           aria-label="Architecture pipeline flow"
           className="border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-6"
         >
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C93818]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#A82E12]">
             Architecture Pipeline · System Flow
           </p>
           <div className="mt-4 grid gap-px border border-[#DAD6CC] bg-[#DAD6CC] sm:grid-cols-2 md:grid-cols-3">
@@ -158,7 +158,7 @@ export default async function JournalArticlePage({
         {orderedSections.map((sec, idx) => (
           <section key={sec.heading} className="py-7">
             <div className="flex items-baseline gap-3">
-              <span className="font-mono text-[11px] text-[#C93818]">
+              <span className="font-mono text-[11px] text-[#A82E12]">
                 0{idx + 1}
               </span>
               <h2 className="font-serif text-2xl leading-tight text-[#141413] sm:text-[26px]">
@@ -186,7 +186,7 @@ export default async function JournalArticlePage({
               <ArrowLeft className="h-3 w-3" />
               <span>Previous Essay</span>
             </span>
-            <p className="mt-2 font-serif text-xl leading-snug text-[#141413] transition-colors group-hover:text-[#C93818]">
+            <p className="mt-2 font-serif text-xl leading-snug text-[#141413] transition-colors group-hover:text-[#A82E12]">
               {prevArticle.title}
             </p>
           </Link>
@@ -203,7 +203,7 @@ export default async function JournalArticlePage({
               <span>Next Essay</span>
               <ArrowRight className="h-3 w-3" />
             </span>
-            <p className="mt-2 font-serif text-xl leading-snug text-[#141413] transition-colors group-hover:text-[#C93818]">
+            <p className="mt-2 font-serif text-xl leading-snug text-[#141413] transition-colors group-hover:text-[#A82E12]">
               {nextArticle.title}
             </p>
           </Link>

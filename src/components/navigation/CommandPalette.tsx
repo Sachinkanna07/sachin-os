@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Search, X } from "lucide-react";
 import { projects } from "@/data/projects";
 import { journalArticles } from "@/data/journal";
+import { useFinePointer } from "@/components/motion/MotionPrimitives";
 
 interface CommandItem {
   id: string;
@@ -36,6 +37,7 @@ const STATIC_ITEMS: CommandItem[] = [
 
 export function CommandPalette() {
   const router = useRouter();
+  const finePointer = useFinePointer();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -118,12 +120,16 @@ export function CommandPalette() {
           setActiveIndex(0);
           setOpen(true);
         }}
-        aria-label="Open command palette (Cmd+K or Ctrl+K)"
-        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 font-mono text-[11px] text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413] md:min-h-[34px] md:min-w-0"
+        aria-label={
+          finePointer
+            ? "Open command palette (Cmd+K or Ctrl+K)"
+            : "Open site search"
+        }
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 font-mono text-[11px] text-[#595751] transition-colors duration-150 hover:border-[#141413] hover:text-[#141413] pointer-fine:md:min-h-[36px] pointer-fine:md:min-w-0"
       >
-        <Search className="h-3.5 w-3.5 text-[#C93818]" aria-hidden="true" />
-        <span className="hidden sm:inline">Search</span>
-        <kbd className="hidden border border-[#DAD6CC] bg-[#EFECE3] px-1 py-0.5 font-mono text-[9.5px] leading-none text-[#5E5C57] lg:inline">
+        <Search className="h-3.5 w-3.5 text-[#A82E12]" aria-hidden="true" />
+        <span>Search</span>
+        <kbd className="hidden border border-[#DAD6CC] bg-[#EFECE3] px-1 py-0.5 font-mono text-[9.5px] leading-none text-[#595751] pointer-fine:lg:inline">
           ⌘K
         </kbd>
       </button>
@@ -172,15 +178,15 @@ export function CommandPalette() {
                   }}
                   placeholder="Jump to routes, 11 projects, 5 labs, or journal notes..."
                   aria-label="Filter navigation targets"
-                  className="w-full bg-transparent font-sans text-sm text-[#141413] placeholder:text-[#77756F] focus:outline-none"
+                  className="w-full bg-transparent font-sans text-sm text-[#141413] placeholder:text-[#595751] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close command palette"
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-[#5E5C57] transition-colors hover:border-[#DAD6CC] hover:text-[#141413]"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center border border-transparent text-[#595751] transition-colors duration-150 hover:border-[#DAD6CC] hover:text-[#141413]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
@@ -205,20 +211,20 @@ export function CommandPalette() {
                         }`}
                       >
                         <div className="min-w-0">
-                          <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#C93818]">
+                          <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A82E12]">
                             {item.group}
                           </span>
                           <span className="block truncate text-sm font-medium text-[#141413]">
                             {item.label}
                           </span>
                         </div>
-                        <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#5E5C57]">
+                        <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#595751]">
                           <span className="hidden sm:inline">{item.hint}</span>
                           <ArrowRight
                             className={`h-3.5 w-3.5 transition-transform ${
                               isHighlighted
                                 ? "translate-x-0.5 text-[#E84A27]"
-                                : "text-[#77756F]"
+                                : "text-[#595751]"
                             }`}
                             aria-hidden="true"
                           />

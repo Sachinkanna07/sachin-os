@@ -28,11 +28,11 @@ const TIMELINE_EVENTS = [
     href: "/projects",
   },
   {
-    date: "26 Dec 2025 – 25 Jan 2026",
+    date: "Dec 2025 – Jan 2026",
     kind: "Internship Training",
-    title: `${internshipExperience.role} — ${internshipExperience.company}`,
+    title: internshipExperience.displayTitle,
     detail:
-      "One-month guided cybersecurity training in Coimbatore (Cert: VSN/HRD/CERT/JAN/2026) covering networking, NIST/ISO/MITRE frameworks, Zabbix NOC alerting, Seceon SOC log correlation, and Kali Linux labs.",
+      "Guided cybersecurity training in Coimbatore covering networking, NIST/ISO/MITRE frameworks, Zabbix NOC alerting, Seceon SOC monitoring exposure, and Kali Linux labs (not production penetration testing or SOC employment).",
     href: "/experience",
   },
   {
@@ -94,17 +94,16 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
 
       gsap.fromTo(
         listEl.querySelectorAll("[data-timeline-item]"),
-        { y: 14, opacity: 0.15 },
+        { y: 12 },
         {
           y: 0,
-          opacity: 1,
-          duration: 0.45,
-          stagger: 0.08,
+          duration: 0.4,
+          stagger: 0.06,
           ease: "power2.out",
-          clearProps: "transform,opacity",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: listEl,
-            start: "top 84%",
+            start: "top 86%",
             once: true,
           },
         }
@@ -119,7 +118,7 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
       {/* Education & Internship Dual Editorial Plates */}
       <div className="grid gap-5 md:grid-cols-2">
         <div className="border border-[#141413] bg-[#FAF8F4] p-6">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
             <GraduationCap className="h-4 w-4" aria-hidden="true" />
             <span>Education · {profile.education.period}</span>
           </div>
@@ -136,19 +135,20 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
         </div>
 
         <div className="border border-[#141413] bg-[#FAF8F4] p-6">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
             <Shield className="h-4 w-4" aria-hidden="true" />
             <span>Internship · {internshipExperience.period}</span>
           </div>
           <h3 className="mt-3 font-display text-xl font-bold text-[#141413]">
-            {internshipExperience.role} — {internshipExperience.company}
+            {internshipExperience.role}, {internshipExperience.company}
           </h3>
           <p className="mt-1.5 text-sm leading-relaxed text-[#5E5C57]">
             Guided cybersecurity training with practical{" "}
             <strong className="font-medium text-[#141413]">Zabbix</strong> NOC
             monitoring and{" "}
             <strong className="font-medium text-[#141413]">Seceon</strong> SOC
-            log workflow exposure ({internshipExperience.location}).
+            monitoring exposure ({internshipExperience.location}; not production
+            penetration testing or SOC employment).
           </p>
         </div>
       </div>
@@ -177,7 +177,7 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
             />
 
             <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-              <span className="font-semibold text-[#C93818]">{ev.date}</span>
+              <span className="font-semibold text-[#A82E12]">{ev.date}</span>
               <span className="border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#141413]">
                 {ev.kind}
               </span>
@@ -191,7 +191,7 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
             </p>
             <Link
               href={ev.href}
-              className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#C93818] hover:decoration-[#C93818]"
+              className="mt-3 inline-flex items-center gap-1 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#A82E12] hover:decoration-[#A82E12]"
             >
               <span>Inspect Record</span>
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

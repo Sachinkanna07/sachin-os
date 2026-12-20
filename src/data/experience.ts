@@ -1,12 +1,14 @@
 export const internshipExperience = {
   company: "VSecure Networks",
   location: "Coimbatore, Tamil Nadu",
-  role: "Cyber Security Intern",
-  period: "26 December 2025 – 25 January 2026",
-  certificateRef: "VSN/HRD/CERT/JAN/2026 (Issued 19 Jan 2026)",
+  role: "Cybersecurity Internship (Training)",
+  displayTitle:
+    "Cybersecurity Internship (Training), VSecure Networks, Dec 2025 – Jan 2026",
+  period: "Dec 2025 – Jan 2026",
+  fullPeriod: "26 December 2025 – 25 January 2026",
   certificateFile: "/documents/certificates/vsecure-internship-certificate.pdf",
   honestFraming:
-    "Structured cybersecurity internship training focused on networking fundamentals, SOC/NOC monitoring concepts, and practical lab exposure with Zabbix and Seceon—not independent production penetration-testing or full-time SOC analyst employment.",
+    "Structured cybersecurity internship training focused on networking fundamentals, SOC/NOC monitoring concepts, and practical lab exposure with Zabbix and Seceon—not independent production penetration testing or full-time SOC employment.",
   summary:
     "Completed a one-month cybersecurity internship covering network protocols, defensive security frameworks, vulnerability management lifecycles, and hands-on infrastructure monitoring exercises.",
   domains: [

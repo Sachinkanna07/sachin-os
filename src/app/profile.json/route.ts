@@ -7,7 +7,11 @@ import {
   type PortfolioProject,
 } from "@/data/projects";
 import { internshipExperience } from "@/data/experience";
-import { CREDENTIAL_CATEGORIES, credentials, publishedPatent } from "@/data/credentials";
+import {
+  CREDENTIAL_CATEGORIES,
+  credentials,
+  publishedPatent,
+} from "@/data/credentials";
 
 function serializeProject(p: PortfolioProject) {
   return {
@@ -42,6 +46,7 @@ export function GET() {
     tagline: profile.tagline,
     location: profile.location,
     url: SITE_URL,
+    contact: `${SITE_URL}/contact`,
     education: {
       degree: profile.education.degree,
       institution: profile.education.institution,
@@ -49,17 +54,18 @@ export function GET() {
       cgpa: profile.education.cgpaNumeric,
     },
     profiles: {
-      email: profile.contact.email,
+      contact: `${SITE_URL}/contact`,
       github: profile.contact.github,
       linkedin: profile.contact.linkedin,
       leetcode: profile.contact.leetcode,
     },
     internship: {
+      title: internshipExperience.displayTitle,
       company: internshipExperience.company,
       role: internshipExperience.role,
       period: internshipExperience.period,
-      certificateRef: internshipExperience.certificateRef,
-      framing: "Cybersecurity internship training & lab exposure",
+      framing:
+        "Guided cybersecurity internship training & Zabbix/Seceon monitoring exposure; not production penetration testing or SOC employment.",
     },
     featuredProjects: featured,
     flagshipProjects: featured,

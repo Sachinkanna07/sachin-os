@@ -20,7 +20,11 @@ export default function HomePage() {
     "@type": "Person",
     name: profile.name,
     url: SITE_URL,
-    email: `mailto:${profile.contact.email}`,
+    contactPoint: {
+      "@type": "ContactPoint",
+      url: `${SITE_URL}/contact`,
+      contactType: "inquiries",
+    },
     jobTitle: profile.shortRole,
     address: {
       "@type": "PostalAddress",
@@ -43,7 +47,9 @@ export default function HomePage() {
     <div className="bg-[#F6F3EC] text-[#141413]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
+        }}
       />
 
       {/* 01. Editorial Split Hero */}
@@ -66,7 +72,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl space-y-12 px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
                 05 · JOURNEY &amp; VERIFIED BACKGROUND
               </p>
               <h2
@@ -80,7 +86,7 @@ export default function HomePage() {
 
             <Link
               href="/experience"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#C93818] hover:text-[#C93818]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#A82E12] hover:text-[#A82E12]"
             >
               <span>Full Career Chronicle</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -100,7 +106,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
                 06 · SELECTED WRITING
               </p>
               <h2
@@ -114,7 +120,7 @@ export default function HomePage() {
 
             <Link
               href="/journal"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#C93818] hover:text-[#C93818]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#A82E12] hover:text-[#A82E12]"
             >
               <span>Read All Articles</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -126,22 +132,22 @@ export default function HomePage() {
               <Link
                 key={post.slug}
                 href={`/journal/${post.slug}`}
-                className="group flex flex-col justify-between border border-[#DAD6CC] bg-[#FAF8F4] p-6 transition-colors hover:border-[#141413]"
+                className="atelier-hover-lift group flex flex-col justify-between border border-[#DAD6CC] bg-[#FAF8F4] p-6 hover:border-[#141413]"
               >
                 <div>
-                  <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5E5C57]">
-                    <span className="text-[#C93818]">{post.date}</span>
+                  <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#595751]">
+                    <span className="text-[#A82E12]">{post.date}</span>
                     <span>{post.readTime}</span>
                   </div>
-                  <h3 className="mt-3 font-serif text-2xl leading-snug text-[#141413] transition-colors group-hover:text-[#C93818]">
+                  <h3 className="mt-3 font-serif text-2xl leading-snug text-[#141413] transition-colors duration-150 group-hover:text-[#A82E12]">
                     {post.title}
                   </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#5E5C57]">
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#595751]">
                     {post.summary}
                   </p>
                 </div>
 
-                <div className="mt-5 inline-flex items-center gap-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#141413] group-hover:text-[#C93818]">
+                <div className="mt-5 inline-flex items-center gap-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 group-hover:text-[#A82E12]">
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Read Note</span>
                 </div>

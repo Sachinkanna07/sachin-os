@@ -13,7 +13,7 @@ export default function ProjectsPage() {
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
       <header className="border-b border-[#DAD6CC] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#C93818]">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#A82E12]">
             002 / PROJECT EXPLORER · 11 VERIFIED BUILDS
           </p>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57]">

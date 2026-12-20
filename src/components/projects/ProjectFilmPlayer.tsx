@@ -58,7 +58,7 @@ export function ProjectFilmPlayer({
 
   const borderSubtle = isDark ? "border-[#2E2D2A]" : "border-[#DAD6CC]";
   const mutedText = isDark ? "text-[#B5B2AA]" : "text-[#5E5C57]";
-  const accentEyebrow = isDark ? "text-[#C8F135]" : "text-[#C93818]";
+  const accentEyebrow = isDark ? "text-[#C8F135]" : "text-[#A82E12]";
 
   const badgeClasses = isDark
     ? "border-[#C8F135]/40 bg-[#C8F135]/10 text-[#C8F135]"
@@ -70,7 +70,7 @@ export function ProjectFilmPlayer({
 
   const toggleBtnClasses = isDark
     ? "border-[#2E2D2A] bg-[#1E1D1B] text-[#FAF8F4] hover:border-[#C8F135]/60 hover:text-[#C8F135] focus-visible:outline-[#C8F135]"
-    : "border-[#141413]/20 bg-[#EFECE3] text-[#141413] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-[#C93818]";
+    : "border-[#141413]/20 bg-[#EFECE3] text-[#141413] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-[#A82E12]";
 
   const handleTimeUpdate = (currentTime: number) => {
     const idx = film.captions.findIndex(
@@ -157,7 +157,7 @@ export function ProjectFilmPlayer({
                 src={film.posterSrc}
                 alt={film.posterAlt}
                 fill
-                sizes="(max-width: 1024px) 100vw, 960px"
+                sizes="(max-width: 640px) 94vw, (max-width: 1024px) 92vw, 920px"
                 className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                 priority={false}
               />
@@ -240,7 +240,7 @@ export function ProjectFilmPlayer({
                 className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] underline underline-offset-4 transition-colors ${
                   isDark
                     ? "text-[#C8F135] hover:text-[#FAF8F4]"
-                    : "text-[#C93818] hover:text-[#141413]"
+                    : "text-[#A82E12] hover:text-[#141413]"
                 }`}
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />

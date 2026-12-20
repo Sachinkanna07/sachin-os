@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -47,8 +47,8 @@ const layerStyles: Record<
 > = {
   client: {
     stroke: "#E84A27",
-    badge: "border-[#C93818]/40 bg-[#E84A27]/10 text-[#C93818]",
-    labelColor: "#C93818",
+    badge: "border-[#A82E12]/40 bg-[#E84A27]/10 text-[#A82E12]",
+    labelColor: "#A82E12",
     dot: "bg-[#E84A27]",
   },
   core: {
@@ -59,8 +59,8 @@ const layerStyles: Record<
   },
   data: {
     stroke: "#5E5C57",
-    badge: "border-[#5E5C57]/40 bg-[#5E5C57]/10 text-[#5E5C57]",
-    labelColor: "#5E5C57",
+    badge: "border-[#5E5C57]/40 bg-[#5E5C57]/10 text-[#595751]",
+    labelColor: "#595751",
     dot: "bg-[#5E5C57]",
   },
   external: {
@@ -75,7 +75,7 @@ const scopeBadgeStyles: Record<ArchitectureScopeTone, string> = {
   verified: "border-[#141413] bg-[#141413] text-[#C8F135]",
   prototype: "border-[#8A6D1D] bg-[#8A6D1D]/15 text-[#7A5E14]",
   simulated: "border-[#5E5C57] bg-[#EFECE3] text-[#141413]",
-  "test-mode": "border-[#C93818] bg-[#E84A27]/12 text-[#C93818]",
+  "test-mode": "border-[#A82E12] bg-[#E84A27]/12 text-[#A82E12]",
   emulator: "border-[#141413] bg-[#EFECE3] text-[#141413]",
 };
 
@@ -175,6 +175,7 @@ export function ArchitectureDiagram({
 }) {
   const uid = useId().replace(/:/g, "");
   const prefersReducedMotion = useReducedMotion();
+  const stageButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const orderedTraceIds = useMemo(() => {
     if (traceSequence && traceSequence.length > 0) {
@@ -315,12 +316,20 @@ export function ArchitectureDiagram({
   ) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
-      const next = nodes[(currentIdx + 1) % nodes.length];
-      if (next) selectNode(next.id);
+      const nextIdx = (currentIdx + 1) % nodes.length;
+      const next = nodes[nextIdx];
+      if (next) {
+        selectNode(next.id);
+        stageButtonRefs.current[nextIdx]?.focus();
+      }
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
-      const prev = nodes[(currentIdx - 1 + nodes.length) % nodes.length];
-      if (prev) selectNode(prev.id);
+      const prevIdx = (currentIdx - 1 + nodes.length) % nodes.length;
+      const prev = nodes[prevIdx];
+      if (prev) {
+        selectNode(prev.id);
+        stageButtonRefs.current[prevIdx]?.focus();
+      }
     }
   };
 
@@ -339,7 +348,7 @@ export function ArchitectureDiagram({
       <div className="flex flex-col gap-3 border-b border-[#DAD6CC] pb-3.5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               Interactive Architecture Inspector
             </p>
             {scopeLabel && (
@@ -368,7 +377,7 @@ export function ArchitectureDiagram({
               className={`min-h-[30px] rounded-sm border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
                 layerFilter === layer
                   ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                  : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                  : "border-[#DAD6CC] bg-[#F6F3EC] text-[#595751] hover:border-[#141413] hover:text-[#141413]"
               }`}
             >
               {layer}
@@ -392,12 +401,12 @@ export function ArchitectureDiagram({
           >
             {viewMode === "diagram" ? (
               <>
-                <List className="h-3 w-3" />
+                <List className="h-3 w-3" aria-hidden="true" />
                 <span className="hidden sm:inline">Accordion</span>
               </>
             ) : (
               <>
-                <Network className="h-3 w-3" />
+                <Network className="h-3 w-3" aria-hidden="true" />
                 <span className="hidden sm:inline">SVG Map</span>
               </>
             )}
@@ -407,9 +416,9 @@ export function ArchitectureDiagram({
           <button
             type="button"
             onClick={advanceTrace}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-sm border border-[#C93818] bg-[#E84A27] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#FAF8F4] transition-colors hover:bg-[#C93818]"
+            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-sm border border-[#E84A27] bg-[#B83214] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#FAF8F4] transition-colors hover:bg-[#99280F]"
           >
-            <Play className="h-3 w-3" />
+            <Play className="h-3 w-3" aria-hidden="true" />
             <span>
               {traceStep >= 0
                 ? `Next (${traceStep + 1}/${orderedTraceIds.length})`
@@ -422,9 +431,9 @@ export function ArchitectureDiagram({
               type="button"
               onClick={resetTrace}
               aria-label="Reset pipeline trace"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-1 font-mono text-[11px] text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413]"
+              className="inline-flex min-h-[32px] items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-1 font-mono text-[11px] text-[#595751] transition-colors hover:border-[#141413] hover:text-[#141413]"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -432,7 +441,7 @@ export function ArchitectureDiagram({
 
       {/* Explicit Architecture Note (e.g. opt-in graph retrieval or simulated scope) */}
       {architectureNote && (
-        <div className="mt-3 rounded-sm border border-[#DAD6CC] border-l-2 border-l-[#C93818] bg-[#EFECE3] px-3 py-2 font-mono text-[11px] leading-relaxed text-[#141413]">
+        <div className="mt-3 rounded-sm border border-[#DAD6CC] border-l-2 border-l-[#E84A27] bg-[#EFECE3] px-3 py-2 font-mono text-[11px] leading-relaxed text-[#141413]">
           {architectureNote}
         </div>
       )}
@@ -454,7 +463,7 @@ export function ArchitectureDiagram({
                   TRACE {String(traceStep + 1).padStart(2, "0")}/
                   {String(orderedTraceIds.length).padStart(2, "0")}
                 </span>
-                <span className="text-[#5E5C57]">·</span>
+                <span className="text-[#A39E93]" aria-hidden="true">·</span>
                 <span className="font-semibold text-[#FAF8F4]">
                   {selected?.label}
                 </span>
@@ -466,7 +475,7 @@ export function ArchitectureDiagram({
                   aria-label="Previous trace step"
                   className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-[#2B2A27] bg-[#1E1D1B] text-[#FAF8F4] transition-colors hover:border-[#C8F135] hover:text-[#C8F135]"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
                 {!prefersReducedMotion && (
                   <button
@@ -481,12 +490,12 @@ export function ArchitectureDiagram({
                   >
                     {isAutoPlaying ? (
                       <>
-                        <Pause className="h-3 w-3" />
+                        <Pause className="h-3 w-3" aria-hidden="true" />
                         <span>Pause</span>
                       </>
                     ) : (
                       <>
-                        <Play className="h-3 w-3" />
+                        <Play className="h-3 w-3" aria-hidden="true" />
                         <span>Auto</span>
                       </>
                     )}
@@ -498,7 +507,7 @@ export function ArchitectureDiagram({
                   aria-label="Next trace step"
                   className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-[#2B2A27] bg-[#1E1D1B] text-[#FAF8F4] transition-colors hover:border-[#C8F135] hover:text-[#C8F135]"
                 >
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -531,11 +540,11 @@ export function ArchitectureDiagram({
         )}
       </AnimatePresence>
 
-      {/* Accessible Stage Selector Pills (always on mobile, compact quick-jump on desktop) */}
+      {/* Accessible Stage Selector Strip (keyboard & screen-reader primary interface) */}
       <div
         className="mt-3.5 flex flex-wrap gap-1.5"
         role="group"
-        aria-label="Select architecture stage"
+        aria-label={`Select architecture stage for ${title}`}
       >
         {nodes.map((node, idx) => {
           const isSelected = node.id === selected?.id;
@@ -545,25 +554,28 @@ export function ArchitectureDiagram({
           return (
             <button
               key={`pill-${node.id}`}
+              ref={(el) => {
+                stageButtonRefs.current[idx] = el;
+              }}
               type="button"
               onClick={() => selectNode(node.id)}
               onKeyDown={(e) => handleStageKeyDown(e, idx)}
               aria-pressed={isSelected}
-              className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[10px] transition-all ${
+              className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[10px] transition-all ${
                 isSelected
                   ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
                   : isOut
-                    ? "border-[#E84A27] bg-[#E84A27]/10 text-[#C93818]"
+                    ? "border-[#E84A27] bg-[#E84A27]/10 text-[#A82E12]"
                     : isIn
                       ? "border-[#141413] bg-[#EFECE3] text-[#141413]"
-                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#595751] hover:border-[#141413] hover:text-[#141413]"
               } ${dimmed ? "opacity-40" : "opacity-100"}`}
             >
               <span
                 className={
                   isSelected
                     ? "font-semibold text-[#C8F135]"
-                    : "text-[#5E5C57]"
+                    : "text-[#595751]"
                 }
               >
                 {String(idx + 1).padStart(2, "0")}
@@ -575,7 +587,7 @@ export function ArchitectureDiagram({
                 </span>
               )}
               {!isSelected && isOut && (
-                <span className="rounded-xs bg-[#E84A27] px-1 text-[9px] text-[#FAF8F4]">
+                <span className="rounded-xs bg-[#B83214] px-1 text-[9px] text-[#FAF8F4]">
                   OUT
                 </span>
               )}
@@ -584,20 +596,20 @@ export function ArchitectureDiagram({
         })}
       </div>
 
-      {/* Desktop Interactive SVG Schematic */}
+      {/* Desktop Interactive SVG Schematic (purely visual; HTML stage strip above owns keyboard/AT focus) */}
       {viewMode === "diagram" && (
         <div className="mt-3.5 hidden md:block">
-          <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-[#5E5C57]">
+          <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-[#595751]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-[2px] w-4 bg-[#E84A27]" />
+              <span className="inline-block h-[2px] w-4 bg-[#E84A27]" aria-hidden="true" />
               Outbound from selected
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-[2px] w-4 bg-[#141413]" />
+              <span className="inline-block h-[2px] w-4 bg-[#141413]" aria-hidden="true" />
               Inbound to selected
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0 w-4 border-t-[1.5px] border-dashed border-[#77756F]" />
+              <span className="inline-block h-0 w-4 border-t-[1.5px] border-dashed border-[#595751]" aria-hidden="true" />
               Conditional / Opt-in
             </span>
           </div>
@@ -606,8 +618,7 @@ export function ArchitectureDiagram({
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
               className="h-auto w-full min-w-[600px]"
-              role="img"
-              aria-label={`Interactive SVG architecture diagram for ${title}`}
+              aria-hidden="true"
             >
               <defs>
                 <marker
@@ -755,14 +766,14 @@ export function ArchitectureDiagram({
                           rx={2}
                           fill={
                             isOutbound
-                              ? "#E84A27"
+                              ? "#B83214"
                               : isInbound
                                 ? "#141413"
                                 : "#FAF8F4"
                           }
                           stroke={
                             isOutbound
-                              ? "#C93818"
+                              ? "#E84A27"
                               : isInbound
                                 ? "#141413"
                                 : "#DAD6CC"
@@ -778,7 +789,7 @@ export function ArchitectureDiagram({
                               ? "#FAF8F4"
                               : isInbound
                                 ? "#C8F135"
-                                : "#5E5C57"
+                                : "#595751"
                           }
                           fontSize="9"
                           fontFamily="monospace"
@@ -822,23 +833,12 @@ export function ArchitectureDiagram({
                 return (
                   <g
                     key={node.id}
-                    role="button"
-                    tabIndex={0}
                     onClick={() => selectNode(node.id)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        selectNode(node.id);
-                      } else {
-                        handleStageKeyDown(e, idx);
-                      }
-                    }}
                     style={{
                       cursor: "pointer",
                       opacity: nodeOpacity,
                       transition: "opacity 220ms ease",
                     }}
-                    aria-label={`Inspect ${node.label}`}
                   >
                     <rect
                       x={pos.x}
@@ -889,7 +889,7 @@ export function ArchitectureDiagram({
                           width={32}
                           height={14}
                           rx={2}
-                          fill={isOut ? "#E84A27" : "#141413"}
+                          fill={isOut ? "#B83214" : "#141413"}
                         />
                         <text
                           x={pos.x + pos.w - 26}
@@ -920,7 +920,7 @@ export function ArchitectureDiagram({
                     <text
                       x={pos.x + 12}
                       y={pos.y + 57}
-                      fill={isSelected ? "#C9C6BE" : "#5E5C57"}
+                      fill={isSelected ? "#C9C6BE" : "#595751"}
                       fontSize="9.8"
                       fontFamily="monospace"
                     >
@@ -932,7 +932,7 @@ export function ArchitectureDiagram({
                       <text
                         x={pos.x + 12}
                         y={pos.y + 75}
-                        fill={isSelected ? "#C8F135" : "#77756F"}
+                        fill={isSelected ? "#C8F135" : "#595751"}
                         fontSize="8.6"
                         fontFamily="monospace"
                       >
@@ -980,7 +980,7 @@ export function ArchitectureDiagram({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-                    <span className="font-semibold text-[#C93818]">
+                    <span className="font-semibold text-[#A82E12]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <span
@@ -989,19 +989,20 @@ export function ArchitectureDiagram({
                       {node.layer}
                     </span>
                     {node.isOptional && (
-                      <span className="rounded-xs border border-dashed border-[#5E5C57] px-1.5 py-0.5 uppercase text-[#5E5C57]">
+                      <span className="rounded-xs border border-dashed border-[#595751] px-1.5 py-0.5 uppercase text-[#595751]">
                         OPT-IN
                       </span>
                     )}
                   </div>
-                  <p className="mt-1 font-sans text-sm font-bold text-[#141413]">
+                  <span className="mt-1 block font-sans text-sm font-bold text-[#141413]">
                     {node.label}
-                  </p>
-                  <p className="font-mono text-[11px] text-[#5E5C57]">
+                  </span>
+                  <span className="block font-mono text-[11px] text-[#595751]">
                     {node.sublabel}
-                  </p>
+                  </span>
                 </div>
                 <ChevronDown
+                  aria-hidden="true"
                   className={`h-4 w-4 shrink-0 text-[#141413] transition-transform ${
                     isOpen ? "rotate-180" : ""
                   }`}
@@ -1025,18 +1026,18 @@ export function ArchitectureDiagram({
                           key={ref}
                           className="inline-flex items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#141413]"
                         >
-                          <FileCode2 className="h-3 w-3 text-[#C93818]" />
+                          <FileCode2 className="h-3 w-3 text-[#A82E12]" aria-hidden="true" />
                           {ref}
                         </span>
                       ))}
                     </div>
                   )}
                   {node.note && (
-                    <p className="font-mono text-[10px] text-[#C93818]">
+                    <p className="font-mono text-[10px] text-[#A82E12]">
                       Note: {node.note}
                     </p>
                   )}
-                  <div className="flex flex-wrap gap-3 border-t border-[#DAD6CC] pt-2 font-mono text-[10px] text-[#5E5C57]">
+                  <div className="flex flex-wrap gap-3 border-t border-[#DAD6CC] pt-2 font-mono text-[10px] text-[#595751]">
                     <span>
                       <strong className="text-[#141413]">In:</strong>{" "}
                       {nodeIn.length > 0
@@ -1083,7 +1084,7 @@ export function ArchitectureDiagram({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[#141413]">
                   Stage:{" "}
-                  <strong className="text-[#C93818]">{selected.label}</strong>
+                  <strong className="text-[#A82E12]">{selected.label}</strong>
                 </span>
                 <span
                   className={`rounded-xs border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${layerStyles[selected.layer].badge}`}
@@ -1091,12 +1092,12 @@ export function ArchitectureDiagram({
                   {selected.layer}
                 </span>
                 {selected.isOptional && (
-                  <span className="rounded-xs border border-dashed border-[#5E5C57] px-1.5 py-0.5 text-[10px] uppercase text-[#5E5C57]">
+                  <span className="rounded-xs border border-dashed border-[#595751] px-1.5 py-0.5 text-[10px] uppercase text-[#595751]">
                     Opt-In / Disabled by Default
                   </span>
                 )}
               </div>
-              <span className="text-[11px] font-semibold text-[#5E5C57]">
+              <span className="text-[11px] font-semibold text-[#595751]">
                 {selected.sublabel}
               </span>
             </div>
@@ -1107,7 +1108,7 @@ export function ArchitectureDiagram({
 
             {selected.fileRefs && selected.fileRefs.length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#595751]">
                   Verified Files:
                 </span>
                 {selected.fileRefs.map((ref) => (
@@ -1115,7 +1116,7 @@ export function ArchitectureDiagram({
                     key={ref}
                     className="inline-flex items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#141413]"
                   >
-                    <FileCode2 className="h-3 w-3 text-[#C93818]" />
+                    <FileCode2 className="h-3 w-3 text-[#A82E12]" aria-hidden="true" />
                     {ref}
                   </span>
                 ))}
@@ -1123,7 +1124,7 @@ export function ArchitectureDiagram({
             )}
 
             {selected.note && (
-              <p className="mt-2.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 font-mono text-[11px] text-[#C93818]">
+              <p className="mt-2.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 font-mono text-[11px] text-[#A82E12]">
                 {selected.note}
               </p>
             )}
@@ -1147,7 +1148,7 @@ export function ArchitectureDiagram({
                     );
                   })
                 ) : (
-                  <span className="text-[#5E5C57]">System Entry</span>
+                  <span className="text-[#595751]">System Entry</span>
                 )}
               </div>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1160,7 +1161,7 @@ export function ArchitectureDiagram({
                         key={`out-${e.to}-${i}`}
                         type="button"
                         onClick={() => selectNode(e.to)}
-                        className="rounded-sm border border-[#C93818] bg-[#FAF8F4] px-2 py-0.5 text-[10px] text-[#C93818] transition-colors hover:bg-[#E84A27] hover:text-[#FAF8F4]"
+                        className="rounded-sm border border-[#A82E12] bg-[#FAF8F4] px-2 py-0.5 text-[10px] text-[#A82E12] transition-colors hover:border-[#E84A27] hover:bg-[#B83214] hover:text-[#FAF8F4]"
                       >
                         {toNode?.label ?? e.to}
                         {e.label ? ` (${e.label})` : ""}
@@ -1168,7 +1169,7 @@ export function ArchitectureDiagram({
                     );
                   })
                 ) : (
-                  <span className="text-[#5E5C57]">Terminal Output / Sink</span>
+                  <span className="text-[#595751]">Terminal Output / Sink</span>
                 )}
               </div>
             </div>

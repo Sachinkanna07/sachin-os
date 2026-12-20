@@ -96,6 +96,7 @@ const PRESET_QUERIES = [
 ];
 
 const SECRET_PATTERNS = [
+  /demo_not_a_real_key_[a-zA-Z0-9_-]*/i,
   /sk-[a-zA-Z0-9_-]{8,}/i,
   /ghp_[a-zA-Z0-9]{8,}/i,
   /(api[_-]?key|password|secret|token)\s*[:=]\s*\S+/i,
@@ -105,7 +106,7 @@ function estimateTokens(text: string): number {
   return Math.max(4, Math.ceil(text.trim().split(/\s+/).length * 1.35));
 }
 
-export function ContextOSPlayground() {
+export function ContextOSPlayground({ id = "contextos-lab" }: { id?: string } = {}) {
   const [memories, setMemories] = useState<SimMemory[]>(INITIAL_MEMORIES);
   const [newSlot, setNewSlot] = useState("project.stack");
   const [newText, setNewText] = useState("");
@@ -224,7 +225,7 @@ export function ContextOSPlayground() {
 
   return (
     <div
-      id="contextos-lab"
+      id={id}
       className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
@@ -235,7 +236,7 @@ export function ContextOSPlayground() {
             </span>
             <Link
               href="/projects/contextos"
-              className="inline-flex items-center gap-1 font-medium text-[#C93818] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#A82E12] hover:underline"
             >
               <span>Read ContextOS Case Study</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -286,17 +287,21 @@ export function ContextOSPlayground() {
             onSubmit={handleAddMemory}
             className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4"
           >
-            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#A82E12]">
               <Database className="h-3.5 w-3.5" />
               <span>1. Ingest Memory + Privacy Scan</span>
             </div>
 
             <div className="mt-3 space-y-3">
               <div>
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                <label
+                  htmlFor="contextos-slot-input"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
                   Slot Key (same slot supersedes older active memory)
                 </label>
                 <input
+                  id="contextos-slot-input"
                   type="text"
                   value={newSlot}
                   onChange={(e) => setNewSlot(e.target.value)}
@@ -306,21 +311,25 @@ export function ContextOSPlayground() {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
-                  Memory Text (try `sk-secret12345` to test quarantine)
+                <label
+                  htmlFor="contextos-memory-textarea"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
+                  Memory Text (try `demo_not_a_real_key_XXXX` to test quarantine)
                 </label>
                 <textarea
+                  id="contextos-memory-textarea"
                   rows={2}
                   value={newText}
                   onChange={(e) => setNewText(e.target.value)}
-                  placeholder="e.g. ContextOS uses SQLite WAL or API_KEY=demo12345..."
+                  placeholder="e.g. ContextOS uses SQLite WAL or API_KEY=demo_placeholder_XXXX..."
                   className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#141413] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#141413] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Ingest Through Boundary</span>
@@ -328,8 +337,8 @@ export function ContextOSPlayground() {
             </div>
 
             {scanAlert && (
-              <div className="mt-3 flex items-start gap-2 rounded-sm border border-[#C93818] bg-[#E84A27]/10 p-2.5 text-xs text-[#9E2A12]">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#C93818]" />
+              <div className="mt-3 flex items-start gap-2 rounded-sm border border-[#A82E12] bg-[#E84A27]/10 p-2.5 text-xs text-[#9E2A12]">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#A82E12]" />
                 <span>{scanAlert}</span>
               </div>
             )}
@@ -342,14 +351,19 @@ export function ContextOSPlayground() {
               </span>
               <span>Simulated SQLite</span>
             </div>
-            <div className="mt-3 max-h-60 space-y-2 overflow-y-auto pr-1">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Simulated SQLite memory store entries"
+              className="mt-3 max-h-60 space-y-2 overflow-y-auto pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+            >
               {memories.map((mem) => (
                 <div
                   key={mem.id}
                   className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                    <span className="truncate font-semibold text-[#C93818]">
+                    <span className="truncate font-semibold text-[#A82E12]">
                       {mem.slot}
                     </span>
                     <span
@@ -358,7 +372,7 @@ export function ContextOSPlayground() {
                           ? "border-[#141413] bg-[#141413] text-[#C8F135]"
                           : mem.status === "SUPERSEDED"
                             ? "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57]"
-                            : "border-[#C93818] bg-[#E84A27] text-[#FAF8F4]"
+                            : "border-[#B83214] bg-[#B83214] text-[#FAF8F4]"
                       }`}
                     >
                       {mem.status}
@@ -373,7 +387,7 @@ export function ContextOSPlayground() {
           {pipeline.relationships.length > 0 && (
             <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4 text-xs">
               <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
-                <GitMerge className="h-3.5 w-3.5 text-[#C93818]" />
+                <GitMerge className="h-3.5 w-3.5 text-[#A82E12]" />
                 <span>Temporal Slot Relationships</span>
               </div>
               <div className="mt-2 space-y-2">
@@ -382,11 +396,11 @@ export function ContextOSPlayground() {
                     key={i}
                     className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-2.5"
                   >
-                    <div className="font-mono text-[10px] font-semibold text-[#C93818]">
+                    <div className="font-mono text-[10px] font-semibold text-[#A82E12]">
                       [{rel.from}] ACTIVE SUPERSEDES OLDER:
                     </div>
                     <p className="mt-1 text-[#141413]">✓ {rel.newer}</p>
-                    <p className="mt-0.5 text-[#77756F] line-through">
+                    <p className="mt-0.5 text-[#595751] line-through">
                       {rel.older}
                     </p>
                   </div>
@@ -400,7 +414,7 @@ export function ContextOSPlayground() {
         <div className="min-w-0 space-y-4 lg:col-span-7">
           <div className="rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#A82E12]">
                 <Search className="h-3.5 w-3.5" />
                 <span>2. Retrieval Strategy, RRF k &amp; Budget</span>
               </div>
@@ -453,10 +467,14 @@ export function ContextOSPlayground() {
 
             <div className="mt-3 grid gap-3 sm:grid-cols-12">
               <div className="sm:col-span-6">
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                <label
+                  htmlFor="contextos-query-input"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
                   Query
                 </label>
                 <input
+                  id="contextos-query-input"
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -476,7 +494,7 @@ export function ContextOSPlayground() {
                       onClick={() => setRrfK(kVal)}
                       className={`rounded-sm border py-1.5 font-mono text-[11px] font-semibold transition-colors ${
                         rrfK === kVal
-                          ? "border-[#E84A27] bg-[#E84A27] text-[#FAF8F4]"
+                          ? "border-[#B83214] bg-[#B83214] text-[#FAF8F4]"
                           : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                       }`}
                     >
@@ -487,28 +505,36 @@ export function ContextOSPlayground() {
               </div>
 
               <div className="sm:col-span-3">
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                <label
+                  htmlFor="contextos-token-budget"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
                   Budget: <strong className="text-[#141413]">{tokenBudget} tok</strong>
                 </label>
                 <input
+                  id="contextos-token-budget"
                   type="range"
                   min={18}
                   max={100}
                   step={5}
                   value={tokenBudget}
                   onChange={(e) => setTokenBudget(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#E84A27]"
+                  className="mt-3 w-full accent-[#B83214]"
                 />
               </div>
             </div>
 
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 font-mono text-xs text-[#5E5C57]">
+              <label
+                htmlFor="contextos-include-historical"
+                className="inline-flex items-center gap-2 font-mono text-xs text-[#5E5C57]"
+              >
                 <input
+                  id="contextos-include-historical"
                   type="checkbox"
                   checked={includeHistorical}
                   onChange={(e) => setIncludeHistorical(e.target.checked)}
-                  className="accent-[#E84A27]"
+                  className="accent-[#B83214]"
                 />
                 <span>Include SUPERSEDED historical facts</span>
               </label>
@@ -526,7 +552,7 @@ export function ContextOSPlayground() {
                 </span>
               </div>
               {pipeline.rrf.lexicalRanking.length === 0 ? (
-                <p className="mt-2 font-mono text-[11px] text-[#77756F]">
+                <p className="mt-2 font-mono text-[11px] text-[#595751]">
                   No lexical overlap — all docs receive rank=null, contribution=0.
                 </p>
               ) : (
@@ -537,7 +563,7 @@ export function ContextOSPlayground() {
                       className="flex items-center justify-between gap-2 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] px-2.5 py-1.5"
                     >
                       <span className="min-w-0 truncate text-[#141413]">
-                        <strong className="text-[#C93818]">#{entry.rank}</strong>{" "}
+                        <strong className="text-[#A82E12]">#{entry.rank}</strong>{" "}
                         {entry.slot}
                       </span>
                       <span className="shrink-0 text-[#5E5C57]">
@@ -560,7 +586,7 @@ export function ContextOSPlayground() {
                 </span>
               </div>
               {pipeline.rrf.simulatedSemanticRanking.length === 0 ? (
-                <p className="mt-2 font-mono text-[11px] text-[#77756F]">
+                <p className="mt-2 font-mono text-[11px] text-[#595751]">
                   No synonym-map match — all docs receive rank=null, contribution=0.
                 </p>
               ) : (
@@ -571,7 +597,7 @@ export function ContextOSPlayground() {
                       className="flex items-center justify-between gap-2 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] px-2.5 py-1.5"
                     >
                       <span className="min-w-0 truncate text-[#141413]">
-                        <strong className="text-[#C93818]">#{entry.rank}</strong>{" "}
+                        <strong className="text-[#A82E12]">#{entry.rank}</strong>{" "}
                         {entry.slot}
                       </span>
                       <span className="shrink-0 text-[#5E5C57]">

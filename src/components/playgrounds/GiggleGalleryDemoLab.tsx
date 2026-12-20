@@ -33,7 +33,7 @@ const SAMPLE_ARTWORKS = [
   },
 ];
 
-export function GiggleGalleryDemoLab() {
+export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: string } = {}) {
   const [roleView, setRoleView] = useState<"buyer" | "seller">("buyer");
   const [selectedArtId, setSelectedArtId] = useState("art-1");
   const [stockMap, setStockMap] = useState<Record<string, number>>({
@@ -111,7 +111,7 @@ export function GiggleGalleryDemoLab() {
 
   return (
     <div
-      id="giggle-gallery-lab"
+      id={id}
       className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#141413] p-5 text-[#FAF8F4] sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#2E2D2A] pb-4">
@@ -205,7 +205,7 @@ export function GiggleGalleryDemoLab() {
                         src={art.image}
                         alt={art.title}
                         fill
-                        sizes="(max-width: 768px) 45vw, 200px"
+                        sizes="(max-width: 640px) 44vw, (max-width: 1024px) 46vw, 210px"
                         className="object-cover"
                       />
                     </div>
@@ -265,14 +265,14 @@ export function GiggleGalleryDemoLab() {
 
             <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-mono text-xs text-[#E84A27]">
+                <span className="flex items-center gap-1.5 font-mono text-xs text-[#FF8566]">
                   <Gavel className="h-3.5 w-3.5" />
                   <span>Single-Edition Auction · Current Bid: ₹{highestBid}</span>
                 </span>
                 <button
                   type="button"
                   onClick={placeSimulatedBid}
-                  className="rounded-sm border border-[#E84A27] bg-[#E84A27] px-3 py-1 font-mono text-xs font-semibold text-[#FAF8F4] transition-colors hover:bg-[#C93818]"
+                  className="rounded-sm border border-[#B83214] bg-[#B83214] px-3 py-1 font-mono text-xs font-semibold text-[#FAF8F4] transition-colors hover:bg-[#A82E12]"
                 >
                   Place +₹500 Bid
                 </button>

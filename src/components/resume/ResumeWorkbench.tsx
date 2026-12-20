@@ -1,9 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Download, ExternalLink, Printer } from "lucide-react";
 import { profile } from "@/data/profile";
+import { internshipExperience } from "@/data/experience";
 import { resumeTracks, type ResumeTrack } from "@/data/resumes";
+
+const EMAIL_CHAR_PARTS = [
+  [115, 97, 99, 104, 105, 110, 107, 97, 110, 110, 97, 115, 97, 110, 107, 97, 114],
+  [103, 109, 97, 105, 108, 46, 99, 111, 109],
+] as const;
+
+const emptySubscribe = () => () => {};
+function useClientResumeEmail(): string | null {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => assembleResumeEmail(),
+    () => null
+  );
+}
 
 interface TrackContent {
   headline: string;
@@ -15,8 +30,7 @@ interface TrackContent {
 
 const TRACK_DETAILS: Record<ResumeTrack["id"], TrackContent> = {
   software: {
-    headline:
-      "Software Engineering & Full-Stack Product Development | Applied AI Systems",
+    headline: profile.headline,
     summary:
       "Computer Science and Engineering undergraduate (8.20 CGPA) building full-stack web applications, backend systems, and local-first AI runtimes. Experienced in Next.js, TypeScript, Python, PostgreSQL, SQLite, and Kotlin, with hands-on cybersecurity internship training in NOC/SOC monitoring.",
     skills: [
@@ -46,7 +60,7 @@ const TRACK_DETAILS: Record<ResumeTrack["id"], TrackContent> = {
         title: "AgentShield — AI Agent Security Gateway Prototype",
         stack: "React, Express, PostgreSQL, Prisma",
         bullets: [
-          "Designed a 7-stage server-side evaluation proxy (Allow, Approval Required, Block) with deterministic policy rules, 300s single-use approval tokens, and redacted audit logging using simulated tools.",
+          "Designed a 7-stage server-side evaluation proxy (Allow, Approval Required, Block) with deterministic policy rules, a single-use approval window, and pattern-based audit redaction using simulated tools.",
         ],
       },
       {
@@ -88,7 +102,7 @@ const TRACK_DETAILS: Record<ResumeTrack["id"], TrackContent> = {
         stack: "React, Express, PostgreSQL, Gemini Advisory",
         bullets: [
           "Engineered a 7-stage server-side proxy governing agent tool calls where deterministic policy rules strictly overrule advisory Gemini Flash prompt-injection checks.",
-          "Added 300-second single-use human approval tokens, regex PII/secret redaction, and safe simulated backend tools.",
+          "Added single-use approval window tokens, pattern-based PII/secret redaction (with known limits against unstructured or encoded secrets), and safe simulated backend tools.",
         ],
       },
       {
@@ -121,7 +135,7 @@ const TRACK_DETAILS: Record<ResumeTrack["id"], TrackContent> = {
         stack: "React, Express, PostgreSQL, Prisma",
         bullets: [
           "Built a default-deny security gateway prototype evaluating AI tool calls across identity, schema validation, deterministic policy rules, risk scoring, and human approval queues.",
-          "Implemented 300s single-use anti-replay approval tokens and pre-persistence regex sanitization ([REDACTED_SECRET], [REDACTED_PII]) for audit logs.",
+          "Implemented single-use anti-replay approval tokens and pre-persistence pattern-based redaction ([REDACTED_SECRET], [REDACTED_PII]) for audit logs.",
         ],
       },
       {
@@ -140,8 +154,15 @@ const TRACK_DETAILS: Record<ResumeTrack["id"], TrackContent> = {
   },
 };
 
+function assembleResumeEmail(): string {
+  const local = String.fromCharCode(...EMAIL_CHAR_PARTS[0]);
+  const domain = String.fromCharCode(...EMAIL_CHAR_PARTS[1]);
+  return `${local}@${domain}`;
+}
+
 export function ResumeWorkbench() {
   const [activeId, setActiveId] = useState<ResumeTrack["id"]>("software");
+  const clientEmail = useClientResumeEmail();
   const track = resumeTracks.find((t) => t.id === activeId) ?? resumeTracks[0];
   const content = TRACK_DETAILS[track.id];
 
@@ -170,7 +191,7 @@ export function ResumeWorkbench() {
                       : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                   }`}
                 >
-                  <span className={active ? "text-[#C8F135]" : "text-[#C93818]"}>
+                  <span className={active ? "text-[#C8F135]" : "text-[#A82E12]"}>
                     {t.index}
                   </span>{" "}
                   · {t.title.replace(" Resume", "")}
@@ -192,7 +213,7 @@ export function ResumeWorkbench() {
             <a
               href={track.fileUrl}
               download={track.filename}
-              className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#E84A27] bg-[#E84A27] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
+              className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#B83214] bg-[#B83214] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#A82E12] hover:bg-[#A82E12]"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Download PDF</span>
@@ -213,7 +234,7 @@ export function ResumeWorkbench() {
         {/* Active Edition Brief */}
         <div className="grid gap-4 bg-[#EFECE3] p-4 sm:grid-cols-12 sm:items-center sm:p-5">
           <div className="sm:col-span-7">
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C93818]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A82E12]">
               {track.badge} · {track.filename}
             </p>
             <p className="mt-1 text-sm text-[#2A2927]">{track.subtitle}</p>
@@ -246,37 +267,41 @@ export function ResumeWorkbench() {
             </div>
             <div className="space-y-0.5 text-left font-mono text-[11px] text-[#2A2927] sm:text-right">
               <div>
-                <a
-                  href={`mailto:${profile.contact.email}`}
-                  className="text-[#C93818] hover:underline"
-                >
-                  {profile.contact.email}
-                </a>
+                {clientEmail ? (
+                  <a
+                    href={`mailto:${clientEmail}`}
+                    className="text-[#A82E12] hover:underline"
+                  >
+                    {clientEmail}
+                  </a>
+                ) : (
+                  <span className="text-[#A82E12]">sachin [at] contact via /contact</span>
+                )}
               </div>
               <div className="flex flex-wrap gap-x-2 sm:justify-end">
                 <a
                   href={profile.contact.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#141413] underline-offset-2 hover:text-[#C93818] hover:underline"
+                  className="text-[#141413] underline-offset-2 hover:text-[#A82E12] hover:underline"
                 >
                   github.com/Sachinkanna07
                 </a>
-                <span className="text-[#77756F]">·</span>
+                <span className="text-[#595751]">·</span>
                 <a
                   href={profile.contact.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#141413] underline-offset-2 hover:text-[#C93818] hover:underline"
+                  className="text-[#141413] underline-offset-2 hover:text-[#A82E12] hover:underline"
                 >
                   linkedin.com/in/sachinkanna12
                 </a>
-                <span className="text-[#77756F]">·</span>
+                <span className="text-[#595751]">·</span>
                 <a
                   href={profile.contact.leetcode}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#141413] underline-offset-2 hover:text-[#C93818] hover:underline"
+                  className="text-[#141413] underline-offset-2 hover:text-[#A82E12] hover:underline"
                 >
                   leetcode.com/u/sachinkanna12
                 </a>
@@ -356,16 +381,19 @@ export function ResumeWorkbench() {
                 Internship Experience
               </h3>
               <div className="mt-2 flex flex-wrap justify-between gap-2 font-semibold text-[#141413]">
-                <span>Cyber Security Intern — VSecure Networks</span>
+                <span>
+                  {internshipExperience.role}, {internshipExperience.company}
+                </span>
                 <span className="font-normal text-[#5E5C57]">
-                  26 Dec 2025 – 25 Jan 2026 | Coimbatore
+                  {internshipExperience.period} | Coimbatore
                 </span>
               </div>
               <ul className="mt-1 list-disc space-y-0.5 pl-4">
                 <li>
                   Completed guided cybersecurity training covering networking
                   fundamentals, OSI/TCP-IP, NIST CSF, ISO 27001, MITRE ATT&amp;CK,
-                  and Incident Response workflows.
+                  and Incident Response workflows (training/monitoring exposure;
+                  not production penetration testing or SOC employment).
                 </li>
                 <li>
                   Configured Zabbix hosts, items, triggers, and alerts for NOC

@@ -25,13 +25,20 @@ function ensureScrollTrigger() {
   }
 }
 
+export const MOTION_TOKENS = {
+  hover: 0.15,
+  state: 0.25,
+  entrance: 0.4,
+  ease: [0.22, 1, 0.36, 1] as const,
+} as const;
+
 const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
 function subscribeFinePointer(callback: () => void) {
   const mql = window.matchMedia(FINE_POINTER_QUERY);
   mql.addEventListener("change", callback);
   return () => mql.removeEventListener("change", callback);
 }
-function useFinePointer() {
+export function useFinePointer() {
   return useSyncExternalStore(
     subscribeFinePointer,
     () => window.matchMedia(FINE_POINTER_QUERY).matches,
@@ -125,19 +132,25 @@ export function KineticLines({
   className?: string;
   delayOffset?: number;
 }) {
+  const prefersReduced = useReducedMotion();
+
   return (
     <span className={`block ${className}`.trim()}>
       {lines.map((line, idx) => (
         <span key={line} className="block overflow-hidden">
           <motion.span
             className="block will-change-transform"
-            initial={{ y: "105%", opacity: 0 }}
+            initial={prefersReduced ? { opacity: 0 } : { y: "105%", opacity: 0 }}
             animate={{ y: "0%", opacity: 1 }}
-            transition={{
-              duration: 0.52,
-              delay: delayOffset + idx * 0.07,
-              ease: [0.22, 1, 0.36, 1],
-            }}
+            transition={
+              prefersReduced
+                ? { duration: MOTION_TOKENS.hover }
+                : {
+                    duration: MOTION_TOKENS.entrance,
+                    delay: delayOffset + idx * 0.06,
+                    ease: MOTION_TOKENS.ease,
+                  }
+            }
           >
             {line}
           </motion.span>
@@ -195,11 +208,11 @@ export function SectionReveal({
       } else {
         gsap.fromTo(
           el,
-          { y: 20, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.55,
+            duration: MOTION_TOKENS.entrance,
             delay,
             ease: "power3.out",
             clearProps: "transform,opacity",
@@ -248,30 +261,38 @@ export function TextMaskReveal({
   className = "",
   innerClassName = "",
   delay = 0,
-  duration = 0.52,
+  duration = MOTION_TOKENS.entrance,
   trigger = "inView",
   yOffset = "105%",
   as = "div",
 }: TextMaskRevealProps) {
-  const safeDuration = Math.max(0.2, Math.min(0.7, duration));
+  const prefersReduced = useReducedMotion();
+  const safeDuration = Math.max(0.15, Math.min(0.6, duration));
   const OuterTag = as === "span" ? "span" : "div";
   const outerDisplay = as === "span" ? "inline-block" : "block";
   const innerDisplay = as === "span" ? "inline-block" : "block";
   const MotionTag = as === "span" ? motion.span : motion.div;
 
-  const transition = {
-    duration: safeDuration,
-    delay: Math.max(0, delay),
-    ease: [0.22, 1, 0.36, 1] as const,
-  };
+  const transition = prefersReduced
+    ? { duration: MOTION_TOKENS.hover }
+    : {
+        duration: safeDuration,
+        delay: Math.max(0, delay),
+        ease: MOTION_TOKENS.ease,
+      };
+
+  const initialState = prefersReduced
+    ? { opacity: 0 }
+    : { y: yOffset, opacity: 0 };
+  const targetState = { y: "0%", opacity: 1 };
 
   return (
     <OuterTag className={`${outerDisplay} overflow-hidden ${className}`.trim()}>
       {trigger === "mount" ? (
         <MotionTag
           className={`${innerDisplay} will-change-transform ${innerClassName}`.trim()}
-          initial={{ y: yOffset, opacity: 0 }}
-          animate={{ y: "0%", opacity: 1 }}
+          initial={initialState}
+          animate={targetState}
           transition={transition}
         >
           {children}
@@ -279,8 +300,8 @@ export function TextMaskReveal({
       ) : (
         <MotionTag
           className={`${innerDisplay} will-change-transform ${innerClassName}`.trim()}
-          initial={{ y: yOffset, opacity: 0 }}
-          whileInView={{ y: "0%", opacity: 1 }}
+          initial={initialState}
+          whileInView={targetState}
           viewport={{ once: true, margin: "0px 0px -32px 0px" }}
           transition={transition}
         >

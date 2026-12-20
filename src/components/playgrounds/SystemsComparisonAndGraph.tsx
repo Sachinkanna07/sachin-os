@@ -1,12 +1,62 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GitBranch, Table2 } from "lucide-react";
 import { flagshipProjects, projects } from "@/data/projects";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
-import { SpatialSystemsCanvas } from "@/components/playgrounds/SpatialSystemsCanvas";
+
+const SpatialSystemsCanvas = dynamic(
+  () =>
+    import("@/components/playgrounds/SpatialSystemsCanvas").then(
+      (m) => m.SpatialSystemsCanvas
+    ),
+  {
+    ssr: false,
+    loading: () => <SpatialCanvasSkeleton />,
+  }
+);
+
+function SpatialCanvasSkeleton() {
+  return (
+    <div className="flex min-h-[420px] items-center justify-center rounded-sm border border-[#141413] bg-[#FAF8F4] p-6 font-mono text-xs text-[#5E5C57]">
+      Loading Interactive 3D Systems Topology...
+    </div>
+  );
+}
+
+function ViewportSpatialCanvas() {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (mounted) return;
+    const el = hostRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setMounted(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setMounted(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "250px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted]);
+
+  return (
+    <div ref={hostRef}>
+      {mounted ? <SpatialSystemsCanvas useHashAnchors /> : <SpatialCanvasSkeleton />}
+    </div>
+  );
+}
 
 interface SystemMatrixMeta {
   persistence: string;
@@ -48,9 +98,9 @@ const SYSTEM_MATRIX_META: Record<string, SystemMatrixMeta> = {
   agentshield: {
     persistence: "PostgreSQL + Prisma audit trail (mock tool handlers)",
     boundary:
-      "Proxy interceptor + deterministic rules > Gemini advisory + 300s single-use approval token + PII/secret redactor",
+      "Proxy interceptor + deterministic rules > Gemini advisory + single-use approval window + PII/secret redactor",
     entrypoints:
-      "gateway/gateway.ts, gateway/policy.ts, gateway/threat.ts, gateway/audit.ts",
+      "Proxy interceptor, deterministic rule evaluator, advisory scan & audit redactor (private source)",
     runtimeScope: "Prototype · mock tools",
   },
 };
@@ -83,12 +133,12 @@ export function SystemsComparisonAndGraph() {
 
   return (
     <div className="space-y-10">
-      {/* Interactive 3D-Projected Spatial Systems Polyhedron */}
-      <SpatialSystemsCanvas useHashAnchors />
+      {/* Interactive 3D-Projected Spatial Systems Polyhedron (viewport-gated) */}
+      <ViewportSpatialCanvas />
 
       {/* Flagship Comparison Matrix */}
       <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
           <Table2 className="h-4 w-4" />
           <span>FLAGSHIP SYSTEM COMPARISON</span>
         </div>
@@ -102,7 +152,86 @@ export function SystemsComparisonAndGraph() {
           all five flagship systems.
         </p>
 
-        <div className="mt-5 overflow-x-auto">
+        {/* Mobile (< 768px) Responsive Stacked Cards */}
+        <div className="mt-5 space-y-3 md:hidden">
+          {flagshipProjects.map((p) => {
+            const meta = SYSTEM_MATRIX_META[p.slug];
+            return (
+              <article
+                key={p.slug}
+                className="space-y-3 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#DAD6CC] pb-2.5">
+                  <div>
+                    <Link
+                      href={`/projects/${p.slug}`}
+                      className="font-sans text-base font-bold text-[#141413] transition-colors hover:text-[#A82E12]"
+                    >
+                      {p.index} {p.name}
+                    </Link>
+                    <p className="font-sans text-[11px] text-[#5E5C57]">
+                      {p.category}
+                    </p>
+                  </div>
+                  <div className="flex flex-col items-end gap-1">
+                    <StatusBadge
+                      kind={p.statusKind}
+                      label={p.slug === "kish" ? "DEMO" : undefined}
+                      size="xs"
+                    />
+                    <span className="font-mono text-[10px] font-medium text-[#A82E12]">
+                      {meta?.runtimeScope ?? p.statusLabel}
+                    </span>
+                  </div>
+                </div>
+
+                <dl className="space-y-2 text-xs">
+                  <div>
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                      Persistence
+                    </dt>
+                    <dd className="mt-0.5 font-mono text-[11px] text-[#141413]">
+                      {meta?.persistence ?? "Browser Demo State"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                      Trust / Security Boundary
+                    </dt>
+                    <dd className="mt-0.5 leading-relaxed text-[#5E5C57]">
+                      {meta?.boundary ?? "Scoped runtime boundary"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                      Key Entrypoints
+                    </dt>
+                    <dd className="mt-0.5 font-mono text-[10px] text-[#5E5C57]">
+                      {meta?.entrypoints ?? "—"}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="border-t border-[#DAD6CC] pt-2.5">
+                  <ProjectActionBar
+                    project={p}
+                    variant="compact"
+                    hideCaseStudy
+                    showLab={false}
+                  />
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Desktop (md+) Full Accessible Table */}
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Flagship system architecture and scope comparison table"
+          className="mt-5 hidden overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] md:block"
+        >
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#141413] font-mono text-[11px] uppercase tracking-wider text-[#141413]">
@@ -122,7 +251,7 @@ export function SystemsComparisonAndGraph() {
                     <td className="py-3.5 pr-4 font-sans text-sm font-bold text-[#141413]">
                       <Link
                         href={`/projects/${p.slug}`}
-                        className="transition-colors hover:text-[#C93818]"
+                        className="transition-colors hover:text-[#A82E12]"
                       >
                         {p.index} {p.name}
                       </Link>
@@ -132,8 +261,12 @@ export function SystemsComparisonAndGraph() {
                     </td>
                     <td className="py-3.5 pr-4">
                       <div className="flex flex-col items-start gap-1">
-                        <StatusBadge kind={p.statusKind} size="xs" />
-                        <span className="font-mono text-[10px] text-[#C93818]">
+                        <StatusBadge
+                          kind={p.statusKind}
+                          label={p.slug === "kish" ? "DEMO" : undefined}
+                          size="xs"
+                        />
+                        <span className="font-mono text-[10px] text-[#A82E12]">
                           {meta?.runtimeScope ?? p.statusLabel}
                         </span>
                       </div>
@@ -165,7 +298,7 @@ export function SystemsComparisonAndGraph() {
 
       {/* Interactive Technology Dependency Constellation & Graph */}
       <section className="rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
           <GitBranch className="h-4 w-4" />
           <span>PROJECT DEPENDENCY &amp; STACK CONSTELLATION</span>
         </div>
@@ -179,7 +312,12 @@ export function SystemsComparisonAndGraph() {
         </p>
 
         {/* Dark Charcoal Exhibition SVG Bipartite Constellation */}
-        <div className="mt-5 overflow-x-auto rounded-sm border border-[#141413] bg-[#141413] p-3">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label="Project dependency graph scroll region"
+          className="mt-5 overflow-x-auto rounded-sm border border-[#141413] bg-[#141413] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+        >
           <svg
             viewBox="0 0 740 184"
             className="h-auto w-full min-w-[540px]"
@@ -308,16 +446,20 @@ export function SystemsComparisonAndGraph() {
             >
               <div>
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                  <span className="font-semibold text-[#C93818]">
+                  <span className="font-semibold text-[#A82E12]">
                     {project.index} ·{" "}
                     {project.isFlagship ? "FLAGSHIP" : "ARCHIVE"}
                   </span>
-                  <StatusBadge kind={project.statusKind} size="xs" />
+                  <StatusBadge
+                    kind={project.statusKind}
+                    label={project.slug === "kish" ? "DEMO" : undefined}
+                    size="xs"
+                  />
                 </div>
                 <div className="mt-1.5 font-sans text-base font-bold text-[#141413]">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="transition-colors hover:text-[#C93818]"
+                    className="transition-colors hover:text-[#A82E12]"
                   >
                     {project.name}
                   </Link>
@@ -331,7 +473,7 @@ export function SystemsComparisonAndGraph() {
                       key={s}
                       className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ${
                         s.toLowerCase().includes(selectedTech.toLowerCase())
-                          ? "border-[#C93818] bg-[#E84A27]/10 font-semibold text-[#C93818]"
+                          ? "border-[#A82E12] bg-[#E84A27]/10 font-semibold text-[#A82E12]"
                           : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57]"
                       }`}
                     >

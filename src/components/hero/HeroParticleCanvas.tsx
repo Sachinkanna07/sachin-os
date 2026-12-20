@@ -251,6 +251,10 @@ export function HeroParticleCanvas() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!inViewport || !docVisible) {
+        pointer.active = false;
+        return;
+      }
       const rect = canvas.getBoundingClientRect();
       const inside =
         event.clientX >= rect.left &&

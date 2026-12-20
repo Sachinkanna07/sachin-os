@@ -4,7 +4,18 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, Film, Pause, Play, Search } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ExternalLink,
+  Film,
+  FlaskConical,
+  FolderGit2,
+  Pause,
+  Play,
+  Search,
+  Tag,
+} from "lucide-react";
 import {
   archiveProjects,
   flagshipProjects,
@@ -13,7 +24,6 @@ import {
 } from "@/data/projects";
 import { getFilmBySlug, type ProjectFilm } from "@/data/films";
 import { StatusBadge } from "@/components/projects/StatusBadge";
-import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
 
 const FILTER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -89,11 +99,12 @@ export function CaseStudyTitleReveal({
             ? { opacity: 1 }
             : { y: "100%", opacity: 0, filter: "blur(4px)" }
         }
-        animate={
-          prefersReduced
-            ? { opacity: 1 }
-            : { y: "0%", opacity: 1, filter: "blur(0px)" }
-        }
+        animate={{
+          y: "0%",
+          opacity: 1,
+          filter: "blur(0px)",
+          transitionEnd: { filter: "none", transform: "none" },
+        }}
         transition={{
           duration: prefersReduced ? 0 : 0.48,
           ease: FILTER_EASE,
@@ -118,9 +129,123 @@ const TECH_FILTERS = [
   "Java",
 ];
 
+function CardActionHierarchy({
+  project,
+  variant = "card",
+  dark = false,
+}: {
+  project: PortfolioProject;
+  variant?: "card" | "compact";
+  dark?: boolean;
+}) {
+  const hasPublicDemo =
+    project.deploymentVisibility === "public-live" && Boolean(project.demoUrl);
+  const isKish = project.slug === "kish";
+  const releaseTag = project.releaseUrl?.split("/").pop();
+  const isCompact = variant === "compact";
+
+  const sizing = isCompact
+    ? "min-h-[34px] px-2.5 py-1 text-[11px]"
+    : "min-h-[38px] px-3.5 py-1.5 text-xs";
+  const iconSize = isCompact ? "h-3 w-3" : "h-3.5 w-3.5";
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {/* Primary CTA: Case Study */}
+      <Link
+        href={`/projects/${project.slug}`}
+        data-cursor="CASE →"
+        className={`inline-flex items-center gap-1.5 rounded-sm border font-mono font-semibold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${sizing} ${
+          dark
+            ? "border-[#C8F135] bg-[#C8F135] text-[#141413] hover:bg-[#d8fa5b]"
+            : "border-[#141413] bg-[#141413] text-[#FAF8F4] hover:border-[#B83214] hover:bg-[#B83214]"
+        }`}
+      >
+        <span>Case Study</span>
+        <ArrowUpRight className={iconSize} aria-hidden="true" />
+      </Link>
+
+      {/* Secondary CTAs: Interactive Demo / Live Demo + GitHub Source */}
+      {hasPublicDemo && project.demoUrl && (
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor={isKish ? "DEMO ↗" : "LIVE ↗"}
+          className={`inline-flex items-center gap-1.5 rounded-sm border font-mono font-semibold uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${sizing} ${
+            dark
+              ? "border-[#FAF8F4]/35 bg-[#FAF8F4]/10 text-[#FAF8F4] hover:border-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#141413]"
+              : "border-[#141413] bg-[#FAF8F4] text-[#141413] hover:bg-[#EFECE3]"
+          }`}
+        >
+          <ExternalLink className={iconSize} aria-hidden="true" />
+          <span>{isKish ? "Interactive Demo" : "Live Demo"}</span>
+        </a>
+      )}
+
+      {project.deploymentVisibility === "sso-protected" && (
+        <StatusBadge kind="PROTECTED PREVIEW" size={isCompact ? "xs" : "sm"} />
+      )}
+
+      {project.repoVisibility === "public" && project.repoUrl ? (
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`inline-flex items-center gap-1.5 rounded-sm border font-mono font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${sizing} ${
+            dark
+              ? "border-[#FAF8F4]/25 bg-transparent text-[#FAF8F4]/90 hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
+              : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] hover:border-[#141413]"
+          }`}
+        >
+          <FolderGit2 className={iconSize} aria-hidden="true" />
+          <span>GitHub</span>
+        </a>
+      ) : (
+        <StatusBadge kind="PRIVATE REPO" size={isCompact ? "xs" : "sm"} />
+      )}
+
+      {project.releaseUrl && (
+        <a
+          href={project.releaseUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`inline-flex items-center gap-1.5 rounded-sm border font-mono font-medium uppercase tracking-wider transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${sizing} ${
+            dark
+              ? "border-[#FAF8F4]/25 bg-transparent text-[#FAF8F4]/90 hover:border-[#FAF8F4]"
+              : "border-[#DAD6CC] bg-[#EFECE3] text-[#141413] hover:border-[#141413]"
+          }`}
+        >
+          <Tag className={iconSize} aria-hidden="true" />
+          <span>{releaseTag ?? "Release"}</span>
+        </a>
+      )}
+
+      {/* Tertiary CTA: Interactive Lab */}
+      {project.labAnchor && (
+        <Link
+          href={project.labAnchor}
+          className={`inline-flex items-center gap-1 rounded-sm px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wider underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
+            dark ? "text-[#C8F135]" : "text-[#A82E12]"
+          }`}
+        >
+          <FlaskConical className="h-3 w-3" aria-hidden="true" />
+          <span>Lab</span>
+        </Link>
+      )}
+    </div>
+  );
+}
+
 const DARK_PLATE_SLUGS = new Set(["giggle-gallery", "civora"]);
 
-function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
+function FlagshipExhibitionCard({
+  project,
+  isWide = false,
+}: {
+  project: PortfolioProject;
+  isWide?: boolean;
+}) {
   const isDarkPlate = DARK_PLATE_SLUGS.has(project.slug);
   const previewShot = project.screenshots?.[0];
   const film = getFilmBySlug(project.slug);
@@ -204,7 +329,11 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
                 src={previewShot.src}
                 alt={previewShot.alt}
                 fill
-                sizes="(max-width: 768px) 100vw, 560px"
+                sizes={
+                  isWide
+                    ? "(max-width: 768px) 94vw, 1100px"
+                    : "(max-width: 768px) 94vw, 540px"
+                }
                 className={`transition-transform duration-500 group-hover:scale-[1.02] ${
                   project.slug === "civora" ? "object-contain p-3" : "object-cover object-top"
                 }`}
@@ -252,15 +381,14 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
                     type="button"
                     data-preview-toggle="true"
                     aria-pressed={pinned}
-                    onClick={() =>
-                      setPinned((prev) => {
-                        if (prev) {
-                          setFocused(false);
-                          setHovered(false);
-                        }
-                        return !prev;
-                      })
-                    }
+                    onClick={() => {
+                      const nextPinned = !pinned;
+                      setPinned(nextPinned);
+                      if (!nextPinned) {
+                        setFocused(false);
+                        setHovered(false);
+                      }
+                    }}
                     className={`absolute right-2.5 top-2.5 z-20 inline-flex min-h-[30px] items-center gap-1.5 border px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] backdrop-blur-sm transition-colors ${
                       pinned || isPreviewActive
                         ? "border-[#C8F135] bg-[#C8F135] text-[#141413]"
@@ -291,10 +419,14 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
 
         <div className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-            <span className={isDarkPlate ? "text-[#E84A27]" : "text-[#C93818]"}>
+            <span className={isDarkPlate ? "text-[#E84A27]" : "text-[#A82E12]"}>
               {project.index} · {project.systemBadge}
             </span>
-            <StatusBadge kind={project.statusKind} size="xs" />
+            <StatusBadge
+              kind={project.statusKind}
+              label={project.slug === "kish" ? "DEMO" : undefined}
+              size="xs"
+            />
           </div>
 
           <motion.h3
@@ -307,7 +439,7 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
               className={`inline-flex items-center gap-2 transition-colors ${
                 isDarkPlate
                   ? "text-[#FAF8F4] hover:text-[#C8F135]"
-                  : "text-[#141413] hover:text-[#C93818]"
+                  : "text-[#141413] hover:text-[#A82E12]"
               }`}
             >
               <motion.span
@@ -361,7 +493,7 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
             <p>
               <span
                 className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                  isDarkPlate ? "text-[#C8F135]" : "text-[#C93818]"
+                  isDarkPlate ? "text-[#C8F135]" : "text-[#A82E12]"
                 }`}
               >
                 Built:{" "}
@@ -394,7 +526,7 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
               <li key={item} className="flex items-start gap-2">
                 <span
                   className={`mt-1.5 h-1.5 w-1.5 shrink-0 ${
-                    isDarkPlate ? "bg-[#E84A27]" : "bg-[#C93818]"
+                    isDarkPlate ? "bg-[#E84A27]" : "bg-[#A82E12]"
                   }`}
                 />
                 <span>{item}</span>
@@ -418,7 +550,7 @@ function FlagshipExhibitionCard({ project }: { project: PortfolioProject }) {
         >
           {project.caveat}
         </p>
-        <ProjectActionBar project={project} variant="card" />
+        <CardActionHierarchy project={project} variant="card" dark={isDarkPlate} />
       </div>
     </article>
   );
@@ -429,7 +561,7 @@ function ArchiveLedgerRow({ project }: { project: PortfolioProject }) {
     <article className="grid gap-4 border-b border-[#DAD6CC] py-5 transition-colors hover:bg-[#EFECE3]/60 md:grid-cols-12 md:items-center md:px-3">
       <div className="md:col-span-5">
         <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
-          <span className="font-semibold text-[#C93818]">{project.index}</span>
+          <span className="font-semibold text-[#A82E12]">{project.index}</span>
           <span className="text-[#DAD6CC]">/</span>
           <span className="text-[#5E5C57]">{project.period}</span>
           <StatusBadge kind={project.statusKind} size="xs" />
@@ -437,7 +569,7 @@ function ArchiveLedgerRow({ project }: { project: PortfolioProject }) {
         <h3 className="mt-1.5 font-sans text-lg font-bold text-[#141413]">
           <Link
             href={`/projects/${project.slug}`}
-            className="group/rowlink inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
+            className="group/rowlink inline-flex items-center gap-1.5 transition-colors hover:text-[#A82E12]"
           >
             <motion.span
               layoutId={`project-title-${project.slug}`}
@@ -473,7 +605,7 @@ function ArchiveLedgerRow({ project }: { project: PortfolioProject }) {
       </div>
 
       <div className="flex flex-wrap items-center md:col-span-4 md:justify-end">
-        <ProjectActionBar project={project} variant="compact" />
+        <CardActionHierarchy project={project} variant="compact" />
       </div>
     </article>
   );
@@ -493,10 +625,7 @@ export function ProjectShowcase() {
   }, []);
 
   const liveDeployedCount = useMemo(
-    () =>
-      projects.filter(
-        (p) => p.deploymentVisibility === "public-live" && Boolean(p.demoUrl)
-      ).length,
+    () => projects.filter((p) => p.statusKind === "LIVE").length,
     []
   );
 
@@ -506,10 +635,7 @@ export function ProjectShowcase() {
       if (groupFilter === "flagship" && !p.isFlagship) return false;
       if (groupFilter === "archive" && p.isFlagship) return false;
       if (categoryFilter !== "All" && p.category !== categoryFilter) return false;
-      if (
-        liveOnly &&
-        !(p.deploymentVisibility === "public-live" && Boolean(p.demoUrl))
-      ) {
+      if (liveOnly && p.statusKind !== "LIVE") {
         return false;
       }
       if (
@@ -633,7 +759,7 @@ export function ProjectShowcase() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search build or stack..."
                 aria-label="Search projects"
-                className="min-h-[38px] w-full rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] pl-9 pr-3 font-mono text-xs text-[#141413] placeholder:text-[#77756F] focus:border-[#141413] focus:outline-none"
+                className="min-h-[38px] w-full rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] pl-9 pr-3 font-mono text-xs text-[#141413] placeholder:text-[#595751] focus:border-[#141413] focus:outline-none"
               />
             </div>
           </div>
@@ -648,7 +774,7 @@ export function ProjectShowcase() {
                 onClick={() => setTechFilter(tech)}
                 className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] transition-colors ${
                   techFilter === tech
-                    ? "border-[#C93818] bg-[#E84A27]/10 font-semibold text-[#C93818]"
+                    ? "border-[#A82E12] bg-[#E84A27]/10 font-semibold text-[#A82E12]"
                     : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                 }`}
               >
@@ -661,7 +787,7 @@ export function ProjectShowcase() {
             <button
               type="button"
               onClick={resetFilters}
-              className="font-mono text-[11px] uppercase tracking-wider text-[#C93818] underline-offset-4 hover:underline"
+              className="font-mono text-[11px] uppercase tracking-wider text-[#A82E12] underline-offset-4 hover:underline"
             >
               Reset Filters
             </button>
@@ -689,7 +815,7 @@ export function ProjectShowcase() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="mt-4 rounded-sm border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] hover:border-[#C93818] hover:bg-[#C93818]"
+                className="mt-4 rounded-sm border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] hover:border-[#B83214] hover:bg-[#B83214]"
               >
                 Show All 11 Builds
               </button>
@@ -726,7 +852,7 @@ export function ProjectShowcase() {
                     >
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                          <span className="font-semibold text-[#C93818]">
+                          <span className="font-semibold text-[#A82E12]">
                             {project.index} · {project.period}
                           </span>
                           <StatusBadge kind={project.statusKind} size="xs" />
@@ -734,7 +860,7 @@ export function ProjectShowcase() {
                         <h3 className="mt-2.5 font-sans text-xl font-bold text-[#141413]">
                           <Link
                             href={`/projects/${project.slug}`}
-                            className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
+                            className="inline-flex items-center gap-1.5 transition-colors hover:text-[#A82E12]"
                           >
                             <motion.span
                               layoutId={`project-title-${project.slug}`}
@@ -766,7 +892,7 @@ export function ProjectShowcase() {
                         </div>
                       </div>
                       <div className="mt-5 border-t border-[#DAD6CC] pt-4">
-                        <ProjectActionBar project={project} variant="compact" />
+                        <CardActionHierarchy project={project} variant="compact" />
                       </div>
                     </motion.article>
                   )
@@ -781,7 +907,7 @@ export function ProjectShowcase() {
           <section aria-labelledby="flagship-exhibition-heading">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[#DAD6CC] pb-3">
               <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
                   EXHIBITION · 01 — 05
                 </p>
                 <h2
@@ -804,7 +930,7 @@ export function ProjectShowcase() {
                   key={project.slug}
                   className={idx === 0 ? "md:col-span-2" : ""}
                 >
-                  <FlagshipExhibitionCard project={project} />
+                  <FlagshipExhibitionCard project={project} isWide={idx === 0} />
                 </div>
               ))}
             </div>
@@ -814,7 +940,7 @@ export function ProjectShowcase() {
           <section aria-labelledby="archive-ledger-heading">
             <div className="mb-2 flex flex-wrap items-end justify-between gap-3 border-b border-[#141413] pb-3">
               <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
                   LEDGER · 06 — 11
                 </p>
                 <h2

@@ -2,7 +2,7 @@
  * Genuine Reciprocal Rank Fusion (RRF) engine for browser-side ContextOS simulations.
  *
  * Mirrors the rank-fusion formula in ContextOS:
- *   E:\WEBSITE\ContextOS\src\contextos\services\retrieval.py -> HybridRetrievalEngine._rank
+ *   ContextOS/src/contextos/services/retrieval.py -> HybridRetrievalEngine._rank
  *
  *   "RRF combines ranks rather than adding incomparable BM25 and cosine scores."
  *

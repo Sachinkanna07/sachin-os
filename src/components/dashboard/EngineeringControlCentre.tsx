@@ -130,7 +130,7 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
         layer: "core",
         fileRefs: ["services/secret_scanner.py"],
         responsibility:
-          "Runs 21 structured credential regex detectors (API keys, JWTs, private keys, connection strings, OTPs) plus Shannon entropy scanning before anything enters storage.",
+          "Runs 21 structured credential pattern detectors (API keys, JWTs, private keys, connection strings, OTPs) plus Shannon entropy scanning before anything enters storage.",
       },
       {
         id: "temporal-db",
@@ -355,7 +355,7 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
     title: "AgentShield Policy-Flow Gateway",
     scopeLabel: "Prototype · Simulated Mock Tools",
     scopeTone: "prototype",
-    sourceLabel: "Verified vs. AgentShield/backend/src/",
+    sourceLabel: "Prototype architecture (private source · mock tools)",
     architectureNote:
       "Prototype disclosure: allowed actions route strictly to local mock tool handlers protected by HMAC-signed execution tokens—never live production SaaS APIs.",
     nodes: [
@@ -364,7 +364,7 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
         label: "Proxy Interceptor",
         sublabel: "Identity & Tool Registry",
         layer: "client",
-        fileRefs: ["gateway/gateway.ts", "gateway/identity.ts"],
+        fileRefs: ["Gateway Proxy Layer", "Identity Middleware"],
         responsibility:
           "Intercepts agent tool requests (`REQUEST_RECEIVED`), verifies agent & tool registry membership in the workspace, and hard-blocks unknown tools fail-closed.",
       },
@@ -374,9 +374,9 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
         sublabel: "Rules > Advisory LLM",
         layer: "core",
         fileRefs: [
-          "gateway/policy.ts",
-          "gateway/risk.ts",
-          "gateway/decision.ts",
+          "Policy Rule Engine",
+          "Risk Classifier",
+          "Decision Router",
         ],
         note: "Hard rule invariant: deterministic policy decisions strictly overrule advisory LLM outputs.",
         responsibility:
@@ -385,36 +385,36 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
       {
         id: "gemini",
         label: "Gemini Flash Advisory Scan",
-        sublabel: "Injection Regex + Advisory",
+        sublabel: "Pattern Match + Advisory",
         layer: "external",
-        fileRefs: ["gateway/threat.ts", "services/gemini.ts"],
+        fileRefs: ["Threat Scanner", "Gemini Advisory Service"],
         responsibility:
           "Scans payloads for deterministic prompt-injection/exfiltration patterns and invokes optional Gemini Flash advisory scoring; degrades safely without failing open.",
       },
       {
         id: "approval",
-        label: "300s Approval Token Gate",
-        sublabel: "Single-Use · 409 Replay",
+        label: "Single-Use Approval Gate",
+        sublabel: "Approval Window · 409 Replay",
         layer: "core",
-        fileRefs: ["api/v1/approvals.ts", "gateway/executor.ts"],
+        fileRefs: ["Approval Queue Module", "HMAC Execution Guard"],
         responsibility:
-          "Pauses `APPROVAL_REQUIRED` / high-risk actions behind a 300-second single-use approval gate with atomic replay detection and short-lived HMAC-SHA256 execution tokens.",
+          "Pauses `APPROVAL_REQUIRED` / high-risk actions behind a single-use approval window with atomic replay detection and short-lived HMAC-SHA256 execution tokens.",
       },
       {
         id: "redactor",
         label: "PII/Secret Audit Redactor",
         sublabel: "Prisma + SSE Sanitizer",
         layer: "data",
-        fileRefs: ["gateway/audit.ts", "telemetry/hub.ts"],
+        fileRefs: ["Pattern Redactor", "Audit Event Stream"],
         responsibility:
-          "Recursively replaces emails, `sh_live_`/`sk-` keys, card numbers, JWTs, and sensitive object keys with `[REDACTED_*]` before PostgreSQL audit persistence and SSE streams.",
+          "Applies pattern-based redaction, with known limits (e.g., unstructured natural-language PII or encoded/split secrets can evade static matchers), replacing matched keys, card numbers, JWTs, and sensitive object keys with `[REDACTED_*]` before PostgreSQL audit persistence and SSE streams.",
       },
       {
         id: "mock-exec",
         label: "Simulated Mock Tool Exec",
         sublabel: "Local Mock Handlers Only",
         layer: "external",
-        fileRefs: ["gateway/executor.ts"],
+        fileRefs: ["Simulated Tool Proxy"],
         note: "Prototype simulation: no live external database, email, or SaaS mutations execute.",
         responsibility:
           "Verifies the timing-safe HMAC execution token bound to `tool_name` and expiry before running local mock tool handlers and returning simulated outcomes.",
@@ -441,11 +441,11 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
       { from: "mock-exec", to: "redactor", label: "audit result" },
     ],
     dataFlow: [
-      "1. Proxy Interceptor (`gateway/gateway.ts`, `identity.ts`) verifies workspace agent & registered tool.",
-      "2. Deterministic Policy Evaluator (`policy.ts`, `risk.ts`) enforces rules strictly above advisory LLM output.",
-      "3. Gemini Flash Advisory Scan (`threat.ts`, `services/gemini.ts`) checks injection signatures fail-safely.",
-      "4. Gated calls pause behind the 300s Single-Use Approval Token Gate with replay protection.",
-      "5. PII/Secret Audit Redactor (`gateway/audit.ts`) scrubs payloads prior to PostgreSQL & SSE storage.",
+      "1. Proxy Interceptor verifies workspace agent & registered tool.",
+      "2. Deterministic Policy Evaluator enforces rules strictly above advisory LLM output.",
+      "3. Gemini Flash Advisory Scan checks injection signatures fail-safely.",
+      "4. Gated calls pause behind the Single-Use Approval Gate with replay protection.",
+      "5. PII/Secret Audit Redactor scrubs payloads prior to PostgreSQL & SSE storage.",
       "6. Approved calls invoke Simulated Mock Tool Execution protected by a timing-safe HMAC token.",
     ],
     traceSequence: [
@@ -478,7 +478,7 @@ export function EngineeringControlCentre() {
       <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-4 border-b border-[#141413] pb-5 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
               ENGINEERING CONTROL CENTRE · VERIFIED ARCHITECTURE INDEX
             </p>
             <h2
@@ -520,7 +520,7 @@ export function EngineeringControlCentre() {
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
                     <span
                       className={
-                        isSelected ? "text-[#C8F135]" : "text-[#C93818]"
+                        isSelected ? "text-[#C8F135]" : "text-[#A82E12]"
                       }
                     >
                       {item.index} · {item.systemBadge}
@@ -542,7 +542,7 @@ export function EngineeringControlCentre() {
                       className={`mt-2 border-t pt-1.5 font-mono text-[10px] ${
                         isSelected
                           ? "border-[#2B2A27] text-[#C8F135]"
-                          : "border-[#DAD6CC] text-[#77756F]"
+                          : "border-[#DAD6CC] text-[#595751]"
                       }`}
                     >
                       {itemSpec.nodes.length} stages · {itemSpec.edges.length}{" "}
@@ -558,7 +558,7 @@ export function EngineeringControlCentre() {
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="font-semibold text-[#C93818]">
+                  <span className="font-semibold text-[#A82E12]">
                     SYSTEM {active.index}
                   </span>
                   <span className="text-[#DAD6CC]">/</span>
@@ -588,7 +588,7 @@ export function EngineeringControlCentre() {
                 </p>
               </div>
               <div className="border-t border-[#DAD6CC] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C93818]">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#A82E12]">
                   What Was Built
                 </span>
                 <p className="mt-1 leading-relaxed text-[#141413]/90">
@@ -618,7 +618,7 @@ export function EngineeringControlCentre() {
 
             <div>
               <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5E5C57]">
-                <Layers className="h-3.5 w-3.5 text-[#C93818]" />
+                <Layers className="h-3.5 w-3.5 text-[#A82E12]" />
                 <span>Technology Stack</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -635,7 +635,7 @@ export function EngineeringControlCentre() {
 
             <div>
               <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5E5C57]">
-                <Cpu className="h-3.5 w-3.5 text-[#C93818]" />
+                <Cpu className="h-3.5 w-3.5 text-[#A82E12]" />
                 <span>Implemented Capabilities</span>
               </div>
               <ul className="space-y-1.5 text-sm text-[#141413]/85">

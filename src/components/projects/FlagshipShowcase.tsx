@@ -38,7 +38,7 @@ export function FlagshipShowcase() {
         <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#DAD6CC] pb-4">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
                 FLAGSHIP SYSTEMS INDEX · 01 — 05
               </p>
               <h2
@@ -51,7 +51,7 @@ export function FlagshipShowcase() {
             </div>
             <Link
               href="/projects"
-              className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-[#C93818] hover:underline"
+              className="inline-flex items-center gap-1 font-mono text-xs font-medium uppercase tracking-wider text-[#A82E12] hover:underline"
             >
               <span>Browse All 11 Projects</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -73,7 +73,7 @@ export function FlagshipShowcase() {
                     onClick={() => setSelectedSlug(project.slug)}
                     className="flex flex-1 flex-col text-left sm:flex-row sm:items-center sm:gap-5"
                   >
-                    <span className="font-mono text-xs font-semibold text-[#C93818]">
+                    <span className="font-mono text-xs font-semibold text-[#A82E12]">
                       {project.index}
                     </span>
                     <span className="font-sans text-lg font-bold text-[#141413]">
@@ -85,13 +85,17 @@ export function FlagshipShowcase() {
                   </button>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge kind={project.statusKind} size="xs" />
+                    <StatusBadge
+                      kind={project.statusKind}
+                      label={project.slug === "kish" ? "DEMO" : undefined}
+                      size="xs"
+                    />
                     <span className="rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] px-2 py-0.5 font-mono text-[10px] text-[#5E5C57]">
                       {project.stack.slice(0, 3).join(" · ")}
                     </span>
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#141413] hover:text-[#C93818]"
+                      className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#141413] hover:text-[#A82E12]"
                     >
                       <span>Case Study</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
@@ -112,7 +116,7 @@ export function FlagshipShowcase() {
         <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
           <div className="flex flex-col justify-between gap-4 border-b border-[#DAD6CC] pb-5 md:flex-row md:items-end">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
                 FEATURED PROJECT SHOWCASE · SYSTEM {active.index}
               </p>
               <h2
@@ -171,10 +175,14 @@ export function FlagshipShowcase() {
 
               <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                  <span className="font-semibold text-[#C93818]">
+                  <span className="font-semibold text-[#A82E12]">
                     {active.systemBadge}
                   </span>
-                  <StatusBadge kind={active.statusKind} size="xs" />
+                  <StatusBadge
+                    kind={active.statusKind}
+                    label={active.slug === "kish" ? "DEMO" : undefined}
+                    size="xs"
+                  />
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-[#141413]/90">
                   {active.depthDescriptions[depth]}

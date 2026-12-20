@@ -192,18 +192,19 @@ export function SpatialSystemsCanvas({
   );
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
-  const [paused, setPaused] = useState<boolean>(false);
+  const prefersReduced = usePrefersReducedMotion();
+  const [paused, setPaused] = useState<boolean>(prefersReduced);
   const [isDraggingUI, setIsDraggingUI] = useState<boolean>(false);
   const [hoverIndexUI, setHoverIndexUI] = useState<number | null>(null);
-  const prefersReduced = usePrefersReducedMotion();
+  const isOrbitPaused = paused || prefersReduced;
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeIndexRef = useRef<number>(0);
   const hoverIndexRef = useRef<number | null>(null);
-  const pausedRef = useRef<boolean>(false);
-  const reducedRef = useRef<boolean>(false);
-  const visibleRef = useRef<boolean>(true);
+  const pausedRef = useRef<boolean>(prefersReduced);
+  const reducedRef = useRef<boolean>(prefersReduced);
+  const visibleRef = useRef<boolean>(false);
   const draggingRef = useRef<boolean>(false);
   const dragMovedRef = useRef<boolean>(false);
   const dragStartRef = useRef({ x: 0, y: 0, lastX: 0, lastY: 0 });
@@ -574,13 +575,14 @@ export function SpatialSystemsCanvas({
   }, [activeIndex, drawScene]);
 
   useEffect(() => {
-    pausedRef.current = paused;
-    if (paused || prefersReduced) {
+    pausedRef.current = isOrbitPaused;
+    if (isOrbitPaused) {
+      stopLoop();
       drawScene();
     } else if (visibleRef.current) {
       startLoop();
     }
-  }, [paused, prefersReduced, drawScene, startLoop]);
+  }, [isOrbitPaused, drawScene, startLoop, stopLoop]);
 
   useEffect(() => {
     reducedRef.current = prefersReduced;
@@ -619,19 +621,30 @@ export function SpatialSystemsCanvas({
     const ro = new ResizeObserver(resize);
     ro.observe(stageEl);
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        visibleRef.current = Boolean(entry?.isIntersecting);
-        if (visibleRef.current && !pausedRef.current && !reducedRef.current) {
-          startLoop();
-        } else if (!visibleRef.current) {
-          stopLoop();
-        }
-      },
-      { threshold: 0.12 }
-    );
-    io.observe(stageEl);
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              visibleRef.current = Boolean(entry?.isIntersecting);
+              if (visibleRef.current && !pausedRef.current && !reducedRef.current) {
+                startLoop();
+              } else if (!visibleRef.current) {
+                stopLoop();
+              }
+            },
+            { threshold: 0.12 }
+          )
+        : null;
+
+    if (io) {
+      io.observe(stageEl);
+    } else {
+      visibleRef.current = true;
+      if (!reducedRef.current && !pausedRef.current) {
+        startLoop();
+      }
+    }
 
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
@@ -642,14 +655,10 @@ export function SpatialSystemsCanvas({
     };
     document.addEventListener("visibilitychange", onVisibility);
 
-    if (!reducedRef.current && !pausedRef.current) {
-      startLoop();
-    }
-
     return () => {
       stopLoop();
       ro.disconnect();
-      io.disconnect();
+      io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [drawScene, startLoop, stopLoop]);
@@ -798,7 +807,7 @@ export function SpatialSystemsCanvas({
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-5">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
             <Box className="h-4 w-4" aria-hidden="true" />
             <span>SPATIAL POLYHEDRON · 0 KB 3D LIBRARY</span>
           </div>
@@ -819,19 +828,20 @@ export function SpatialSystemsCanvas({
         <div className="flex items-center gap-2">
           <button
             type="button"
+            aria-pressed={isOrbitPaused}
             onClick={() => setPaused((p) => !p)}
             disabled={prefersReduced}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#141413] bg-[#F6F3EC] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#141413] bg-[#F6F3EC] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {paused || prefersReduced ? (
+            {isOrbitPaused ? (
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
               <Pause className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>
               {prefersReduced
-                ? "Static (Reduced)"
-                : paused
+                ? "Pause Orbit (ON)"
+                : isOrbitPaused
                   ? "Resume Orbit"
                   : "Pause Orbit"}
             </span>
@@ -922,10 +932,14 @@ export function SpatialSystemsCanvas({
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
                       NODE {activeProject.index} / 05
                     </span>
-                    <StatusBadge kind={activeProject.statusKind} size="xs" />
+                    <StatusBadge
+                      kind={activeProject.statusKind}
+                      label={activeProject.slug === "kish" ? "DEMO" : undefined}
+                      size="xs"
+                    />
                   </div>
 
                   <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#141413]">
@@ -955,7 +969,7 @@ export function SpatialSystemsCanvas({
                   {/* Honest Scope Disclosure */}
                   <div className="mt-4 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
                         Honest Scope
                       </span>
                       <span className="font-mono text-[10px] text-[#141413]">
@@ -972,7 +986,7 @@ export function SpatialSystemsCanvas({
                 <div className="flex flex-wrap gap-2 border-t border-[#DAD6CC] pt-4">
                   <Link
                     href={`/projects/${activeProject.slug}`}
-                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-[#141413] bg-[#141413] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#E84A27] hover:bg-[#E84A27]"
+                    className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-sm border border-[#141413] bg-[#141413] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214]"
                   >
                     <span>Case Study</span>
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -982,7 +996,7 @@ export function SpatialSystemsCanvas({
                     href={labHref}
                     className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-sm border border-[#141413] bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#EFECE3]"
                   >
-                    <FlaskConical className="h-3.5 w-3.5 text-[#C93818]" aria-hidden="true" />
+                    <FlaskConical className="h-3.5 w-3.5 text-[#A82E12]" aria-hidden="true" />
                     <span>Open Lab</span>
                   </Link>
 

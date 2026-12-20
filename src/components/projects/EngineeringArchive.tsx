@@ -5,7 +5,7 @@ import { archiveProjects, type PortfolioProject } from "@/data/projects";
 function ArchiveStatusPill({ project }: { project: PortfolioProject }) {
   if (project.deploymentVisibility === "sso-protected") {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 border border-[#C93818]/45 bg-[#C93818]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#C93818]">
+      <span className="inline-flex shrink-0 items-center gap-1 border border-[#A82E12]/45 bg-[#E84A27]/10 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#A82E12]">
         <Lock className="h-2.5 w-2.5" aria-hidden="true" />
         <span>Protected Preview</span>
       </span>
@@ -14,7 +14,7 @@ function ArchiveStatusPill({ project }: { project: PortfolioProject }) {
 
   if (project.repoVisibility === "private") {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5E5C57]">
+      <span className="inline-flex shrink-0 items-center gap-1 border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#595751]">
         <Lock className="h-2.5 w-2.5" aria-hidden="true" />
         <span>Private Repo</span>
       </span>
@@ -30,7 +30,7 @@ function ArchiveStatusPill({ project }: { project: PortfolioProject }) {
   }
 
   return (
-    <span className="inline-flex shrink-0 items-center border border-[#141413]/20 bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5E5C57]">
+    <span className="inline-flex shrink-0 items-center border border-[#141413]/20 bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#595751]">
       {project.statusKind}
     </span>
   );
@@ -45,7 +45,7 @@ export function EngineeringArchive() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               04 · ENGINEERING LEDGER · 06 — 11
             </p>
             <h2
@@ -57,7 +57,7 @@ export function EngineeringArchive() {
                 earlier builds.
               </span>
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#5E5C57]">
+            <p className="mt-2 max-w-xl text-sm text-[#595751]">
               Six foundational prototypes and academic systems spanning campus
               tooling, computer vision, scheduling, and web platforms.
             </p>
@@ -65,7 +65,7 @@ export function EngineeringArchive() {
 
           <Link
             href="/projects?tier=archive"
-            className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#C93818] hover:text-[#C93818]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#A82E12] hover:text-[#A82E12]"
           >
             <span>Open Full Explorer</span>
             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -92,17 +92,17 @@ export function EngineeringArchive() {
             >
               {/* Number, Name & Concise Summary */}
               <div className="flex min-w-0 items-start gap-4 lg:col-span-4">
-                <span className="mt-0.5 w-7 shrink-0 font-mono text-xs font-semibold text-[#C93818]">
+                <span className="mt-0.5 w-7 shrink-0 font-mono text-xs font-semibold text-[#A82E12]">
                   {project.index}
                 </span>
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="font-display text-lg font-bold tracking-tight text-[#141413] transition-colors hover:text-[#C93818]"
+                    className="font-display text-lg font-bold tracking-tight text-[#141413] transition-colors duration-150 hover:text-[#A82E12]"
                   >
                     {project.name}
                   </Link>
-                  <p className="mt-1 text-xs leading-relaxed text-[#5E5C57]">
+                  <p className="mt-1 text-xs leading-relaxed text-[#595751]">
                     {project.summary}
                   </p>
                 </div>
@@ -141,7 +141,7 @@ export function EngineeringArchive() {
 
                 <Link
                   href={`/projects/${project.slug}`}
-                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#141413] bg-[#141413] px-3 py-1 font-mono text-[11px] font-semibold text-[#FAF8F4] transition-colors hover:border-[#E84A27] hover:bg-[#E84A27]"
+                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#141413] bg-[#141413] px-3 py-1 font-mono text-[11px] font-semibold text-[#FAF8F4] transition-colors duration-150 hover:border-[#E84A27] hover:bg-[#B83214]"
                 >
                   <span>Case Study</span>
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function EngineeringArchive() {
           ))}
         </ol>
 
-        <p className="mt-4 font-mono text-[11px] text-[#5E5C57]">
+        <p className="mt-4 font-mono text-[11px] text-[#595751]">
           Note: Solvynk&apos;s preview deployment is SSO-protected and omitted
           from public links. Private repositories are labeled honestly rather
           than linked.

@@ -1,8 +1,10 @@
 import { Activity, ExternalLink } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { EngineeringControlCentre } from "@/components/dashboard/EngineeringControlCentre";
-import { SystemsWorkbench } from "@/components/playgrounds/SystemsWorkbench";
-import { SystemsComparisonAndGraph } from "@/components/playgrounds/SystemsComparisonAndGraph";
+import {
+  DeferredSystemsComparisonAndGraph,
+  SystemsWorkbench,
+} from "@/components/playgrounds/SystemsWorkbench";
 import { engineeringActivity } from "@/data/activity";
 
 export const metadata = buildMetadata({
@@ -18,7 +20,7 @@ export default function SystemsPage() {
       <header className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="border-b border-[#141413] pb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#C93818]">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#A82E12]">
               003 / SACHIN.OS · INTERACTIVE SYSTEMS LABORATORY
             </p>
             <p className="rounded-sm border border-[#141413] bg-[#141413] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C8F135]">
@@ -45,7 +47,7 @@ export default function SystemsPage() {
       <SystemsWorkbench />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <SystemsComparisonAndGraph />
+        <DeferredSystemsComparisonAndGraph />
       </div>
 
       <section
@@ -53,7 +55,7 @@ export default function SystemsPage() {
         className="mx-auto max-w-6xl px-4 sm:px-6"
       >
         <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6 sm:p-8">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
             <Activity className="h-4 w-4" />
             <span>DOCUMENTED ENGINEERING LOG</span>
           </div>
@@ -74,7 +76,7 @@ export default function SystemsPage() {
               <li key={`${entry.date}-${entry.title}`} className="relative">
                 <span className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 border border-[#141413] bg-[#E84A27]" />
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="font-semibold text-[#C93818]">{entry.date}</span>
+                  <span className="font-semibold text-[#A82E12]">{entry.date}</span>
                   <span className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#141413]">
                     {entry.type}
                   </span>
@@ -90,7 +92,7 @@ export default function SystemsPage() {
                     href={entry.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#C93818] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#A82E12] hover:underline"
                   >
                     <span>Release Notes</span>
                     <ExternalLink className="h-3 w-3" />

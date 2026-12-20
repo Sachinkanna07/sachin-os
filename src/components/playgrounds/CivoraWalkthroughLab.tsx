@@ -61,13 +61,13 @@ const SCREENS = [
   },
 ];
 
-export function CivoraWalkthroughLab() {
+export function CivoraWalkthroughLab({ id = "civora-lab" }: { id?: string } = {}) {
   const [activeId, setActiveId] = useState(SCREENS[0].id);
   const current = SCREENS.find((s) => s.id === activeId) ?? SCREENS[0];
 
   return (
     <div
-      id="civora-lab"
+      id={id}
       className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#141413] p-5 text-[#FAF8F4] sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#2E2D2A] pb-4">
@@ -136,7 +136,7 @@ export function CivoraWalkthroughLab() {
                 src={current.src}
                 alt={current.alt}
                 fill
-                sizes="210px"
+                sizes="208px"
                 className="object-contain"
               />
             </div>

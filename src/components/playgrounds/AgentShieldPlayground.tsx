@@ -52,7 +52,7 @@ const PRESET_SCENARIOS: Scenario[] = [
     label: "Access restricted PII data",
     agent: "SupportAgent",
     tool: "export_restricted_pii",
-    payload: '{"table": "customer_records", "token": "sk-demo-99182"}',
+    payload: '{"table": "customer_records", "token": "demo_not_a_real_key_XXXX"}',
   },
   {
     id: "external-email",
@@ -85,6 +85,7 @@ function evaluatePolicy(agent: string, tool: string, payload: string): Evaluatio
   const lowerPayload = payload.toLowerCase();
 
   const redactedPayload = payload
+    .replace(/demo_not_a_real_key_[a-zA-Z0-9_-]*/gi, "[REDACTED_SECRET]")
     .replace(/sk-[a-zA-Z0-9_-]+/g, "[REDACTED_SECRET]")
     .replace(
       /(password|secret|api_key|aadhaar|token)\s*[:=]\s*["']?[^"',}\s]+["']?/gi,
@@ -138,8 +139,8 @@ function evaluatePolicy(agent: string, tool: string, payload: string): Evaluatio
       advisorySignal: "Clean payload syntax, high blast-radius action",
       redactedPayload,
       explanation:
-        "High-impact mutation cannot run autonomously. Paused in Human Approval Queue with a simulated 300-second single-use token.",
-      approvalToken: "tok_live_sim_8f2a9c41d0e3",
+        "High-impact mutation cannot run autonomously. Paused in Human Approval Queue with a simulated single-use approval window.",
+      approvalToken: "demo_approval_token_XXXX",
     };
   }
 
@@ -166,7 +167,7 @@ function evaluatePolicy(agent: string, tool: string, payload: string): Evaluatio
   };
 }
 
-export function AgentShieldPlayground() {
+export function AgentShieldPlayground({ id = "agentshield-lab" }: { id?: string } = {}) {
   const [selectedId, setSelectedId] = useState(PRESET_SCENARIOS[0].id);
   const [agent, setAgent] = useState(PRESET_SCENARIOS[0].agent);
   const [tool, setTool] = useState(PRESET_SCENARIOS[0].tool);
@@ -216,18 +217,18 @@ export function AgentShieldPlayground() {
 
   return (
     <div
-      id="agentshield-lab"
+      id={id}
       className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7"
     >
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-            <span className="rounded-sm border border-[#C93818]/40 bg-[#E84A27]/10 px-2 py-0.5 font-semibold uppercase tracking-wider text-[#C93818]">
+            <span className="rounded-sm border border-[#A82E12]/40 bg-[#E84A27]/10 px-2 py-0.5 font-semibold uppercase tracking-wider text-[#A82E12]">
               02 · Simulation · Simulated Tools Only
             </span>
             <Link
               href="/projects/agentshield"
-              className="inline-flex items-center gap-1 font-medium text-[#C93818] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#A82E12] hover:underline"
             >
               <span>Read AgentShield Case Study</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -259,7 +260,7 @@ export function AgentShieldPlayground() {
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-5">
           <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#A82E12]">
               1. Tool Request &amp; Adversarial Presets
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -281,10 +282,14 @@ export function AgentShieldPlayground() {
 
             <div className="mt-4 space-y-3">
               <div>
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                <label
+                  htmlFor="agentshield-agent-input"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
                   Agent Identity
                 </label>
                 <input
+                  id="agentshield-agent-input"
                   type="text"
                   value={agent}
                   onChange={(e) => {
@@ -296,10 +301,14 @@ export function AgentShieldPlayground() {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                <label
+                  htmlFor="agentshield-tool-input"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
                   Requested Tool
                 </label>
                 <input
+                  id="agentshield-tool-input"
                   type="text"
                   value={tool}
                   onChange={(e) => {
@@ -312,10 +321,14 @@ export function AgentShieldPlayground() {
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                <label
+                  htmlFor="agentshield-payload-textarea"
+                  className="block font-mono text-[11px] text-[#5E5C57]"
+                >
                   Tool Arguments (JSON)
                 </label>
                 <textarea
+                  id="agentshield-payload-textarea"
                   rows={3}
                   value={payload}
                   onChange={(e) => {
@@ -329,7 +342,7 @@ export function AgentShieldPlayground() {
               <button
                 type="button"
                 onClick={() => recordToHistory(agent, tool, result)}
-                className="rounded-sm border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
+                className="rounded-sm border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214]"
               >
                 Evaluate &amp; Append to Audit Log
               </button>
@@ -341,7 +354,7 @@ export function AgentShieldPlayground() {
           <div className="rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DAD6CC] pb-4">
               <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
-                <Lock className="h-4 w-4 text-[#C93818]" />
+                <Lock className="h-4 w-4 text-[#A82E12]" />
                 <span>2. Policy Evaluation Verdict</span>
               </div>
 
@@ -358,7 +371,7 @@ export function AgentShieldPlayground() {
                 </span>
               )}
               {result.verdict === "BLOCK" && (
-                <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#E84A27] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#FAF8F4]">
+                <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#B83214] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#FAF8F4]">
                   <XCircle className="h-3.5 w-3.5" />
                   BLOCK
                 </span>
@@ -378,7 +391,7 @@ export function AgentShieldPlayground() {
                 <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
                   Risk Score &amp; Advisory Scan
                 </span>
-                <span className="mt-1 block font-mono text-xs font-semibold text-[#C93818]">
+                <span className="mt-1 block font-mono text-xs font-semibold text-[#A82E12]">
                   {result.riskScore} / 100 · {result.advisorySignal}
                 </span>
               </div>
@@ -393,7 +406,7 @@ export function AgentShieldPlayground() {
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#5A4409]">
                   <span className="flex items-center gap-1.5 font-semibold">
                     <ShieldCheck className="h-4 w-4" />
-                    Human Gate Queue (300s · Single-Use Token:{" "}
+                    Human Gate Queue (single-use approval window · Token:{" "}
                     {result.approvalToken})
                   </span>
                   <span className="font-bold">State: {humanStatus}</span>
@@ -417,7 +430,7 @@ export function AgentShieldPlayground() {
                       setHumanStatus("DENIED");
                       recordToHistory(agent, tool, result, "HUMAN_DENIED");
                     }}
-                    className="rounded-sm border border-[#141413] bg-[#E84A27] px-3 py-1.5 font-mono text-xs font-semibold text-[#FAF8F4] disabled:opacity-45"
+                    className="rounded-sm border border-[#141413] bg-[#B83214] px-3 py-1.5 font-mono text-xs font-semibold text-[#FAF8F4] disabled:opacity-45"
                   >
                     Simulate Deny
                   </button>
@@ -431,7 +444,11 @@ export function AgentShieldPlayground() {
                 <ShieldAlert className="h-3.5 w-3.5" />
                 <span>Post-Redaction Audit Payload</span>
               </div>
-              <pre className="mt-2 overflow-x-auto text-[11px] leading-relaxed text-[#E6E3DC]">
+              <pre
+                tabIndex={0}
+                aria-label="Post-redaction audit payload JSON"
+                className="mt-2 overflow-x-auto text-[11px] leading-relaxed text-[#E6E3DC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8F135]"
+              >
 {JSON.stringify(
   {
     agent,
@@ -454,7 +471,12 @@ export function AgentShieldPlayground() {
                 <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
                   Session Audit History ({auditHistory.length})
                 </p>
-                <div className="mt-2 space-y-1.5 font-mono text-[11px]">
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Session audit history entries"
+                  className="mt-2 max-h-60 space-y-1.5 overflow-y-auto pr-1 font-mono text-[11px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+                >
                   {auditHistory.map((evt) => (
                     <div
                       key={evt.id}
@@ -463,7 +485,7 @@ export function AgentShieldPlayground() {
                       <span className="text-[#141413]">
                         {evt.agent} → {evt.tool}
                       </span>
-                      <span className="font-semibold text-[#C93818]">
+                      <span className="font-semibold text-[#A82E12]">
                         {evt.verdict} (risk {evt.riskScore})
                       </span>
                     </div>

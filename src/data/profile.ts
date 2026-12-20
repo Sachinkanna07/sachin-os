@@ -8,9 +8,8 @@ export const profile = {
   systemIndex: "SYSTEM INDEX / 001",
   name: "Sachin Kanna M",
   shortName: "Sachin Kanna",
-  headline:
-    "Computer Science Engineering Student | Software Engineer | Applied AI | Full-Stack Product Developer",
-  shortRole: "Software Engineering & Applied AI",
+  headline: "Software Engineer & Applied AI Product Developer",
+  shortRole: "Software & Applied AI",
   tagline: "Engineering ideas into intelligent products.",
   altTagline: "Building intelligent systems. Engineering meaningful products.",
   heroSubtitle:

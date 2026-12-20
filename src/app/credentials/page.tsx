@@ -101,7 +101,7 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
       <div className="flex flex-col justify-between p-6 md:col-span-7 sm:p-7">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
-            <span className="text-[#C93818]">{item.type}</span>
+            <span className="text-[#A82E12]">{item.type}</span>
             <span className="text-[#5E5C57]">{item.date}</span>
           </div>
           <h3 className="mt-2 font-serif text-2xl leading-tight text-[#141413]">
@@ -115,11 +115,6 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
                 {item.result}
               </span>
             )}
-            {item.credentialId && (
-              <span className="border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-1 font-mono text-[11px] text-[#5E5C57]">
-                ID: {item.credentialId}
-              </span>
-            )}
           </div>
         </div>
 
@@ -130,7 +125,7 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
                 href={item.certificateFile}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#C93818] hover:underline"
+                className="inline-flex items-center gap-1.5 text-[#A82E12] hover:underline"
               >
                 <FileText className="h-3.5 w-3.5" />
                 <span>Certificate PDF</span>
@@ -141,7 +136,7 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
                 href={item.credentialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#141413] hover:text-[#C93818] hover:underline"
+                className="inline-flex items-center gap-1.5 text-[#141413] hover:text-[#A82E12] hover:underline"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 <span>Verify Online</span>
@@ -159,7 +154,7 @@ function CatalogLedgerRow({ item }: { item: CredentialItem }) {
     <article className="grid gap-4 py-5 md:grid-cols-12 md:items-baseline md:gap-6">
       <div className="font-mono text-xs text-[#5E5C57] md:col-span-2">
         <span className="block text-[#141413]">{item.date}</span>
-        <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] text-[#77756F]">
+        <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] text-[#595751]">
           {item.type}
         </span>
       </div>
@@ -169,11 +164,6 @@ function CatalogLedgerRow({ item }: { item: CredentialItem }) {
           {item.name}
         </h3>
         <p className="text-xs text-[#5E5C57]">{item.issuer}</p>
-        {item.credentialId && (
-          <p className="font-mono text-[10px] text-[#77756F]">
-            ID: {item.credentialId}
-          </p>
-        )}
       </div>
 
       <div className="md:col-span-2">
@@ -190,7 +180,7 @@ function CatalogLedgerRow({ item }: { item: CredentialItem }) {
             href={item.certificateFile}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#C93818] hover:underline"
+            className="inline-flex items-center gap-1 text-[#A82E12] hover:underline"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>PDF</span>
@@ -201,14 +191,14 @@ function CatalogLedgerRow({ item }: { item: CredentialItem }) {
             href={item.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#141413] hover:text-[#C93818] hover:underline"
+            className="inline-flex items-center gap-1 text-[#141413] hover:text-[#A82E12] hover:underline"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             <span>Verify</span>
           </a>
         )}
         {!item.certificateFile && !item.credentialUrl && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#77756F]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#595751]">
             Verified Record
           </span>
         )}
@@ -224,7 +214,7 @@ export default function CredentialsPage() {
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-20">
       {/* Masthead */}
       <header className="border-b border-[#DAD6CC] pb-10">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C93818]">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
           004 / CREDENTIALS EXHIBITION &amp; IP RECORD
         </p>
         <h1 className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl">
@@ -246,7 +236,7 @@ export default function CredentialsPage() {
           aria-label="Credentials section index"
           className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#DAD6CC] pt-4 font-mono text-[11px] uppercase tracking-[0.14em]"
         >
-          <a href="#patent-record" className="text-[#C93818] hover:underline">
+          <a href="#patent-record" className="text-[#A82E12] hover:underline">
             Patent Application
           </a>
           {sections.map((s) => (
@@ -296,7 +286,7 @@ export default function CredentialsPage() {
             href={publishedPatent.documentFile}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 bg-[#E84A27] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#C93818]"
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 bg-[#B83214] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#A82E12]"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Official IPO Journal PDF</span>
@@ -358,7 +348,7 @@ export default function CredentialsPage() {
           >
             <div className="flex flex-col justify-between gap-3 border-b border-[#141413] pb-4 md:flex-row md:items-end">
               <div>
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A82E12]">
                   <Award className="h-3.5 w-3.5" />
                   <span>Gallery {section.index}</span>
                 </div>

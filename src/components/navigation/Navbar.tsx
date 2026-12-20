@@ -255,7 +255,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative inline-flex min-h-[40px] items-center whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors lg:px-3 ${
+                  className={`relative inline-flex min-h-[40px] items-center whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors duration-150 lg:px-3 ${
                     active
                       ? "text-[#141413]"
                       : "text-[#5E5C57] hover:text-[#141413]"
@@ -360,7 +360,7 @@ export function Navbar() {
                         <span className="flex items-center gap-3">
                           <span
                             className={
-                              active ? "text-[#C93818]" : "text-[#77756F]"
+                              active ? "text-[#A82E12]" : "text-[#595751]"
                             }
                           >
                             {item.index}
@@ -374,7 +374,7 @@ export function Navbar() {
                           />
                         ) : (
                           <ArrowUpRight
-                            className="h-3.5 w-3.5 text-[#77756F]"
+                            className="h-3.5 w-3.5 text-[#595751]"
                             aria-hidden="true"
                           />
                         )}

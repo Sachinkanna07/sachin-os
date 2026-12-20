@@ -20,7 +20,7 @@ export default function JournalPage() {
       {/* Editorial Masthead */}
       <header className="border-b-2 border-[#141413] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
-          <span className="text-[#C93818]">005 / The Engineering Journal</span>
+          <span className="text-[#A82E12]">005 / The Engineering Journal</span>
           <span className="text-[#5E5C57]">
             {published.length} Published · {planned.length} Planned
           </span>
@@ -46,7 +46,7 @@ export default function JournalPage() {
           >
             Published Essays ({published.length})
           </h2>
-          <span className="font-mono text-[11px] text-[#77756F]">
+          <span className="font-mono text-[11px] text-[#595751]">
             Reverse Chronological
           </span>
         </div>
@@ -55,17 +55,18 @@ export default function JournalPage() {
         {leadArticle && (
           <article className="border border-[#141413] bg-[#FAF8F4] p-6 sm:p-8 lg:p-10">
             <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
-              <span className="inline-flex items-center gap-2 text-[#C93818]">
+              <span className="inline-flex items-center gap-2 text-[#A82E12]">
                 <span className="bg-[#141413] px-2 py-0.5 text-[10px] text-[#C8F135]">
                   Featured · 01
                 </span>
                 <span>{leadArticle.date}</span>
+                <span aria-hidden="true" className="text-[#595751]">·</span>
+                <span className="text-[#5E5C57]">{leadArticle.readTime}</span>
               </span>
-              <span className="text-[#5E5C57]">{leadArticle.readTime}</span>
             </div>
 
             <Link href={`/journal/${leadArticle.slug}`} className="group block">
-              <h3 className="mt-4 font-serif text-3xl leading-[1.08] text-[#141413] transition-colors group-hover:text-[#C93818] sm:text-4xl lg:text-[42px]">
+              <h3 className="mt-4 font-serif text-3xl leading-[1.08] text-[#141413] transition-colors group-hover:text-[#A82E12] sm:text-4xl lg:text-[42px]">
                 {leadArticle.title}
               </h3>
             </Link>
@@ -97,7 +98,7 @@ export default function JournalPage() {
                   )}
                 <Link
                   href={`/journal/${leadArticle.slug}`}
-                  className="inline-flex items-center gap-1.5 bg-[#141413] px-4 py-2 text-[11px] uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#E84A27]"
+                  className="inline-flex items-center gap-1.5 bg-[#141413] px-4 py-2 text-[11px] uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#B83214]"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
                   <span>Read Essay</span>
@@ -114,16 +115,17 @@ export default function JournalPage() {
               key={article.slug}
               className="grid gap-5 py-7 md:grid-cols-12 md:items-start md:gap-8"
             >
-              <div className="flex items-baseline justify-between gap-3 font-mono text-xs md:col-span-3 md:flex-col md:justify-start md:gap-1">
-                <span className="text-[#C93818]">
+              <div className="flex flex-wrap items-baseline gap-2 font-mono text-xs md:col-span-3">
+                <span className="text-[#A82E12]">
                   0{idx + 2} · {article.date}
                 </span>
-                <span className="text-[#77756F]">{article.readTime}</span>
+                <span aria-hidden="true" className="text-[#595751]">·</span>
+                <span className="text-[#595751]">{article.readTime}</span>
               </div>
 
               <div className="space-y-3 md:col-span-9">
                 <Link href={`/journal/${article.slug}`} className="group block">
-                  <h3 className="font-serif text-2xl leading-[1.15] text-[#141413] transition-colors group-hover:text-[#C93818] sm:text-3xl">
+                  <h3 className="font-serif text-2xl leading-[1.15] text-[#141413] transition-colors group-hover:text-[#A82E12] sm:text-3xl">
                     {article.title}
                   </h3>
                 </Link>
@@ -154,7 +156,7 @@ export default function JournalPage() {
                       )}
                     <Link
                       href={`/journal/${article.slug}`}
-                      className="inline-flex items-center gap-1.5 text-[#C93818] hover:underline"
+                      className="inline-flex items-center gap-1.5 text-[#A82E12] hover:underline"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
                       <span>Read Article</span>
@@ -176,7 +178,7 @@ export default function JournalPage() {
           >
             Upcoming Topics — Drafting / Planned ({planned.length})
           </h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#77756F]">
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#595751]">
             Not yet published
           </span>
         </div>
@@ -188,7 +190,7 @@ export default function JournalPage() {
               className="border border-dashed border-[#A8A49B] bg-[#EFECE3] p-5 sm:p-6"
             >
               <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5E5C57]">
-                <Clock className="h-3.5 w-3.5 text-[#C93818]" />
+                <Clock className="h-3.5 w-3.5 text-[#A82E12]" />
                 <span>Planned Topic</span>
               </div>
               <h3 className="mt-2.5 font-serif text-xl leading-snug text-[#141413]">

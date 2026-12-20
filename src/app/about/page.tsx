@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
-import { profile } from "@/data/profile";
+import { profile, SITE_URL } from "@/data/profile";
 import { domainEvidence, skillInventory } from "@/data/skills";
 
 export const metadata = buildMetadata({
@@ -13,18 +13,52 @@ export const metadata = buildMetadata({
 });
 
 export default function AboutPage() {
+  const personSchema = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: profile.name,
+    url: SITE_URL,
+    contactPoint: {
+      "@type": "ContactPoint",
+      url: `${SITE_URL}/contact`,
+      contactType: "inquiries",
+    },
+    jobTitle: profile.shortRole,
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Coimbatore",
+      addressRegion: "Tamil Nadu",
+      addressCountry: "IN",
+    },
+    alumniOf: {
+      "@type": "CollegeOrUniversity",
+      name: profile.education.institution,
+    },
+    sameAs: [
+      profile.contact.github,
+      profile.contact.linkedin,
+      profile.contact.leetcode,
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Asymmetric Editorial Essay & Exhibition Portrait */}
       <header className="grid gap-10 border-b border-[#DAD6CC] pb-14 lg:grid-cols-12 lg:items-start lg:gap-14">
         <div className="space-y-6 lg:col-span-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C93818]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
             003 / ABOUT &amp; ENGINEERING PHILOSOPHY
           </p>
           <h1 className="font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl lg:text-[68px]">
             {profile.name}
           </h1>
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5E5C57]">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#595751]">
             {profile.headline}
           </p>
 
@@ -33,12 +67,12 @@ export default function AboutPage() {
               {profile.about.intro}
             </p>
             <p>{profile.about.philosophy}</p>
-            <p className="text-[#5E5C57]">{profile.about.longTermGoal}</p>
+            <p className="text-[#595751]">{profile.about.longTermGoal}</p>
           </div>
 
           {/* Direction Progression */}
           <div className="border-t border-[#DAD6CC] pt-6">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#77756F]">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#595751]">
               Long-Term Engineering Trajectory
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-[#141413]">
@@ -54,7 +88,7 @@ export default function AboutPage() {
                     {step}
                   </span>
                   {i < profile.careerDirection.length - 1 && (
-                    <ArrowRight className="h-3.5 w-3.5 text-[#E84A27]" />
+                    <ArrowRight className="h-3.5 w-3.5 text-[#E84A27]" aria-hidden="true" />
                   )}
                 </span>
               ))}
@@ -68,7 +102,7 @@ export default function AboutPage() {
             <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#242321]">
               <Image
                 src={profile.portrait}
-                alt={`Studio portrait of ${profile.name}`}
+                alt={`Studio portrait of ${profile.name}, B.E. Computer Science and Engineering student at ${profile.education.shortInstitution}`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 420px"
@@ -96,7 +130,7 @@ export default function AboutPage() {
           <div className="space-y-4 p-6 sm:p-8 lg:col-span-7 lg:p-10">
             <p
               id="education-heading"
-              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]"
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A82E12]"
             >
               Academic Foundation · {profile.education.period}
             </p>
@@ -104,7 +138,8 @@ export default function AboutPage() {
               {profile.education.institution}
             </h2>
             <p className="text-[15px] text-[#2A2927]">
-              {profile.education.degree} · {profile.education.location}
+              {profile.education.degree} · {profile.education.shortInstitution} ·{" "}
+              {profile.education.location}
             </p>
             <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4 border-t border-[#DAD6CC] pt-6">
               <div>
@@ -133,11 +168,11 @@ export default function AboutPage() {
                       <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[#141413]">
                         {s.level}
                       </span>
-                      <span className="font-serif text-2xl tabular-nums text-[#C93818]">
+                      <span className="font-serif text-2xl tabular-nums text-[#A82E12]">
                         {s.result}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#5E5C57]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#595751]">
                       {s.institution}
                     </p>
                   </div>
@@ -145,7 +180,7 @@ export default function AboutPage() {
               </div>
             </div>
 
-            <p className="mt-5 font-mono text-[11px] text-[#77756F]">
+            <p className="mt-5 font-mono text-[11px] text-[#595751]">
               Summary record only; internal university transcripts and IDs are
               intentionally kept off public routes.
             </p>
@@ -156,7 +191,7 @@ export default function AboutPage() {
       {/* AI-Assisted Accountability Statement & Engineering Focus */}
       <section className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <div className="space-y-4 border-l-2 border-[#E84A27] bg-[#FAF8F4] p-6 sm:p-8 lg:col-span-7">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#A82E12]">
             Honest Engineering Disclosure
           </p>
           <h2 className="font-serif text-3xl leading-[1.12] text-[#141413]">
@@ -165,7 +200,7 @@ export default function AboutPage() {
           <p className="text-[15px] leading-[1.75] text-[#2A2927]">
             {profile.about.aiWorkflow}
           </p>
-          <p className="border-t border-[#DAD6CC] pt-4 text-sm leading-relaxed text-[#5E5C57]">
+          <p className="border-t border-[#DAD6CC] pt-4 text-sm leading-relaxed text-[#595751]">
             Every architecture diagram, module boundary, benchmark number, and
             test outcome documented across SACHIN.OS traces directly to project
             codebases and verified records—with explicit caveats wherever tests
@@ -174,13 +209,13 @@ export default function AboutPage() {
         </div>
 
         <div className="space-y-4 lg:col-span-5">
-          <p className="border-b border-[#DAD6CC] pb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]">
+          <p className="border-b border-[#DAD6CC] pb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#595751]">
             Core Engineering Interests
           </p>
           <ol className="divide-y divide-[#DAD6CC] border-b border-[#DAD6CC]">
             {profile.about.interests.map((item, idx) => (
               <li key={item} className="flex items-start gap-4 py-4">
-                <span className="font-mono text-xs text-[#C93818]">
+                <span className="font-mono text-xs text-[#A82E12]">
                   0{idx + 1}
                 </span>
                 <span className="text-[15px] leading-snug text-[#141413]">
@@ -196,7 +231,7 @@ export default function AboutPage() {
       <section id="skills" aria-labelledby="skills-heading" className="space-y-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#DAD6CC] pb-5 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C93818]">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A82E12]">
               Evidence Ledger · Zero Self-Rated Bars
             </p>
             <h2
@@ -207,14 +242,14 @@ export default function AboutPage() {
               <span className="italic">Studied &amp; Lab Exposure</span>
             </h2>
           </div>
-          <p className="max-w-sm text-xs leading-relaxed text-[#5E5C57]">
+          <p className="max-w-sm text-xs leading-relaxed text-[#595751]">
             Technologies applied directly inside shipped or prototyped
             repositories are separated strictly from coursework and lab tools.
           </p>
         </div>
 
         {/* Column Headings (desktop) */}
-        <div className="hidden grid-cols-12 gap-6 border-b border-[#141413] pb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#5E5C57] md:grid">
+        <div className="hidden grid-cols-12 gap-6 border-b border-[#141413] pb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#595751] md:grid">
           <div className="col-span-3">Discipline</div>
           <div className="col-span-5">Applied in Projects</div>
           <div className="col-span-4">Studied / Course &amp; Lab Exposure</div>
@@ -231,7 +266,7 @@ export default function AboutPage() {
               </h3>
 
               <div className="md:col-span-5">
-                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#C93818] md:hidden">
+                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#A82E12] md:hidden">
                   Applied in Projects
                 </span>
                 <div className="flex flex-wrap gap-1.5">
@@ -247,14 +282,14 @@ export default function AboutPage() {
               </div>
 
               <div className="md:col-span-4">
-                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#77756F] md:hidden">
+                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#595751] md:hidden">
                   Studied / Course &amp; Lab Exposure
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {group.studiedOrExposure.map((tech) => (
                     <span
                       key={tech}
-                      className="border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-1 font-mono text-[11px] text-[#5E5C57]"
+                      className="border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-1 font-mono text-[11px] text-[#595751]"
                     >
                       {tech}
                     </span>
@@ -267,7 +302,7 @@ export default function AboutPage() {
 
         {/* Domain Evidence Cross-Reference */}
         <div className="border border-[#DAD6CC] bg-[#FAF8F4] p-6 sm:p-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#595751]">
             Domain Evidence Cross-Reference
           </p>
           <div className="mt-4 divide-y divide-[#DAD6CC]">
@@ -279,10 +314,10 @@ export default function AboutPage() {
                 <div className="font-serif text-lg text-[#141413] sm:col-span-4">
                   {d.domain}
                 </div>
-                <div className="text-sm text-[#5E5C57] sm:col-span-5">
+                <div className="text-sm text-[#595751] sm:col-span-5">
                   {d.evidence.join(" · ")}
                 </div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#77756F] sm:col-span-3 sm:text-right">
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#595751] sm:col-span-3 sm:text-right">
                   {d.levelNote}
                 </div>
               </div>
@@ -293,17 +328,17 @@ export default function AboutPage() {
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/projects"
-            className="inline-flex min-h-[42px] items-center gap-2 bg-[#141413] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#E84A27]"
+            className="inline-flex min-h-[42px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors duration-150 hover:border-[#E84A27] hover:bg-[#B83214]"
           >
             <span>Explore All 11 Projects</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <Link
             href="/experience"
-            className="inline-flex min-h-[42px] items-center gap-2 border border-[#141413] bg-transparent px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#141413] transition-colors hover:bg-[#EFECE3]"
+            className="inline-flex min-h-[42px] items-center gap-2 border border-[#141413] bg-transparent px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#141413] transition-colors duration-150 hover:bg-[#EFECE3]"
           >
             <span>VSecure Internship</span>
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
           <Link
             href="/resume"

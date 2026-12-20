@@ -37,14 +37,14 @@ export const engineeringActivity: ActivityEntry[] = [
     date: "Mar 2026",
     type: "Credential",
     title: "Samsung Innovation Campus — Artificial Intelligence",
-    detail: "Completed Jan–Mar 2026 AI training program (SIC24367).",
+    detail: "Completed Jan–Mar 2026 AI training program.",
   },
   {
     date: "Jan 2026",
     type: "Internship",
-    title: "Completed Cyber Security Internship at VSecure Networks",
+    title: "Cybersecurity Internship (Training), VSecure Networks, Dec 2025 – Jan 2026",
     detail:
-      "One-month internship in Coimbatore (26 Dec 2025 – 25 Jan 2026) covering Zabbix NOC alerting, Seceon SOC workflows, networking, and security frameworks.",
+      "Guided cybersecurity training in Coimbatore covering Zabbix NOC alerting, Seceon SOC monitoring exposure, networking, and security frameworks (not production penetration testing or SOC employment).",
   },
   {
     date: "Nov 2025",

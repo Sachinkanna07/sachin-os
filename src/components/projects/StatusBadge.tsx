@@ -3,6 +3,7 @@ import type { ProjectStatusKind } from "@/data/projects";
 
 export type StatusBadgeKind =
   | ProjectStatusKind
+  | "DEMO"
   | "PRIVATE REPO"
   | "PROTECTED PREVIEW";
 
@@ -35,25 +36,29 @@ const BADGE_STYLES: Record<StatusBadgeKind, BadgeStyle> = {
     defaultLabel: "ANDROID",
   },
   LOCAL: {
-    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57]",
+    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#595751]",
     defaultLabel: "LOCAL",
   },
+  DEMO: {
+    classes: "border-[#141413] bg-[#EFECE3] text-[#141413]",
+    defaultLabel: "DEMO",
+  },
   PROTOTYPE: {
-    classes: "border-[#E84A27]/40 bg-[#E84A27]/10 text-[#C93818]",
+    classes: "border-[#E84A27]/45 bg-[#E84A27]/10 text-[#A82E12]",
     defaultLabel: "PROTOTYPE",
   },
   "PRIVATE REPO": {
-    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57]",
+    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#595751]",
     defaultLabel: "PRIVATE REPO",
     showLock: true,
   },
   "PROTECTED PREVIEW": {
-    classes: "border-[#C93818]/40 bg-[#E84A27]/10 text-[#C93818]",
+    classes: "border-[#A82E12]/45 bg-[#E84A27]/10 text-[#A82E12]",
     defaultLabel: "PROTECTED PREVIEW",
     showLock: true,
   },
   PLANNED: {
-    classes: "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57]",
+    classes: "border-[#DAD6CC] bg-[#F6F3EC] text-[#595751]",
     defaultLabel: "PLANNED",
   },
 };

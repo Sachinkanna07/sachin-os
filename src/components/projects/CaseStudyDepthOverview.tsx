@@ -13,7 +13,7 @@ export function CaseStudyDepthOverview({
   return (
     <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DAD6CC] pb-3.5">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
           Technical Depth Summary
         </span>
         <div

@@ -10,4 +10,4 @@ Toggling the RRF damping constant k = 20 (steep), k = 100 (consensus), and back 
 Comparing separate pre-fusion BM25 lexical ranks and simulated-semantic ranks inside the post-fusion RRF dark plate with 1/(k+rank) math and token budget.
 
 00:00:13.800 --> 00:00:18.000
-Entering a credential-like string (sk-demo-secret-99999) triggers the simulated PatternSecretScanner quarantine boundary, excluding it from retrieval indexes.
+Entering a credential-like string (demo_not_a_real_key_XXXX) triggers the simulated PatternSecretScanner quarantine boundary, excluding it from retrieval indexes.

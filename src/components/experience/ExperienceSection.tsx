@@ -8,7 +8,7 @@ export function ExperienceSection() {
       <div className="border-t-[3px] border-t-[#E84A27] border-b border-b-[#DAD6CC] bg-[#FAF8F4] p-6 sm:p-8 lg:p-10">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]">
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A82E12]">
               <Shield className="h-3.5 w-3.5" />
               <span>Internship Training · {internshipExperience.period}</span>
             </div>
@@ -17,8 +17,7 @@ export function ExperienceSection() {
               <span className="italic text-[#5E5C57]">— {internshipExperience.company}</span>
             </h2>
             <p className="font-mono text-xs text-[#5E5C57]">
-              {internshipExperience.location} · Certificate Ref:{" "}
-              <span className="text-[#141413]">{internshipExperience.certificateRef}</span>
+              {internshipExperience.location} · {internshipExperience.fullPeriod}
             </p>
           </div>
 
@@ -26,7 +25,7 @@ export function ExperienceSection() {
             href={internshipExperience.certificateFile}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 border border-[#141413] bg-[#141413] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#E84A27] hover:bg-[#E84A27]"
+            className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 border border-[#141413] bg-[#141413] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214]"
           >
             <FileText className="h-3.5 w-3.5" />
             <span>Completion Certificate PDF</span>
@@ -40,7 +39,7 @@ export function ExperienceSection() {
 
         {/* Honest Scope Callout */}
         <div className="mt-6 border-l-2 border-[#E84A27] bg-[#EFECE3] px-5 py-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C93818]">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#A82E12]">
             Accurate Scope &amp; Honest Framing
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-[#2A2927]">
@@ -58,7 +57,7 @@ export function ExperienceSection() {
           >
             <div className="flex items-baseline justify-between gap-3 border-b border-[#DAD6CC] pb-3">
               <h3 className="font-serif text-xl text-[#141413]">{domain.title}</h3>
-              <span className="font-mono text-[11px] text-[#77756F]">
+              <span className="font-mono text-[11px] text-[#595751]">
                 0{idx + 1}
               </span>
             </div>
@@ -83,7 +82,7 @@ export function ExperienceSection() {
           <h3 className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]">
             Practical Tool &amp; Lab Exposure
           </h3>
-          <span className="font-mono text-[11px] text-[#77756F]">
+          <span className="font-mono text-[11px] text-[#595751]">
             Guided training exercises (Dec 2025 – Jan 2026)
           </span>
         </div>

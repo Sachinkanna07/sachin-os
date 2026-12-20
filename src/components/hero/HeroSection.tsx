@@ -2,14 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   FileText,
   Mail,
+  X,
 } from "lucide-react";
 import { profile } from "@/data/profile";
 import { flagshipProjects } from "@/data/projects";
@@ -18,13 +19,33 @@ import { CountUpMetric } from "@/components/motion/CountUpMetric";
 
 const EASE_EXPO = [0.22, 1, 0.36, 1] as const;
 
+const AVAILABILITY_KEY = "sachin:availability-dismissed";
+const AVAILABILITY_EVENT = "sachin:availability-change";
+
+function subscribeAvailability(callback: () => void) {
+  window.addEventListener(AVAILABILITY_EVENT, callback);
+  window.addEventListener("storage", callback);
+  return () => {
+    window.removeEventListener(AVAILABILITY_EVENT, callback);
+    window.removeEventListener("storage", callback);
+  };
+}
+
+function getAvailabilityDismissed() {
+  try {
+    return window.sessionStorage.getItem(AVAILABILITY_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 const HERO_METRICS = [
   {
     target: profile.education.cgpaNumeric,
     decimals: 2,
     padZero: 0,
     label: "CGPA",
-    detail: `B.E. CSE · ${profile.education.shortInstitution}`,
+    detail: `${profile.education.degree} · ${profile.education.shortInstitution}`,
   },
   {
     target: 11,
@@ -69,6 +90,21 @@ export function HeroSection() {
   const stageRef = useRef<HTMLDivElement>(null);
   const diagramLayerRef = useRef<SVGSVGElement>(null);
   const frameLayerRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+  const availabilityDismissed = useSyncExternalStore(
+    subscribeAvailability,
+    getAvailabilityDismissed,
+    () => false
+  );
+
+  const dismissAvailability = () => {
+    try {
+      window.sessionStorage.setItem(AVAILABILITY_KEY, "1");
+    } catch {
+      // Ignore storage failures in restricted contexts.
+    }
+    window.dispatchEvent(new Event(AVAILABILITY_EVENT));
+  };
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -137,17 +173,31 @@ export function HeroSection() {
     window.dispatchEvent(new CustomEvent("sachin:jump-chapter", { detail: slug }));
   };
 
-  const entrance = (delay: number, duration = 0.48) => ({
-    initial: { opacity: 0, y: 14 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration, delay, ease: EASE_EXPO },
-  });
+  const entrance = (delay: number, duration = 0.4) =>
+    prefersReduced
+      ? {
+          initial: { opacity: 0 },
+          animate: { y: 0, opacity: 1 },
+          transition: { duration: 0.15 },
+        }
+      : {
+          initial: { opacity: 0, y: 12 },
+          animate: { y: 0, opacity: 1 },
+          transition: { duration, delay, ease: EASE_EXPO },
+        };
 
-  const maskLine = (delay: number) => ({
-    initial: { y: "108%" },
-    animate: { y: "0%" },
-    transition: { duration: 0.62, delay, ease: EASE_EXPO },
-  });
+  const maskLine = (delay: number) =>
+    prefersReduced
+      ? {
+          initial: { opacity: 0 },
+          animate: { y: "0%", opacity: 1 },
+          transition: { duration: 0.15 },
+        }
+      : {
+          initial: { y: "108%" },
+          animate: { y: "0%" },
+          transition: { duration: 0.52, delay, ease: EASE_EXPO },
+        };
 
   return (
     <section
@@ -161,45 +211,75 @@ export function HeroSection() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column — Editorial Split Copy with Masked Cinematic Entrance */}
           <div className="min-w-0 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-3 overflow-hidden font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
-              <motion.span
-                aria-hidden="true"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.48, delay: 0.02, ease: EASE_EXPO }}
-                className="inline-block h-[2px] w-7 origin-left bg-[#E84A27]"
-              />
-              <motion.span
-                initial={{ y: "110%", opacity: 0 }}
-                animate={{ y: "0%", opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.06, ease: EASE_EXPO }}
-              >
-                001 / PRODUCT ENGINEER · COIMBATORE
-              </motion.span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+              <div className="flex items-center gap-3">
+                <motion.span
+                  aria-hidden="true"
+                  initial={prefersReduced ? false : { scaleX: 0 }}
+                  animate={{ scaleX: 1 }}
+                  transition={{ duration: 0.4, delay: 0.02, ease: EASE_EXPO }}
+                  className="inline-block h-[2px] w-7 origin-left bg-[#E84A27]"
+                />
+                <motion.span
+                  initial={prefersReduced ? { opacity: 0 } : { y: "110%", opacity: 0 }}
+                  animate={prefersReduced ? { y: "0%", opacity: 1 } : { y: "0%", opacity: 1 }}
+                  transition={
+                    prefersReduced
+                      ? { duration: 0.15 }
+                      : { duration: 0.4, delay: 0.06, ease: EASE_EXPO }
+                  }
+                >
+                  001 / PRODUCT ENGINEER · COIMBATORE
+                </motion.span>
+              </div>
+
+              {!availabilityDismissed && (
+                <div
+                  role="status"
+                  className="inline-flex items-center gap-2 border border-[#141413]/25 bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold tracking-[0.08em] text-[#141413]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full border border-[#141413] bg-[#C8F135]"
+                  />
+                  <span>Available for internships and applied AI roles</span>
+                  <button
+                    type="button"
+                    onClick={dismissAvailability}
+                    aria-label="Dismiss availability notice"
+                    className="-mr-1 inline-flex h-5 w-5 shrink-0 items-center justify-center text-[#595751] transition-colors duration-150 hover:text-[#141413]"
+                  >
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
 
-            <h1 className="mt-6 font-display text-[clamp(2.55rem,5.7vw,4.95rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#141413]">
-              <span className="block overflow-hidden pb-[0.04em]">
-                <motion.span {...maskLine(0.08)} className="block">
+            <h1
+              aria-label="I turn complex ideas into working products."
+              className="mt-6 font-display text-[clamp(2.55rem,5.7vw,4.95rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#141413]"
+            >
+              <span aria-hidden="true" className="block overflow-hidden pb-[0.04em]">
+                <motion.span {...maskLine(0.06)} className="block">
                   I turn
                 </motion.span>
               </span>
-              <span className="block overflow-hidden pb-[0.07em]">
+              <span aria-hidden="true" className="block overflow-hidden pb-[0.07em]">
                 <motion.span
-                  {...maskLine(0.16)}
+                  {...maskLine(0.13)}
                   className="block font-serif font-normal italic tracking-[-0.01em] text-[#141413]"
                 >
                   complex ideas
                 </motion.span>
               </span>
-              <span className="block overflow-hidden pb-[0.04em]">
-                <motion.span {...maskLine(0.24)} className="block">
+              <span aria-hidden="true" className="block overflow-hidden pb-[0.04em]">
+                <motion.span {...maskLine(0.2)} className="block">
                   into
                 </motion.span>
               </span>
-              <span className="block overflow-hidden pb-[0.12em]">
+              <span aria-hidden="true" className="block overflow-hidden pb-[0.12em]">
                 <motion.span
-                  {...maskLine(0.32)}
+                  {...maskLine(0.27)}
                   className="relative inline-block font-serif font-normal italic tracking-[-0.01em] text-[#141413]"
                 >
                   working products.
@@ -215,9 +295,9 @@ export function HeroSection() {
                       stroke="currentColor"
                       strokeWidth="2.8"
                       strokeLinecap="round"
-                      initial={{ pathLength: 0, opacity: 0.4 }}
+                      initial={prefersReduced ? false : { pathLength: 0, opacity: 0.4 }}
                       animate={{ pathLength: 1, opacity: 1 }}
-                      transition={{ duration: 0.56, delay: 0.62, ease: EASE_EXPO }}
+                      transition={{ duration: 0.45, delay: 0.5, ease: EASE_EXPO }}
                     />
                   </svg>
                 </motion.span>
@@ -225,12 +305,18 @@ export function HeroSection() {
             </h1>
 
             <motion.p
-              {...entrance(0.42, 0.52)}
-              className="mt-6 max-w-xl font-sans text-base leading-relaxed text-[#5E5C57] sm:text-[17px]"
+              {...entrance(0.32, 0.4)}
+              className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#595751]"
             >
-              B.E. Computer Science &amp; Engineering undergraduate at{" "}
+              {profile.headline}
+            </motion.p>
+
+            <motion.p
+              {...entrance(0.38, 0.4)}
+              className="mt-3 max-w-xl font-sans text-base leading-relaxed text-[#595751] sm:text-[17px]"
+            >
               <strong className="font-medium text-[#141413]">
-                {profile.education.institution}
+                {profile.education.degree} · {profile.education.shortInstitution}
               </strong>{" "}
               ({profile.education.cgpa} CGPA, {profile.education.period}). Building
               reliable AI memory systems, security gateways, Android applications,
@@ -239,12 +325,12 @@ export function HeroSection() {
 
             {/* Primary CTAs */}
             <motion.div
-              {...entrance(0.54, 0.48)}
+              {...entrance(0.46, 0.4)}
               className="mt-8 flex flex-wrap items-center gap-3"
             >
               <a
                 href="#flagship-showcases"
-                className="group inline-flex min-h-[46px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] transition-colors hover:border-[#E84A27] hover:bg-[#E84A27]"
+                className="group inline-flex min-h-[46px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] transition-colors duration-150 hover:border-[#E84A27] hover:bg-[#B83214]"
               >
                 <span>Explore Projects</span>
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
@@ -252,15 +338,15 @@ export function HeroSection() {
 
               <Link
                 href="/resume"
-                className="inline-flex min-h-[46px] items-center gap-2 border border-[#141413]/30 bg-[#FAF8F4] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#EFECE3]"
+                className="inline-flex min-h-[46px] items-center gap-2 border border-[#141413]/30 bg-[#FAF8F4] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#141413] hover:bg-[#EFECE3]"
               >
-                <FileText className="h-3.5 w-3.5 text-[#C93818]" aria-hidden="true" />
+                <FileText className="h-3.5 w-3.5 text-[#A82E12]" aria-hidden="true" />
                 <span>View Resume</span>
               </Link>
 
               <Link
                 href="/contact"
-                className="inline-flex min-h-[46px] items-center gap-2 border border-[#C93818]/40 bg-transparent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C93818] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
+                className="inline-flex min-h-[46px] items-center gap-2 border border-[#A82E12]/45 bg-transparent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#A82E12] transition-colors duration-150 hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Let&apos;s Connect</span>
@@ -269,14 +355,14 @@ export function HeroSection() {
 
             {/* Social Links */}
             <motion.div
-              {...entrance(0.64, 0.44)}
-              className="mt-5 flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5E5C57]"
+              {...entrance(0.54, 0.4)}
+              className="mt-5 flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#595751]"
             >
               <a
                 href={profile.contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
+                className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-[#A82E12]"
               >
                 <span>GitHub</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -286,7 +372,7 @@ export function HeroSection() {
                 href={profile.contact.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
+                className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-[#A82E12]"
               >
                 <span>LinkedIn</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -294,7 +380,7 @@ export function HeroSection() {
               <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
               <Link
                 href="/projects"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
+                className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-[#A82E12]"
               >
                 <span>Full Archive (11)</span>
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -303,7 +389,7 @@ export function HeroSection() {
 
             {/* Hairline Editorial Metrics with Viewport Count-Up */}
             <motion.dl
-              {...entrance(0.74, 0.46)}
+              {...entrance(0.62, 0.4)}
               className="mt-10 grid grid-cols-3 divide-x divide-[#DAD6CC] border-y border-[#DAD6CC] py-4"
             >
               {HERO_METRICS.map((metric, idx) => (
@@ -317,7 +403,7 @@ export function HeroSection() {
                         : "min-w-0 pl-3 sm:pl-6"
                   }
                 >
-                  <dt className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C93818]">
+                  <dt className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A82E12]">
                     {metric.label}
                   </dt>
                   <dd className="mt-1 font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
@@ -327,7 +413,7 @@ export function HeroSection() {
                       padZero={metric.padZero}
                     />
                   </dd>
-                  <dd className="mt-0.5 text-[11px] leading-snug text-[#5E5C57]">
+                  <dd className="mt-0.5 text-[11px] leading-snug text-[#595751]">
                     {metric.detail}
                   </dd>
                 </div>
@@ -337,9 +423,13 @@ export function HeroSection() {
 
           {/* Right Column — Asymmetrical Editorial Portrait & Hand-Drawn Engineering Diagram */}
           <motion.div
-            initial={{ opacity: 0, y: 18 }}
+            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.68, delay: 0.14, ease: EASE_EXPO }}
+            transition={
+              prefersReduced
+                ? { duration: 0.15 }
+                : { duration: 0.4, delay: 0.12, ease: EASE_EXPO }
+            }
             className="min-w-0 lg:col-span-5"
           >
             <div
@@ -470,14 +560,14 @@ export function HeroSection() {
                     }}
                   >
                     <motion.div
-                      initial={{ scale: 1.06 }}
+                      initial={prefersReduced ? false : { scale: 1.04 }}
                       animate={{ scale: 1 }}
-                      transition={{ duration: 0.9, delay: 0.14, ease: EASE_EXPO }}
+                      transition={{ duration: 0.4, delay: 0.12, ease: EASE_EXPO }}
                       className="relative h-full w-full"
                     >
                       <Image
                         src={profile.portrait}
-                        alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
+                        alt={`Studio portrait of ${profile.name}, B.E. Computer Science and Engineering student at ${profile.education.shortInstitution}`}
                         fill
                         priority
                         sizes="(max-width: 768px) 84vw, 390px"
@@ -514,12 +604,16 @@ export function HeroSection() {
         {/* Bottom Quick-Jump Flagship Preview Index (01..05) */}
         <motion.nav
           aria-label="Flagship projects quick jump"
-          initial={{ opacity: 0, y: 12 }}
+          initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.48, delay: 0.86, ease: EASE_EXPO }}
+          transition={
+            prefersReduced
+              ? { duration: 0.15 }
+              : { duration: 0.4, delay: 0.65, ease: EASE_EXPO }
+          }
           className="mt-10 border border-[#DAD6CC] bg-[#FAF8F4]/90 backdrop-blur-[2px] lg:mt-12"
         >
-          <div className="flex items-center justify-between border-b border-[#DAD6CC] bg-[#EFECE3]/65 px-4 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5C57]">
+          <div className="flex items-center justify-between border-b border-[#DAD6CC] bg-[#EFECE3]/65 px-4 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#595751]">
             <span className="inline-flex items-center gap-2 text-[#141413]">
               <span
                 aria-hidden="true"
@@ -529,7 +623,7 @@ export function HeroSection() {
             </span>
             <a
               href="#flagship-showcases"
-              className="hidden items-center gap-1 text-[#C93818] transition-colors hover:text-[#141413] sm:inline-flex"
+              className="hidden items-center gap-1 text-[#A82E12] transition-colors duration-150 hover:text-[#141413] sm:inline-flex"
             >
               <span>Jump to Showcases</span>
               <ArrowDownRight className="h-3 w-3" aria-hidden="true" />
@@ -540,7 +634,7 @@ export function HeroSection() {
             {flagshipProjects.map((project, idx) => (
               <li
                 key={project.slug}
-                className={`group flex min-w-0 items-stretch justify-between transition-colors hover:bg-[#EFECE3]/70 ${
+                className={`group flex min-w-0 items-stretch justify-between transition-colors duration-150 hover:bg-[#EFECE3]/70 ${
                   FLAGSHIP_CELL_BORDERS[idx] ?? ""
                 }`}
               >
@@ -550,17 +644,17 @@ export function HeroSection() {
                   className="flex min-h-[54px] min-w-0 flex-1 cursor-pointer flex-col items-stretch justify-center px-3.5 py-2.5 text-left focus-visible:z-10"
                 >
                   <div className="flex w-full items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#C93818]">
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.14em] text-[#A82E12]">
                       {project.index}
                     </span>
-                    <span className="truncate font-mono text-[9px] uppercase tracking-[0.12em] text-[#77756F]">
+                    <span className="truncate font-mono text-[9px] uppercase tracking-[0.12em] text-[#595751]">
                       {project.statusKind}
                     </span>
                   </div>
-                  <span className="mt-0.5 truncate font-display text-[13px] font-bold tracking-tight text-[#141413] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-[#C93818]">
+                  <span className="mt-0.5 truncate font-display text-[13px] font-bold tracking-tight text-[#141413] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#A82E12]">
                     {project.name}
                   </span>
-                  <span className="truncate text-[10px] text-[#5E5C57]">
+                  <span className="truncate text-[10px] text-[#595751]">
                     {FLAGSHIP_META[project.slug] ?? project.category}
                   </span>
                 </button>
@@ -568,7 +662,7 @@ export function HeroSection() {
                   href={`/projects/${project.slug}`}
                   aria-label={`Open ${project.name} case study`}
                   title={`Open ${project.name} case study`}
-                  className="inline-flex w-9 shrink-0 items-center justify-center border-l border-[#DAD6CC]/70 text-[#77756F] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4]"
+                  className="inline-flex w-9 shrink-0 items-center justify-center border-l border-[#DAD6CC]/70 text-[#595751] transition-colors duration-150 hover:bg-[#141413] hover:text-[#FAF8F4]"
                 >
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>

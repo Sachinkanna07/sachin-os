@@ -2,6 +2,7 @@ export type ProjectTier = "featured" | "product" | "archive";
 export type TechnicalDepth = "brief" | "systems" | "deep";
 export type ProjectStatusKind =
   | "LIVE"
+  | "DEMO"
   | "SOURCE"
   | "ANDROID"
   | "LOCAL"
@@ -446,8 +447,8 @@ export const projects: PortfolioProject[] = [
     isFlagship: true,
     category: "Bilingual Agricultural Procurement Platform",
     systemBadge: "PROCUREMENT SYSTEM",
-    statusLabel: "INTERACTIVE DEMO · TAMIL / ENGLISH",
-    statusKind: "LIVE",
+    statusLabel: "DEMO · SIMULATED WORKFLOW",
+    statusKind: "DEMO",
     repoVisibility: "public",
     deploymentVisibility: "public-live",
     period: "2026",
@@ -740,14 +741,14 @@ export const projects: PortfolioProject[] = [
     problemLine:
       "Autonomous AI agents with direct tool credentials risk destructive mutations, prompt-injection bypasses, and unredacted secret leaks in audit logs.",
     builtLine:
-      "Architected a 7-stage Express + Prisma/PostgreSQL security gateway where deterministic policy rules overrule advisory Gemini scans, enforce 300s single-use approval tokens, and redact PII/secrets before logging.",
+      "Architected a 7-stage Express + Prisma/PostgreSQL security gateway where deterministic policy rules overrule advisory Gemini scans, enforce a single-use approval window, and apply pattern-based redaction before logging.",
     summary:
       "Deterministic AI agent security gateway prototype evaluating tool requests through a 7-stage server pipeline: identity, policy rules, risk scoring, advisory Gemini scan, human approval gates, and redacted audit trails.",
     depthDescriptions: {
       brief:
         "Acts as a security checkpoint between autonomous AI agents and tools—allowing safe reads, blocking restricted access, and pausing risky actions for human sign-off.",
       systems:
-        "Express + PostgreSQL (Prisma) gateway exposing POST /api/v1/actions/execute with SSE telemetry, sliding-window rate limits, 300s single-use approval tokens, and regex audit sanitization.",
+        "Express + PostgreSQL (Prisma) tool action gateway with SSE telemetry, request validation and abuse throttling, a single-use approval window, and pattern-based redaction, with known limits (e.g., unstructured natural-language PII or encoded/split secrets can evade static matchers).",
       deep:
         "Isolates Gemini Flash strictly as an advisory signal beneath deterministic PolicyVersion capability rules: if the LLM fails or passes an injection, hard server policy rules still fail-closed without crashing.",
     },
@@ -755,8 +756,8 @@ export const projects: PortfolioProject[] = [
     highlights: [
       "Default-deny 7-stage evaluation pipeline (`ALLOW`, `APPROVAL_REQUIRED`, `BLOCK`)",
       "Deterministic Policy Engine strictly overrules advisory Gemini Flash signals",
-      "Single-use 300s cryptographic approval tokens (`tok_live_...`) with `409` anti-replay",
-      "Mandatory regex PII/secret redaction before PostgreSQL audit writes and SSE streams",
+      "Single-use approval window (`demo_approval_token_XXXX`) with `409` anti-replay",
+      "Mandatory pattern-based redaction, with known limits (e.g., unstructured natural-language PII or encoded/split secrets can evade static matchers), before PostgreSQL audit writes and SSE streams",
     ],
     caveat:
       "Development prototype routing allowed actions to safe local mock/sandbox tools rather than live production SaaS APIs.",
@@ -769,22 +770,22 @@ export const projects: PortfolioProject[] = [
       problem:
         "Agents given database, email, or code tools face prompt injection and unintended destructive mutations. Prompt-only guardrails inside the LLM are non-deterministic and can be bypassed.",
       solution:
-        "Built a non-bypassable server proxy where deterministic policy rules always overrule advisory LLM checks, high-blast-radius calls pause for 300s single-use human approval, and every payload is redacted before audit storage.",
+        "Built a non-bypassable server proxy where deterministic policy rules always overrule advisory LLM checks, high-blast-radius calls pause for a single-use approval window, and payloads pass through pattern-based redaction before audit storage.",
       architectureSummary:
         "React control plane frontend (view-only SSE telemetry + approval queue) paired with an Express/TypeScript API gateway, deterministic Policy Engine, Gemini Flash advisory scanner, Prisma/PostgreSQL audit log, and mock tool proxy.",
       dataFlow: [
-        "1. Agent submits POST /api/v1/actions/execute with Bearer key & arguments",
-        "2. Gateway verifies workspace tenant, rate limit & JSON schema",
+        "1. Agent submits tool execution request with workspace credentials & arguments",
+        "2. Gateway verifies workspace tenant, request validation and abuse throttling & JSON schema",
         "3. Deterministic Policy Engine checks agent-tool capability bounds",
         "4. Risk Engine + advisory Gemini scan score payload sensitivity (0–100)",
-        "5. Decision Router emits ALLOW, APPROVAL_REQUIRED (300s queue), or BLOCK",
-        "6. Redaction Engine strips secrets/PII before PostgreSQL & SSE logging",
+        "5. Decision Router emits ALLOW, APPROVAL_REQUIRED (single-use approval window), or BLOCK",
+        "6. Redaction Engine strips detected secrets/PII before PostgreSQL & SSE logging",
       ],
       architectureNodes: [
         {
           id: "agent",
           label: "AI Agent Client",
-          sublabel: "Bearer Key (sh_live_)",
+          sublabel: "Scoped Agent Credential",
           layer: "client",
           responsibility: "Submits structured tool call intentions; holds zero direct credentials for downstream tools.",
         },
@@ -793,7 +794,7 @@ export const projects: PortfolioProject[] = [
           label: "Security Gateway",
           sublabel: "Auth & Schema Check",
           layer: "core",
-          responsibility: "Authenticates workspace bearer keys, enforces sliding-window rate limits, and rejects unknown tools (`401`/`403`).",
+          responsibility: "Authenticates workspace credentials, enforces request validation and abuse throttling, and rejects unknown tools (`401`/`403`).",
         },
         {
           id: "policy",
@@ -812,16 +813,16 @@ export const projects: PortfolioProject[] = [
         {
           id: "human",
           label: "Approval Queue",
-          sublabel: "300s Single-Use Token",
+          sublabel: "Single-Use Approval Window",
           layer: "core",
-          responsibility: "Holds high-risk calls with countdown expiration and atomic single-use confirmation (`409` on replay).",
+          responsibility: "Holds high-risk calls with expiration and atomic single-use confirmation (`409` on replay).",
         },
         {
           id: "audit",
           label: "Redaction & Audit",
           sublabel: "Postgres + SSE",
           layer: "data",
-          responsibility: "Replaces secrets/PII with `[REDACTED_*]` markers before committing immutable PostgreSQL audit records.",
+          responsibility: "Applies pattern-based redaction, with known limits (e.g., unstructured natural-language PII or encoded/split secrets can evade static matchers), replacing matched secrets/PII with `[REDACTED_*]` markers before committing immutable PostgreSQL audit records.",
         },
       ],
       architectureEdges: [
@@ -846,8 +847,8 @@ export const projects: PortfolioProject[] = [
       keyFeatures: [
         "Default-deny posture for unregistered agents, unknown tools, or unmatched policies.",
         "Fail-safe advisory isolation: Gemini outages degrade to deterministic rules instead of failing open.",
-        "Atomic 300s single-use approval tokens preventing replay attacks.",
-        "Automated regex redaction prior to PostgreSQL storage and SSE broadcasting.",
+        "Atomic single-use approval window tokens preventing replay attacks.",
+        "Pattern-based redaction, with known limits (e.g., unstructured natural-language PII or encoded/split secrets can evade static matchers), prior to PostgreSQL storage and SSE broadcasting.",
       ],
       myImplementation: [
         "Architected the 7-stage evaluation flow and strict separation between deterministic rules and advisory LLM signals.",
@@ -860,7 +861,7 @@ export const projects: PortfolioProject[] = [
         },
         {
           challenge: "Eliminating duplicate approval execution",
-          resolution: "Invalidated `tok_live_...` tokens inside the approval decision transaction and logged replay attempts.",
+          resolution: "Invalidated single-use approval tokens (e.g., `demo_approval_token_XXXX`) inside the approval decision transaction and logged replay attempts.",
         },
       ],
       tradeOffs: [
@@ -988,7 +989,7 @@ export const projects: PortfolioProject[] = [
       "A rooftop gardening marketplace concept connecting terrace owners with aspiring urban growers for space discovery and bookings.",
     depthDescriptions: {
       brief: "Connects underutilized urban rooftops with aspiring growers for space discovery and cultivation bookings.",
-      systems: "React + Python Flask REST API (`app.py`) backed by SQLAlchemy/SQLite (`terrafarm.db`) and Authlib Google OAuth.",
+      systems: "React + Python Flask REST API backed by SQLAlchemy/SQLite persistence and Authlib Google OAuth.",
       deep: "Implements OAuth CSRF state/nonce checks and validated localhost callback URLs alongside `TerraceListing` and `TerraceBooking` ORM models.",
     },
     stack: ["React", "Flask", "SQLite", "OAuth 2.0"],
@@ -1017,7 +1018,7 @@ export const projects: PortfolioProject[] = [
       solution:
         "Built a React + Flask + SQLite prototype supporting terrace listings, booking workflows, and Google OAuth sign-in exploration.",
       architectureSummary:
-        "React SPA communicating with Flask REST routes (`app.py`), SQLAlchemy/SQLite (`terrafarm.db`), and Authlib OIDC.",
+        "React SPA communicating with Flask REST routes, SQLAlchemy/SQLite storage, and Authlib OIDC.",
       dataFlow: [
         "1. User authenticates via Flask Authlib OAuth (state + nonce verified)",
         "2. Terrace owner publishes listing & rental availability",
@@ -1041,7 +1042,7 @@ export const projects: PortfolioProject[] = [
         {
           id: "sqlite",
           label: "SQLite (SQLAlchemy)",
-          sublabel: "terrafarm.db",
+          sublabel: "Relational Store",
           layer: "data",
           responsibility: "Persists users, terrace listings, bids, and cultivation bookings.",
         },
@@ -1070,7 +1071,7 @@ export const projects: PortfolioProject[] = [
         },
       ],
       tradeOffs: [
-        "Local SQLite and dev cookie flags (`SESSION_COOKIE_SECURE=False`) kept iteration fast but require production HTTPS hardening.",
+        "Local SQLite storage prioritized fast prototyping while deferring managed relational DB hosting and HTTPS deployment hardening.",
       ],
       testingAndResults: [
         "Tested Flask client flows locally; documented alongside published Indian Patent Application 202541107144 A.",
@@ -1308,7 +1309,7 @@ export const projects: PortfolioProject[] = [
       solution:
         "Created a guided plant-and-symptom UI backed by Flask lookup endpoints and a seeded disease knowledge base.",
       architectureSummary:
-        "React SPA querying Python Flask modules (`diagnosis.py`, `plant.py`, `seed_database.py`).",
+        "React SPA querying Python Flask diagnosis and plant knowledge-base modules.",
       dataFlow: [
         "1. Select plant species & observed symptoms in React",
         "2. Flask diagnosis endpoint scores overlap against seeded DB",
@@ -1325,7 +1326,7 @@ export const projects: PortfolioProject[] = [
         {
           id: "flask",
           label: "Flask API",
-          sublabel: "diagnosis.py",
+          sublabel: "Rule Match Engine",
           layer: "core",
           responsibility: "Computes symptom match scores against seeded disease records.",
         },

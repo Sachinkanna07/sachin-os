@@ -9,6 +9,8 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   ExternalLink,
   Film,
@@ -108,13 +110,12 @@ function useLazyFilmPreview(
 
   const togglePinned = () => {
     if (prefersReduced) return;
-    setPinned((prev) => {
-      if (prev) {
-        setFocused(false);
-        setHovered(false);
-      }
-      return !prev;
-    });
+    const nextPinned = !pinned;
+    setPinned(nextPinned);
+    if (!nextPinned) {
+      setFocused(false);
+      setHovered(false);
+    }
   };
 
   const closePinned = () => {
@@ -199,7 +200,7 @@ function SpreadTitle({
       <Link
         href={`/projects/${slug}`}
         className={`transition-colors ${
-          dark ? "hover:text-[#C8F135]" : "hover:text-[#C93818]"
+          dark ? "hover:text-[#C8F135]" : "hover:text-[#A82E12]"
         }`}
       >
         {name}
@@ -257,11 +258,11 @@ function PreviewControlButton({
       data-preview-toggle="true"
       onClick={onToggle}
       aria-pressed={pinned}
-      className={`inline-flex min-h-[28px] shrink-0 items-center gap-1.5 border px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 border px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
         active
           ? dark
             ? "border-[#C8F135] bg-[#C8F135] text-[#141413]"
-            : "border-[#E84A27] bg-[#E84A27] text-[#FAF8F4]"
+            : "border-[#B83214] bg-[#B83214] text-[#FAF8F4]"
           : dark
             ? "border-[#FAF8F4]/25 bg-[#141413]/90 text-[#FAF8F4]/85 hover:border-[#C8F135] hover:text-[#C8F135]"
             : "border-[#141413]/25 bg-[#FAF8F4] text-[#141413] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
@@ -295,6 +296,7 @@ function SpreadActions({
 }) {
   const hasPublicDemo =
     project.deploymentVisibility === "public-live" && Boolean(project.demoUrl);
+  const isKish = project.slug === "kish";
   const releaseTag = project.releaseUrl?.split("/").pop();
 
   return (
@@ -306,12 +308,12 @@ function SpreadActions({
           rel="noopener noreferrer"
           className={
             dark
-              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#C8F135] bg-[#C8F135] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#d8fa5b]"
-              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#E84A27] bg-[#E84A27] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#141413] hover:bg-[#141413]"
+              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#C8F135] bg-[#C8F135] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#d8fa5b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#B83214] bg-[#B83214] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#141413] hover:bg-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
           }
         >
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Live Demo</span>
+          <span>{isKish ? "Interactive Demo" : "Live Demo"}</span>
         </a>
       )}
 
@@ -319,8 +321,8 @@ function SpreadActions({
         href={`/projects/${project.slug}`}
         className={
           dark
-            ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/35 bg-[#FAF8F4]/10 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#141413]"
-            : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#E84A27] hover:bg-[#E84A27]"
+            ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/35 bg-[#FAF8F4]/10 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+            : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
         }
       >
         <span>Case Study</span>
@@ -334,8 +336,8 @@ function SpreadActions({
           rel="noopener noreferrer"
           className={
             dark
-              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/25 bg-transparent px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#FAF8F4]/90 transition-colors hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
-              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#141413] transition-colors hover:border-[#141413]"
+              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/25 bg-transparent px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#FAF8F4]/90 transition-colors hover:border-[#FAF8F4] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
           }
         >
           <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -359,7 +361,7 @@ function SpreadActions({
           href={project.releaseUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#C93818]/40 bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold text-[#C93818] transition-colors hover:border-[#C93818] hover:bg-[#C93818] hover:text-[#FAF8F4]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#A82E12]/40 bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold text-[#A82E12] transition-colors hover:border-[#B83214] hover:bg-[#B83214] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
         >
           <Tag className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{releaseTag ?? "Release"}</span>
@@ -369,7 +371,7 @@ function SpreadActions({
       {project.slug === "agentshield" && project.labAnchor && (
         <Link
           href={project.labAnchor}
-          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#C93818]/40 bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#C93818] transition-colors hover:border-[#C93818] hover:bg-[#C93818] hover:text-[#FAF8F4]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#A82E12]/40 bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A82E12] transition-colors hover:border-[#B83214] hover:bg-[#B83214] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
         >
           <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Policy Lab</span>
@@ -503,15 +505,15 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
             </div>
 
             <div
-              role="button"
-              tabIndex={prefersReduced ? -1 : 0}
+              role={prefersReduced ? undefined : "button"}
+              tabIndex={prefersReduced ? undefined : 0}
               aria-pressed={prefersReduced ? undefined : preview.pinned}
               aria-label={
                 prefersReduced
-                  ? "Giggle Gallery preview frame — full film available in case study"
+                  ? undefined
                   : preview.pinned
-                    ? "Stop Giggle Gallery preview clip"
-                    : "Tap or press Enter to preview Giggle Gallery muted film clip"
+                    ? "Stop preview clip — Giggle Gallery"
+                    : "Case Study holds full film — Tap or press Enter to preview Giggle Gallery clip"
               }
               onClick={prefersReduced ? undefined : preview.togglePinned}
               onKeyDown={(e) => {
@@ -728,7 +730,7 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
         <div className="order-2 min-w-0 lg:order-1 lg:col-span-7">
           <div className="border border-[#141413] bg-[#F6F3EC] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
                 Architectural Schematic · Click any stage
               </span>
               <span className="border border-[#141413] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#141413]">
@@ -843,7 +845,7 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
                       )}
                       <span
                         className={`relative z-10 block font-mono text-[10px] font-semibold ${
-                          selected ? "text-[#C8F135]" : "text-[#C93818]"
+                          selected ? "text-[#C8F135]" : "text-[#A82E12]"
                         }`}
                       >
                         {node.num}
@@ -874,7 +876,7 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
                     <h4 className="font-display text-lg font-bold text-[#141413]">
                       {current.num}. {current.label}
                     </h4>
-                    <span className="font-mono text-[11px] font-semibold text-[#C93818]">
+                    <span className="font-mono text-[11px] font-semibold text-[#A82E12]">
                       {current.module}
                     </span>
                   </div>
@@ -1007,7 +1009,7 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
         {/* Right: Editorial Narrative */}
         <div className="order-1 min-w-0 space-y-5 lg:order-2 lg:col-span-5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#C93818]">{project.index}</span>
+            <span className="font-semibold text-[#A82E12]">{project.index}</span>
             <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
             <span className="text-[#5E5C57]">Local-First Runtime</span>
           </div>
@@ -1101,9 +1103,12 @@ function KishSpread({ project }: { project: PortfolioProject }) {
       <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
         <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-3.5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#C93818]">{project.index}</span>
+            <span className="font-semibold text-[#A82E12]">{project.index}</span>
             <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
             <span className="text-[#5E5C57]">Bilingual Studio · EN / தமிழ்</span>
+            <span className="border border-[#141413] bg-[#C8F135] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+              DEMO
+            </span>
           </div>
 
           <SpreadTitle
@@ -1157,7 +1162,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                     >
                       <div
                         className={`text-[10px] font-semibold ${
-                          isActive ? "text-[#C8F135]" : "text-[#C93818]"
+                          isActive ? "text-[#C8F135]" : "text-[#A82E12]"
                         }`}
                       >
                         {st.num}
@@ -1200,7 +1205,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                 href={project.demoUrl ?? "https://kish-app.vercel.app"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5E5C57] transition-colors hover:text-[#C93818]"
+                className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5E5C57] transition-colors hover:text-[#A82E12]"
               >
                 <span>kish-app.vercel.app</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
@@ -1247,7 +1252,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                     <motion.span
                       layoutId="kish-lang-indicator"
                       aria-hidden="true"
-                      className="absolute inset-0 bg-[#E84A27]"
+                      className="absolute inset-0 bg-[#B83214]"
                       transition={
                         prefersReduced
                           ? { duration: 0 }
@@ -1261,15 +1266,15 @@ function KishSpread({ project }: { project: PortfolioProject }) {
             </div>
 
             <div
-              role="button"
-              tabIndex={prefersReduced ? -1 : 0}
+              role={prefersReduced ? undefined : "button"}
+              tabIndex={prefersReduced ? undefined : 0}
               aria-pressed={prefersReduced ? undefined : preview.pinned}
               aria-label={
                 prefersReduced
-                  ? "KISH preview frame — full film available in case study"
+                  ? undefined
                   : preview.pinned
-                    ? "Stop KISH preview clip"
-                    : "Tap or press Enter to preview KISH muted film clip"
+                    ? "Stop preview clip — KISH"
+                    : "Case Study holds full film — Tap or press Enter to preview KISH clip"
               }
               onClick={prefersReduced ? undefined : preview.togglePinned}
               onKeyDown={(e) => {
@@ -1280,7 +1285,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                 }
               }}
               {...preview.hoverHandlers}
-              className={`group relative block aspect-[16/10] w-full overflow-hidden border border-[#DAD6CC] bg-[#F6F3EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C93818] ${
+              className={`group relative block aspect-[16/10] w-full overflow-hidden border border-[#DAD6CC] bg-[#F6F3EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A82E12] ${
                 prefersReduced ? "" : "cursor-pointer"
               }`}
             >
@@ -1523,7 +1528,7 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
                       src={current.src}
                       alt={current.alt}
                       fill
-                      sizes="240px"
+                      sizes="(max-width: 1024px) 216px, 208px"
                       className="object-contain"
                     />
                   </motion.div>
@@ -1692,9 +1697,9 @@ const VERDICTS = [
     id: "approval",
     decision: "APPROVAL_REQUIRED",
     shortLabel: "APPROVAL",
-    payload: "POST /api/db/archive_old_orders",
+    payload: "Action: archive orders (olderThanDays > 90)",
     rule: "Write scope OR elevated risk score",
-    outcome: "Paused for 300s single-use human approval token with 409 anti-replay.",
+    outcome: "Paused for single-use approval window with 409 anti-replay.",
     style: "border-[#B45309]/50 bg-[#FEF3C7] text-[#78350F]",
     strokeColor: "#B45309",
     accentStroke: "#F59E0B",
@@ -1707,30 +1712,30 @@ const VERDICTS = [
     auditLines: [
       { key: "stage", value: "04_policy_eval -> APPROVAL_REQUIRED (paused)" },
       { key: "rule_ref", value: "write_scope=true · risk_tier=elevated" },
-      { key: "payload", value: "POST /api/db/archive_old_orders" },
-      { key: "token", value: "ttl=300s · single_use=true · replay_status=409" },
+      { key: "payload", value: "action=archive orders (olderThanDays > 90)" },
+      { key: "token", value: "window=single-use approval window · token=demo_approval_token_XXXX · replay=409" },
     ],
   },
   {
     id: "block",
     decision: "BLOCK",
     shortLabel: "BLOCK",
-    payload: "exec('env | grep sk_live_994')",
+    payload: "inspect('demo_not_a_real_key_XXXX')",
     rule: "Deterministic deny overrules advisory LLM",
     outcome: "Fail-closed rejection; credential shape redacted before audit write.",
-    style: "border-[#E84A27] bg-[#E84A27] text-[#FAF8F4]",
+    style: "border-[#B83214] bg-[#B83214] text-[#FAF8F4]",
     strokeColor: "#E84A27",
     accentStroke: "#FAF8F4",
-    nodeFill: "#E84A27",
+    nodeFill: "#B83214",
     nodeText: "#FAF8F4",
-    nodeBorder: "#E84A27",
+    nodeBorder: "#B83214",
     branchPath: "M 320 66 C 385 66, 392 110, 460 110",
     termY: 110,
     icon: ShieldOff,
     auditLines: [
       { key: "stage", value: "04_policy_eval -> BLOCK (fail-closed halt)" },
       { key: "rule_ref", value: "deny.exec_secret_exfil > advisory_llm" },
-      { key: "redacted", value: "exec('env | grep [REDACTED_SECRET_SHAPE]')" },
+      { key: "redacted", value: "inspect('[REDACTED_SECRET_SHAPE]')" },
       { key: "audit", value: "secret_persisted=false · raw_dropped=true" },
     ],
   },
@@ -1752,7 +1757,7 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
       <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
         <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-3.5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#C93818]">{project.index}</span>
+            <span className="font-semibold text-[#A82E12]">{project.index}</span>
             <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
             <span className="text-[#5E5C57]">Security Blueprint</span>
             <span className="inline-flex items-center gap-1 border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 text-[10px] font-semibold text-[#5E5C57]">
@@ -1787,7 +1792,7 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
         <div className="min-w-0 lg:col-span-7">
           <div className="border border-[#141413] bg-[#F6F3EC] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
                 7-Stage Verdict Preview · Simulated Tools
               </span>
               <span className="font-mono text-[10px] font-semibold text-[#141413]">
@@ -1985,7 +1990,7 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
                     className={`w-full border px-3 py-2 text-left transition-all ${
                       isSelected
                         ? "border-[#141413] bg-[#FAF8F4] shadow-[4px_4px_0_0_#141413]"
-                        : "border-[#DAD6CC] bg-[#FAF8F4]/60 opacity-75 hover:opacity-100"
+                        : "border-[#DAD6CC] bg-[#EFECE3]/80 hover:border-[#141413]/40 hover:bg-[#FAF8F4]"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2104,9 +2109,13 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
 export function EditorialFlagshipShowcases() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const chapterTablistRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
+  const mmRef = useRef<gsap.MatchMedia | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
   const [progress, setProgress] = useState(0);
+  const prefersReduced = useReducedMotion();
 
   const bySlug = new Map(flagshipProjects.map((p) => [p.slug, p]));
   const giggleGallery = bySlug.get("giggle-gallery");
@@ -2115,10 +2124,16 @@ export function EditorialFlagshipShowcases() {
   const civora = bySlug.get("civora");
   const agentshield = bySlug.get("agentshield");
 
-  useEffect(() => {
+  const setupDesktopPin = useCallback(() => {
     const wrapper = wrapperRef.current;
     const track = trackRef.current;
     if (!wrapper || !track || typeof window === "undefined") return;
+    if (mmRef.current) return;
+
+    const desktopMedia = window.matchMedia(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
+    );
+    if (!desktopMedia.matches) return;
 
     if (!gsapRegistered) {
       gsap.registerPlugin(ScrollTrigger);
@@ -2126,6 +2141,7 @@ export function EditorialFlagshipShowcases() {
     }
 
     const mm = gsap.matchMedia();
+    mmRef.current = mm;
 
     mm.add(
       "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
@@ -2170,26 +2186,145 @@ export function EditorialFlagshipShowcases() {
         };
       }
     );
-
-    return () => mm.revert();
   }, []);
 
-  const jumpToChapter = useCallback((idx: number, slug: string) => {
-    const safeIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
-    setActiveIdx(safeIdx);
-    if (wrapperRef.current) {
-      wrapperRef.current.scrollLeft = 0;
-    }
-    const st = triggerRef.current;
-    if (st) {
-      const targetY =
-        st.start + (st.end - st.start) * (safeIdx / Math.max(1, CHAPTERS.length - 1));
-      window.scrollTo({ top: targetY, behavior: "smooth" });
-      return;
-    }
-    const el = document.getElementById(`showcase-${slug}`);
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    let cancelled = false;
+    let rafId = 0;
+    let idleId: number | null = null;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
+    const scheduleSetup = () => {
+      if (cancelled || mmRef.current) return;
+      const desktopMedia = window.matchMedia(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
+      );
+      if (!desktopMedia.matches) return;
+
+      rafId = window.requestAnimationFrame(() => {
+        if (cancelled) return;
+        const win = window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+          cancelIdleCallback?: (id: number) => void;
+        };
+        if (typeof win.requestIdleCallback === "function") {
+          idleId = win.requestIdleCallback(
+            () => {
+              if (!cancelled) setupDesktopPin();
+            },
+            { timeout: 600 }
+          );
+        } else {
+          timerId = setTimeout(() => {
+            if (!cancelled) setupDesktopPin();
+          }, 120);
+        }
+      });
+    };
+
+    scheduleSetup();
+
+    const desktopQuery = window.matchMedia(
+      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
+    );
+    const onMediaChange = () => {
+      if (desktopQuery.matches) {
+        scheduleSetup();
+      } else if (mmRef.current) {
+        mmRef.current.revert();
+        mmRef.current = null;
+        triggerRef.current = null;
+      }
+    };
+    desktopQuery.addEventListener("change", onMediaChange);
+
+    return () => {
+      cancelled = true;
+      desktopQuery.removeEventListener("change", onMediaChange);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      const win = window as Window & {
+        cancelIdleCallback?: (id: number) => void;
+      };
+      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
+        win.cancelIdleCallback(idleId);
+      }
+      if (timerId !== null) clearTimeout(timerId);
+      if (mmRef.current) {
+        mmRef.current.revert();
+        mmRef.current = null;
+      }
+      triggerRef.current = null;
+    };
+  }, [setupDesktopPin]);
+
+  const jumpToChapter = useCallback(
+    (idx: number, slug: string, options?: { instant?: boolean }) => {
+      const safeIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+      setActiveIdx(safeIdx);
+      setProgress(safeIdx / Math.max(1, CHAPTERS.length - 1));
+      if (wrapperRef.current) {
+        wrapperRef.current.scrollLeft = 0;
+      }
+
+      if (!triggerRef.current && !prefersReduced && window.innerWidth >= 1024) {
+        setupDesktopPin();
+      }
+
+      const st = triggerRef.current;
+      const instant = Boolean(options?.instant || prefersReduced);
+      if (st) {
+        const targetY =
+          st.start +
+          (st.end - st.start) * (safeIdx / Math.max(1, CHAPTERS.length - 1));
+        window.scrollTo({
+          top: targetY,
+          behavior: instant ? "auto" : "smooth",
+        });
+        return;
+      }
+
+      const el = document.getElementById(`showcase-${slug}`);
+      el?.scrollIntoView({
+        behavior: instant ? "auto" : "smooth",
+        block: "start",
+      });
+    },
+    [prefersReduced, setupDesktopPin]
+  );
+
+  const handleCarouselKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLElement>, fromTablist: boolean) => {
+      if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+      const targetEl = e.target as HTMLElement | null;
+      if (!targetEl) return;
+      if (
+        targetEl.tagName === "INPUT" ||
+        targetEl.tagName === "TEXTAREA" ||
+        targetEl.tagName === "SELECT"
+      ) {
+        return;
+      }
+      const nearestTablist = targetEl.closest('[role="tablist"]');
+      if (nearestTablist && nearestTablist !== chapterTablistRef.current) {
+        return;
+      }
+
+      e.preventDefault();
+      const delta = e.key === "ArrowRight" ? 1 : -1;
+      const nextIdx =
+        (activeIdx + delta + CHAPTERS.length) % CHAPTERS.length;
+      const nextChapter = CHAPTERS[nextIdx];
+      if (!nextChapter) return;
+
+      jumpToChapter(nextIdx, nextChapter.slug, { instant: true });
+      if (fromTablist) {
+        tabButtonRefs.current[nextIdx]?.focus();
+      }
+    },
+    [activeIdx, jumpToChapter]
+  );
 
   useEffect(() => {
     const jumpBySlug = (slug: string | null | undefined) => {
@@ -2236,7 +2371,7 @@ export function EditorialFlagshipShowcases() {
       {/* Section Header */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5 pb-8 pt-14 sm:px-8">
         <div>
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
             02 · SELECTED FLAGSHIP WORK · 01 — 05
           </p>
           <h2
@@ -2250,7 +2385,7 @@ export function EditorialFlagshipShowcases() {
 
         <Link
           href="/projects"
-          className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#C93818] hover:text-[#C93818]"
+          className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#A82E12] hover:text-[#A82E12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
         >
           <span>View All 11 Projects</span>
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2258,27 +2393,44 @@ export function EditorialFlagshipShowcases() {
       </div>
 
       {/* Pinned Desktop Stage / Stacked Mobile Container */}
-      <div ref={wrapperRef} className="relative overflow-hidden border-y border-[#141413]">
+      <div
+        ref={wrapperRef}
+        tabIndex={-1}
+        onKeyDown={(e) => handleCarouselKeyDown(e, false)}
+        className="relative overflow-hidden border-y border-[#141413] focus:outline-none"
+      >
         {/* Persistent Chapter Jump Bar & Progress Hairline */}
         <div className="relative z-20 border-b border-[#DAD6CC] bg-[#FAF8F4]/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-2 sm:px-8">
-            <div className="flex items-center gap-1.5 overflow-x-auto" role="tablist" aria-label="Flagship chapters">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
+            <div
+              ref={chapterTablistRef}
+              onKeyDown={(e) => {
+                e.stopPropagation();
+                handleCarouselKeyDown(e, true);
+              }}
+              className="flex items-center gap-1.5 overflow-x-auto py-0.5"
+              role="tablist"
+              aria-label="Flagship chapters"
+            >
               {CHAPTERS.map((ch, idx) => {
                 const isActive = activeIdx === idx;
                 return (
                   <button
                     key={ch.slug}
+                    ref={(el) => {
+                      tabButtonRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => jumpToChapter(idx, ch.slug)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                    className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
                       isActive
                         ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
                         : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                     }`}
                   >
-                    <span className={isActive ? "text-[#C8F135]" : "text-[#C93818]"}>
+                    <span className={isActive ? "text-[#C8F135]" : "text-[#A82E12]"}>
                       {ch.index}
                     </span>
                     <span className="hidden sm:inline">{ch.shortName}</span>
@@ -2287,9 +2439,40 @@ export function EditorialFlagshipShowcases() {
               })}
             </div>
 
-            <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#5E5C57] lg:inline">
-              Scroll to traverse → {CHAPTERS[activeIdx]?.index} / 05
-            </span>
+            <div className="flex shrink-0 items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const prevIdx = Math.max(0, activeIdx - 1);
+                    jumpToChapter(prevIdx, CHAPTERS[prevIdx].slug);
+                  }}
+                  disabled={activeIdx === 0}
+                  aria-label="Prev flagship chapter"
+                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Prev</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextIdx = Math.min(CHAPTERS.length - 1, activeIdx + 1);
+                    jumpToChapter(nextIdx, CHAPTERS[nextIdx].slug);
+                  }}
+                  disabled={activeIdx === CHAPTERS.length - 1}
+                  aria-label="Next flagship chapter"
+                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#5E5C57] lg:inline">
+                {CHAPTERS[activeIdx]?.index} / 05
+              </span>
+            </div>
           </div>
 
           <div

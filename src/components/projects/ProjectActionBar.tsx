@@ -85,31 +85,10 @@ export function ProjectActionBar({
         <Link
           href={`/projects/${project.slug}`}
           data-cursor="CASE →"
-          className={`inline-flex items-center gap-1.5 rounded-sm font-mono font-semibold uppercase tracking-wider transition-colors ${sizing.button} ${
-            hasPublicDemo
-              ? "border border-[#141413] bg-[#FAF8F4] text-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
-              : "border border-[#141413] bg-[#141413] text-[#FAF8F4] hover:border-[#C93818] hover:bg-[#C93818]"
-          }`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#141413] font-mono font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors duration-150 hover:border-[#E84A27] hover:bg-[#B83214] ${sizing.button}`}
         >
           <span>Case Study</span>
           <ArrowUpRight className={sizing.icon} aria-hidden="true" />
-        </Link>
-      )}
-
-      {shouldShowLab && labHref && (
-        <Link
-          href={labHref}
-          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#E84A27]/45 bg-[#E84A27]/8 font-mono font-medium uppercase tracking-wider text-[#C93818] transition-colors hover:border-[#C93818] hover:bg-[#E84A27]/15 ${sizing.button}`}
-        >
-          <FlaskConical
-            className={`${sizing.icon} text-[#C93818]`}
-            aria-hidden="true"
-          />
-          <span>
-            {variant === "showcase"
-              ? (project.labLabel ?? "Interactive Lab")
-              : "Lab"}
-          </span>
         </Link>
       )}
 
@@ -118,10 +97,10 @@ export function ProjectActionBar({
           href={project.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] font-mono font-medium uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413] ${sizing.button}`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#141413]/30 bg-[#FAF8F4] font-mono font-medium uppercase tracking-wider text-[#141413] transition-colors duration-150 hover:border-[#141413] hover:bg-[#EFECE3] ${sizing.button}`}
         >
           <FolderGit2 className={sizing.icon} aria-hidden="true" />
-          <span>GitHub</span>
+          <span>Source</span>
         </a>
       ) : (
         <StatusBadge kind="PRIVATE REPO" size={badgeSize} />
@@ -132,7 +111,7 @@ export function ProjectActionBar({
           href={project.releaseUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] font-mono font-medium uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413] ${sizing.button}`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#141413]/30 bg-[#EFECE3] font-mono font-medium uppercase tracking-wider text-[#141413] transition-colors duration-150 hover:border-[#141413] ${sizing.button}`}
         >
           <Tag className={sizing.icon} aria-hidden="true" />
           <span>
@@ -143,6 +122,23 @@ export function ProjectActionBar({
                 : "Release"}
           </span>
         </a>
+      )}
+
+      {shouldShowLab && labHref && (
+        <Link
+          href={labHref}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#C4BEB2] bg-transparent font-mono font-medium uppercase tracking-wider text-[#595751] transition-colors duration-150 hover:border-[#A82E12] hover:bg-[#FAF8F4] hover:text-[#A82E12] ${sizing.button}`}
+        >
+          <FlaskConical
+            className={`${sizing.icon} text-[#A82E12]`}
+            aria-hidden="true"
+          />
+          <span>
+            {variant === "showcase"
+              ? (project.labLabel ?? "Interactive Lab")
+              : "Interactive Lab"}
+          </span>
+        </Link>
       )}
     </div>
   );

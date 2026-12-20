@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant pointer-fine (@media (hover: hover) and (pointer: fine));
+
 :root {
   /* Dual-Mode Atelier Palette */
   --paper: #f6f3ec;
@@ -8,12 +10,19 @@
   --ink: #141413;
   --ink-soft: #2b2a27;
   --ink-muted: #5e5c57;
-  --ink-subtle: #77756f;
+  --ink-subtle: #595751;
   --hairline: #dad6cc;
   --hairline-strong: #c4beb2;
   --vermilion: #e84a27;
-  --vermilion-ink: #c93818;
+  --vermilion-ink: #a82e12;
+  --vermilion-fill: #b83214;
   --lime: #c8f135;
+
+  /* Standardized Motion Tokens */
+  --motion-hover: 150ms;
+  --motion-state: 250ms;
+  --motion-entrance: 400ms;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Semantic aliases */
   --bg-primary: var(--paper);
@@ -71,8 +80,27 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--vermilion-ink);
+  outline: 2px solid var(--vermilion);
   outline-offset: 2px;
+}
+
+/* Standardized editorial hover lift & image scale (transform + opacity only) */
+.atelier-hover-lift {
+  transition:
+    transform var(--motion-hover) var(--ease-editorial),
+    opacity var(--motion-hover) var(--ease-editorial),
+    border-color var(--motion-hover) var(--ease-editorial),
+    background-color var(--motion-hover) var(--ease-editorial);
+}
+.atelier-hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+.atelier-image-hover {
+  transition: transform var(--motion-state) var(--ease-editorial);
+}
+.group:hover .atelier-image-hover {
+  transform: scale(1.02);
 }
 
 /* Tactile static paper grain overlay (<=4% opacity, zero animation) */
@@ -148,6 +176,10 @@ body {
   }
   .svg-flow-line {
     animation: none !important;
+  }
+  .atelier-hover-lift:hover,
+  .group:hover .atelier-image-hover {
+    transform: none !important;
   }
   *,
   *::before,
