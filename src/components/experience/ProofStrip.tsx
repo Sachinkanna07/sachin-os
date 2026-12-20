@@ -67,7 +67,7 @@ export function ProofStrip() {
 
       <div className="grid gap-10 border-t border-[#263449] pt-8 lg:grid-cols-12 lg:gap-12">
         {/* Left column: Internship, Education, Patent Publication, 3 Courses */}
-        <div className="space-y-6 lg:col-span-6">
+        <div className="min-w-0 space-y-6 lg:col-span-6">
           <div className="divide-y divide-[#263449] border-b border-[#263449]">
             {/* VSecure Internship */}
             <div className="pb-4">
@@ -168,7 +168,7 @@ export function ProofStrip() {
         </div>
 
         {/* Right column: 5-row Project-Backed Capabilities map */}
-        <div className="lg:col-span-6">
+        <div className="min-w-0 lg:col-span-6">
           <div className="flex items-baseline justify-between pb-3">
             <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-[#A78BFA]">
               Project-Backed Capabilities

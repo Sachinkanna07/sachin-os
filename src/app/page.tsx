@@ -38,7 +38,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="space-y-20 pb-20">
+    <div className="space-y-20 overflow-x-clip pb-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}

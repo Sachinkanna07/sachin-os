@@ -23,16 +23,16 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.36 }}
-          className="lg:col-span-7"
+          className="min-w-0 lg:col-span-7"
         >
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#67E8F9]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" aria-hidden="true" />
+          <div className="inline-flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#67E8F9]">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ADE80]" aria-hidden="true" />
             <span>
               {profile.name} · B.E. CSE ({profile.education.period}) · {profile.education.shortInstitution}
             </span>
           </div>
 
-          <h1 className="mt-4 font-display text-4xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
+          <h1 className="mt-4 break-words font-display text-3xl font-bold tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.35rem] lg:leading-[1.06]">
             Building intelligent systems. Engineering meaningful products.
           </h1>
 
@@ -109,15 +109,15 @@ export function HeroSection() {
             {EDITORIAL_METRICS.map((metric, idx) => (
               <div
                 key={metric.label}
-                className={idx === 0 ? "pr-4" : idx === 1 ? "px-4 sm:px-6" : "pl-4 sm:pl-6"}
+                className={idx === 0 ? "min-w-0 pr-3 sm:pr-4" : idx === 1 ? "min-w-0 px-3 sm:px-6" : "min-w-0 pl-3 sm:pl-6"}
               >
-                <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#67E8F9]">
+                <dt className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-[#67E8F9]">
                   {metric.label}
                 </dt>
                 <dd className="mt-1 font-display text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl">
                   {metric.value}
                 </dd>
-                <dd className="mt-0.5 text-[11px] text-[#9AA9BD]">{metric.detail}</dd>
+                <dd className="mt-0.5 text-[11px] leading-snug text-[#9AA9BD]">{metric.detail}</dd>
               </div>
             ))}
           </dl>
@@ -128,7 +128,7 @@ export function HeroSection() {
           initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.36, delay: 0.05 }}
-          className="lg:col-span-5"
+          className="min-w-0 lg:col-span-5"
         >
           <div className="overflow-hidden rounded-2xl border border-[#263449] bg-[#0E1625] p-3">
             <div className="relative aspect-[4/4.3] w-full overflow-hidden rounded-xl border border-[#263449]/80 bg-[#080D18]">

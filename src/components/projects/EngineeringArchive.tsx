@@ -39,7 +39,7 @@ export function EngineeringArchive() {
             className="grid items-center gap-4 py-4 lg:grid-cols-12 lg:gap-5"
           >
             {/* Index + Name + Status */}
-            <div className="flex items-center gap-3 lg:col-span-4">
+            <div className="flex min-w-0 items-center gap-3 lg:col-span-4">
               <span className="w-6 shrink-0 font-mono text-xs font-semibold text-[#67E8F9]">
                 {project.index}
               </span>
@@ -60,7 +60,7 @@ export function EngineeringArchive() {
             </div>
 
             {/* Top 3 Stack Tags */}
-            <div className="flex flex-wrap items-center gap-1.5 lg:col-span-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-1.5 lg:col-span-4">
               {project.stack.slice(0, 3).map((tech) => (
                 <span
                   key={tech}
@@ -72,7 +72,7 @@ export function EngineeringArchive() {
             </div>
 
             {/* Compact Action Bar */}
-            <div className="lg:col-span-4 lg:flex lg:justify-end">
+            <div className="min-w-0 lg:col-span-4 lg:flex lg:justify-end">
               <ProjectActionBar project={project} variant="compact" />
             </div>
           </div>

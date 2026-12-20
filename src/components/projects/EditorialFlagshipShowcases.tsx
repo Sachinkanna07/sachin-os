@@ -24,17 +24,17 @@ interface FlagshipNarrativeProps {
 
 function FlagshipHeader({ project }: FlagshipNarrativeProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
-        <span className="font-mono text-xs font-semibold tracking-widest text-[#67E8F9]">
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="shrink-0 font-mono text-xs font-semibold tracking-widest text-[#67E8F9]">
           {project.index}
         </span>
-        <span className="h-3 w-px bg-[#263449]" aria-hidden="true" />
-        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#9AA9BD]">
+        <span className="h-3 w-px shrink-0 bg-[#263449]" aria-hidden="true" />
+        <span className="truncate font-mono text-[11px] uppercase tracking-[0.14em] text-[#9AA9BD]">
           {project.category}
         </span>
       </div>
-      <StatusBadge kind={project.statusKind} />
+      <StatusBadge kind={project.statusKind} className="shrink-0" />
     </div>
   );
 }
@@ -97,11 +97,11 @@ function GiggleGalleryShowcase({ project }: { project: PortfolioProject }) {
 
   return (
     <article className="grid items-center gap-8 border-t border-[#263449] pt-10 lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-5">
+      <div className="min-w-0 lg:col-span-5">
         <FlagshipNarrative project={project} />
       </div>
 
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         <div className="overflow-hidden rounded-2xl border border-[#263449] bg-[#0E1625] shadow-2xl shadow-black/40">
           {/* Browser chrome + image switcher */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#263449] bg-[#080D18] px-4 py-2.5">
@@ -160,6 +160,7 @@ const CONTEXTOS_STAGES = [
   {
     id: "scanner",
     step: "01",
+    shortName: "Secret Scanner",
     name: "PatternSecretScanner",
     module: "privacy.scanner",
     summary:
@@ -168,6 +169,7 @@ const CONTEXTOS_STAGES = [
   {
     id: "temporal",
     step: "02",
+    shortName: "Temporal Memory",
     name: "TemporalMemoryService",
     module: "temporal.lifecycle",
     summary:
@@ -176,6 +178,7 @@ const CONTEXTOS_STAGES = [
   {
     id: "hybrid",
     step: "03",
+    shortName: "Hybrid RRF",
     name: "BM25+RRF Hybrid",
     module: "retrieval.hybrid",
     summary:
@@ -184,6 +187,7 @@ const CONTEXTOS_STAGES = [
   {
     id: "compiler",
     step: "04",
+    shortName: "Context Compiler",
     name: "Knapsack Compiler",
     module: "compiler.knapsack",
     summary:
@@ -198,25 +202,25 @@ function ContextOsShowcase({ project }: { project: PortfolioProject }) {
   return (
     <article className="grid items-center gap-8 border-t border-[#263449] pt-10 lg:grid-cols-12 lg:gap-10">
       {/* Reversed split: interactive Python & retrieval runtime frame on the left */}
-      <div className="order-2 lg:order-1 lg:col-span-7">
+      <div className="order-2 min-w-0 lg:order-1 lg:col-span-7">
         <div className="rounded-2xl border border-[#263449] bg-[#0E1625] p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#263449] pb-3.5">
-            <div>
+            <div className="min-w-0">
               <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#67E8F9]">
                 PYTHON + SQLITE V7 WAL RUNTIME PIPELINE
               </p>
-              <p className="mt-0.5 font-mono text-xs text-[#CBD5E1]">
+              <p className="mt-0.5 break-words font-mono text-xs text-[#CBD5E1]">
                 wire_services() · FastAPI Loopback &amp; STDIO MCP
               </p>
             </div>
-            <span className="rounded-md border border-[#263449] bg-[#080D18] px-2.5 py-1 font-mono text-[11px] text-[#A78BFA]">
+            <span className="shrink-0 rounded-md border border-[#263449] bg-[#080D18] px-2.5 py-1 font-mono text-[11px] text-[#A78BFA]">
               v1.0.0-rc4
             </span>
           </div>
 
           {/* 4-stage selectable runtime chain */}
           <div
-            className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+            className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-4"
             role="tablist"
             aria-label="ContextOS runtime stages"
           >
@@ -229,7 +233,7 @@ function ContextOsShowcase({ project }: { project: PortfolioProject }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSelectedStage(idx)}
-                  className={`rounded-xl border p-3 text-left transition-colors ${
+                  className={`min-w-0 rounded-xl border p-3 text-left transition-colors ${
                     active
                       ? "border-[#67E8F9]/60 bg-[#121D2E]"
                       : "border-[#263449] bg-[#080D18]/75 hover:border-[#67E8F9]/30"
@@ -245,8 +249,8 @@ function ContextOsShowcase({ project }: { project: PortfolioProject }) {
                       </span>
                     )}
                   </div>
-                  <div className="mt-1.5 font-mono text-xs font-semibold text-[#F8FAFC]">
-                    {stage.name}
+                  <div className="mt-1.5 break-words font-mono text-xs font-semibold leading-snug text-[#F8FAFC]">
+                    {stage.shortName}
                   </div>
                 </button>
               );
@@ -256,10 +260,10 @@ function ContextOsShowcase({ project }: { project: PortfolioProject }) {
           {/* Active stage specification */}
           <div className="mt-4 rounded-xl border border-[#263449] bg-[#080D18] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs font-semibold text-[#67E8F9]">
+              <span className="break-words font-mono text-xs font-semibold text-[#67E8F9]">
                 {current.name}
               </span>
-              <span className="font-mono text-[11px] text-[#9AA9BD]">
+              <span className="break-all font-mono text-[11px] text-[#9AA9BD]">
                 contextos.{current.module}
               </span>
             </div>
@@ -281,7 +285,7 @@ function ContextOsShowcase({ project }: { project: PortfolioProject }) {
         </div>
       </div>
 
-      <div className="order-1 lg:order-2 lg:col-span-5">
+      <div className="order-1 min-w-0 lg:order-2 lg:col-span-5">
         <FlagshipNarrative project={project} />
       </div>
     </article>
@@ -310,11 +314,11 @@ function KishShowcase({ project }: { project: PortfolioProject }) {
 
   return (
     <article className="grid items-center gap-8 border-t border-[#263449] pt-10 lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-5">
+      <div className="min-w-0 lg:col-span-5">
         <FlagshipNarrative project={project} />
       </div>
 
-      <div className="lg:col-span-7">
+      <div className="min-w-0 lg:col-span-7">
         <div className="overflow-hidden rounded-2xl border border-[#263449] bg-[#0E1625] shadow-2xl shadow-black/40">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#263449] bg-[#080D18] px-4 py-2.5">
             <div className="flex items-center gap-2 font-mono text-[11px] text-[#9AA9BD]">
@@ -399,7 +403,7 @@ function CivoraFrameCard({ project }: { project: PortfolioProject }) {
   const current = CIVORA_SCREENS[step];
 
   return (
-    <article className="flex flex-col justify-between gap-6 rounded-2xl border border-[#263449] bg-[#0E1625]/70 p-6">
+    <article className="flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-[#263449] bg-[#0E1625]/70 p-6">
       <div className="space-y-5">
         <div>
           <FlagshipHeader project={project} />
@@ -412,13 +416,13 @@ function CivoraFrameCard({ project }: { project: PortfolioProject }) {
         <div className="flex flex-col items-center rounded-xl border border-[#263449] bg-[#080D18] p-4">
           <div className="w-full max-w-[230px] rounded-[28px] border-[3px] border-[#334155] bg-[#020617] p-2 shadow-xl shadow-black/50">
             <div className="mx-auto mb-1.5 h-1.5 w-12 rounded-full bg-[#1E293B]" aria-hidden="true" />
-            <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[20px] bg-[#080D18]">
+            <div className="relative aspect-[9/20] w-full overflow-hidden rounded-[20px] bg-[#020617]">
               <Image
                 src={current.src}
                 alt={current.alt}
                 fill
                 sizes="230px"
-                className="object-cover object-top"
+                className="object-contain"
               />
             </div>
           </div>
@@ -520,7 +524,7 @@ const POLICY_GATES = [
 
 function AgentShieldFrameCard({ project }: { project: PortfolioProject }) {
   return (
-    <article className="flex flex-col justify-between gap-6 rounded-2xl border border-[#263449] bg-[#0E1625]/70 p-6">
+    <article className="flex min-w-0 flex-col justify-between gap-6 rounded-2xl border border-[#263449] bg-[#0E1625]/70 p-6">
       <div className="space-y-5">
         <div>
           <FlagshipHeader project={project} />
@@ -541,9 +545,9 @@ function AgentShieldFrameCard({ project }: { project: PortfolioProject }) {
             </span>
           </div>
 
-          <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-[#263449] bg-[#0E1625] px-3 py-2 font-mono text-[11px] text-[#CBD5E1]">
-            <span>POST /api/v1/actions/execute</span>
-            <span className="text-[#9AA9BD]">Policy &gt; Advisory LLM</span>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#263449] bg-[#0E1625] px-3 py-2 font-mono text-[11px] text-[#CBD5E1]">
+            <span className="break-all">POST /api/v1/actions/execute</span>
+            <span className="shrink-0 text-[#9AA9BD]">Policy &gt; Advisory LLM</span>
           </div>
 
           <div className="mt-3 space-y-2">
