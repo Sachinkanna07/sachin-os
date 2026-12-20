@@ -13,17 +13,23 @@ export const metadata = buildMetadata({
 export default function JournalPage() {
   const published = journalArticles.filter((a) => a.status === "published");
   const planned = journalArticles.filter((a) => a.status === "planned");
+  const [leadArticle, ...restArticles] = published;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="border-b border-[#263449] pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#67E8F9]">
-          ENGINEERING JOURNAL · ARCHITECTURE &amp; LEARNING LOGS
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-          Engineering Notes, Diagrams &amp; Trade-Offs
+    <div className="mx-auto max-w-5xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-20">
+      {/* Editorial Masthead */}
+      <header className="border-b-2 border-[#141413] pb-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
+          <span className="text-[#C93818]">005 / The Engineering Journal</span>
+          <span className="text-[#5E5C57]">
+            {published.length} Published · {planned.length} Planned
+          </span>
+        </div>
+        <h1 className="mt-4 font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl">
+          Architecture Notes, <span className="italic">Diagrams</span> &amp;
+          Trade-Offs
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#9AA9BD]">
+        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
           Grounded write-ups covering local-first AI memory, hybrid retrieval,
           policy gateways, marketplace checkout idempotency, Android custom
           claims, and cybersecurity monitoring—paired with flow diagrams and
@@ -31,56 +37,129 @@ export default function JournalPage() {
         </p>
       </header>
 
-      <section className="space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-          Published Articles ({published.length})
-        </h2>
-        <div className="space-y-4">
-          {published.map((article) => (
-            <article
-              key={article.slug}
-              className="rounded-2xl border border-[#263449] bg-[#121D2E]/85 p-6 transition-colors hover:border-[#67E8F9]/60"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#9AA9BD]">
-                <span className="text-[#67E8F9]">{article.date}</span>
-                <span>{article.readTime}</span>
+      {/* Published Articles */}
+      <section aria-labelledby="published-heading" className="space-y-10">
+        <div className="flex items-baseline justify-between border-b border-[#DAD6CC] pb-3">
+          <h2
+            id="published-heading"
+            className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#141413]"
+          >
+            Published Essays ({published.length})
+          </h2>
+          <span className="font-mono text-[11px] text-[#77756F]">
+            Reverse Chronological
+          </span>
+        </div>
+
+        {/* Lead Essay Feature */}
+        {leadArticle && (
+          <article className="border border-[#141413] bg-[#FAF8F4] p-6 sm:p-8 lg:p-10">
+            <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+              <span className="inline-flex items-center gap-2 text-[#C93818]">
+                <span className="bg-[#141413] px-2 py-0.5 text-[10px] text-[#C8F135]">
+                  Featured · 01
+                </span>
+                <span>{leadArticle.date}</span>
+              </span>
+              <span className="text-[#5E5C57]">{leadArticle.readTime}</span>
+            </div>
+
+            <Link href={`/journal/${leadArticle.slug}`} className="group block">
+              <h3 className="mt-4 font-serif text-3xl leading-[1.08] text-[#141413] transition-colors group-hover:text-[#C93818] sm:text-4xl lg:text-[42px]">
+                {leadArticle.title}
+              </h3>
+            </Link>
+            <p className="mt-4 max-w-3xl text-[16px] leading-[1.7] text-[#2A2927]">
+              {leadArticle.summary}
+            </p>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#DAD6CC] pt-5">
+              <div className="flex flex-wrap gap-1.5">
+                {leadArticle.tags.map((t) => (
+                  <span
+                    key={t}
+                    className="border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5E5C57]"
+                  >
+                    {t}
+                  </span>
+                ))}
               </div>
-              <Link href={`/journal/${article.slug}`} className="group block">
-                <h3 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC] group-hover:text-[#67E8F9]">
-                  {article.title}
-                </h3>
-              </Link>
-              <p className="mt-2 text-sm leading-relaxed text-[#CBD5E1]">
-                {article.summary}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap gap-1.5">
-                  {article.tags.map((t) => (
-                    <span
-                      key={t}
-                      className="rounded border border-[#263449] bg-[#080D18] px-2 py-0.5 font-mono text-[11px] text-[#9AA9BD]"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
-                  {article.relatedProjectSlug && article.relatedProjectName && (
+              <div className="flex flex-wrap items-center gap-5 font-mono text-xs">
+                {leadArticle.relatedProjectSlug &&
+                  leadArticle.relatedProjectName && (
                     <Link
-                      href={`/projects/${article.relatedProjectSlug}`}
-                      className="inline-flex items-center gap-1 text-[#A78BFA] hover:underline"
+                      href={`/projects/${leadArticle.relatedProjectSlug}`}
+                      className="inline-flex items-center gap-1 text-[#5E5C57] transition-colors hover:text-[#141413]"
                     >
-                      <span>{article.relatedProjectName}</span>
+                      <span>{leadArticle.relatedProjectName}</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </Link>
                   )}
-                  <Link
-                    href={`/journal/${article.slug}`}
-                    className="inline-flex items-center gap-1.5 text-[#67E8F9] hover:underline"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    <span>Read Article</span>
-                  </Link>
+                <Link
+                  href={`/journal/${leadArticle.slug}`}
+                  className="inline-flex items-center gap-1.5 bg-[#141413] px-4 py-2 text-[11px] uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#E84A27]"
+                >
+                  <BookOpen className="h-3.5 w-3.5" />
+                  <span>Read Essay</span>
+                </Link>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {/* Editorial Broadsheet List for Remaining Published Essays */}
+        <div className="divide-y divide-[#DAD6CC] border-t border-b border-[#DAD6CC]">
+          {restArticles.map((article, idx) => (
+            <article
+              key={article.slug}
+              className="grid gap-5 py-7 md:grid-cols-12 md:items-start md:gap-8"
+            >
+              <div className="flex items-baseline justify-between gap-3 font-mono text-xs md:col-span-3 md:flex-col md:justify-start md:gap-1">
+                <span className="text-[#C93818]">
+                  0{idx + 2} · {article.date}
+                </span>
+                <span className="text-[#77756F]">{article.readTime}</span>
+              </div>
+
+              <div className="space-y-3 md:col-span-9">
+                <Link href={`/journal/${article.slug}`} className="group block">
+                  <h3 className="font-serif text-2xl leading-[1.15] text-[#141413] transition-colors group-hover:text-[#C93818] sm:text-3xl">
+                    {article.title}
+                  </h3>
+                </Link>
+                <p className="text-[15px] leading-[1.68] text-[#5E5C57]">
+                  {article.summary}
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                  <div className="flex flex-wrap gap-1.5">
+                    {article.tags.map((t) => (
+                      <span
+                        key={t}
+                        className="border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#5E5C57]"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
+                    {article.relatedProjectSlug &&
+                      article.relatedProjectName && (
+                        <Link
+                          href={`/projects/${article.relatedProjectSlug}`}
+                          className="inline-flex items-center gap-1 text-[#5E5C57] hover:text-[#141413] hover:underline"
+                        >
+                          <span>{article.relatedProjectName}</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+                    <Link
+                      href={`/journal/${article.slug}`}
+                      className="inline-flex items-center gap-1.5 text-[#C93818] hover:underline"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      <span>Read Article</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </article>
@@ -88,24 +167,34 @@ export default function JournalPage() {
         </div>
       </section>
 
-      <section className="space-y-4">
-        <h2 className="font-mono text-xs uppercase tracking-wider text-[#9AA9BD]">
-          Upcoming Topics (Drafting / Planned)
-        </h2>
+      {/* Planned / Upcoming Topics */}
+      <section aria-labelledby="planned-heading" className="space-y-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DAD6CC] pb-3">
+          <h2
+            id="planned-heading"
+            className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]"
+          >
+            Upcoming Topics — Drafting / Planned ({planned.length})
+          </h2>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#77756F]">
+            Not yet published
+          </span>
+        </div>
+
         <div className="grid gap-4 md:grid-cols-2">
           {planned.map((article) => (
             <div
               key={article.slug}
-              className="rounded-xl border border-dashed border-[#263449] bg-[#0E1625] p-5"
+              className="border border-dashed border-[#A8A49B] bg-[#EFECE3] p-5 sm:p-6"
             >
-              <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#EDE9FE]">
-                <Clock className="h-3.5 w-3.5 text-[#A78BFA]" />
-                <span>PLANNED</span>
+              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#5E5C57]">
+                <Clock className="h-3.5 w-3.5 text-[#C93818]" />
+                <span>Planned Topic</span>
               </div>
-              <h3 className="mt-2 font-display text-base font-bold text-[#F8FAFC]">
+              <h3 className="mt-2.5 font-serif text-xl leading-snug text-[#141413]">
                 {article.title}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#9AA9BD]">
+              <p className="mt-2 text-sm leading-relaxed text-[#5E5C57]">
                 {article.summary}
               </p>
             </div>

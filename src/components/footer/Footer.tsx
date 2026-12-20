@@ -3,111 +3,129 @@ import { profile } from "@/data/profile";
 
 export function Footer() {
   return (
-    <footer className="relative z-10 border-t border-[#263449] bg-[#080D18]/95 print:hidden">
-      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div>
-            <p className="font-mono text-sm font-semibold tracking-wider text-[#F8FAFC]">
-              {profile.brand}
+    <footer className="relative z-10 border-t border-[#DAD6CC] bg-[#EFECE3] text-[#141413] print:hidden">
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-14">
+        <div className="grid gap-10 md:grid-cols-12">
+          {/* Brand Colophon */}
+          <div className="md:col-span-5">
+            <div className="inline-flex items-center gap-2.5">
+              <span
+                className="h-2.5 w-2.5 bg-[#E84A27]"
+                aria-hidden="true"
+              />
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#141413]">
+                {profile.brand}
+              </p>
+            </div>
+            <p className="mt-3 max-w-sm font-serif text-2xl leading-snug text-[#141413]">
+              <em className="italic">{profile.tagline}</em>
             </p>
-            <p className="mt-2 max-w-xs text-sm text-[#9AA9BD]">
-              {profile.tagline} Personal engineering environment of{" "}
-              {profile.name}.
+            <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-[#5E5C57]">
+              Personal engineering atelier of {profile.name} — documented
+              systems, honest scope notes, and working software.
             </p>
-            <p className="mt-3 font-mono text-xs text-[#9AA9BD]">
+            <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.12em] text-[#5E5C57]">
               {profile.location}
             </p>
           </div>
 
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-              Navigation
+          {/* Site Index */}
+          <div className="md:col-span-4">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+              Directory
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-[#9AA9BD]">
-              <Link href="/about" className="hover:text-[#F8FAFC]">
-                About
+            <nav
+              aria-label="Footer navigation"
+              className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-[#5E5C57]"
+            >
+              <Link href="/projects" className="transition-colors hover:text-[#141413]">
+                Work
               </Link>
-              <Link href="/systems" className="hover:text-[#F8FAFC]">
+              <Link href="/systems" className="transition-colors hover:text-[#141413]">
                 Systems
               </Link>
-              <Link href="/projects" className="hover:text-[#F8FAFC]">
-                Projects
+              <Link href="/about" className="transition-colors hover:text-[#141413]">
+                About
               </Link>
-              <Link href="/experience" className="hover:text-[#F8FAFC]">
+              <Link href="/experience" className="transition-colors hover:text-[#141413]">
                 Experience
               </Link>
-              <Link href="/credentials" className="hover:text-[#F8FAFC]">
+              <Link href="/credentials" className="transition-colors hover:text-[#141413]">
                 Credentials
               </Link>
-              <Link href="/journal" className="hover:text-[#F8FAFC]">
+              <Link href="/journal" className="transition-colors hover:text-[#141413]">
                 Journal
               </Link>
-              <Link href="/resume" className="hover:text-[#F8FAFC]">
-                Resume
+              <Link href="/resume" className="transition-colors hover:text-[#141413]">
+                Résumé
               </Link>
-              <Link href="/contact" className="hover:text-[#F8FAFC]">
+              <Link href="/contact" className="transition-colors hover:text-[#141413]">
                 Contact
               </Link>
-            </div>
+            </nav>
           </div>
 
-          <div>
-            <p className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-              Profiles &amp; Machine Routes
+          {/* Verified Socials & Machine Routes */}
+          <div className="md:col-span-3">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+              Profiles &amp; Feeds
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-sm text-[#9AA9BD]">
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-[#5E5C57] md:grid-cols-1">
               <a
                 href={profile.contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#F8FAFC]"
+                className="transition-colors hover:text-[#141413]"
               >
-                GitHub
+                GitHub ↗
               </a>
               <a
                 href={profile.contact.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#F8FAFC]"
+                className="transition-colors hover:text-[#141413]"
               >
-                LinkedIn
+                LinkedIn ↗
               </a>
               <a
                 href={profile.contact.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#F8FAFC]"
+                className="transition-colors hover:text-[#141413]"
               >
-                LeetCode
+                LeetCode ↗
               </a>
               <a
                 href={`mailto:${profile.contact.email}`}
-                className="hover:text-[#F8FAFC]"
+                className="transition-colors hover:text-[#141413]"
               >
                 Email
               </a>
-              <Link href="/profile.json" className="font-mono text-xs hover:text-[#67E8F9]">
+            </div>
+            <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] text-[#5E5C57]">
+              <Link href="/profile.json" className="transition-colors hover:text-[#C93818]">
                 /profile.json
               </Link>
-              <Link href="/llms.txt" className="font-mono text-xs hover:text-[#67E8F9]">
+              <Link href="/llms.txt" className="transition-colors hover:text-[#C93818]">
                 /llms.txt
               </Link>
-              <Link href="/sitemap.xml" className="font-mono text-xs hover:text-[#67E8F9]">
+              <Link href="/sitemap.xml" className="transition-colors hover:text-[#C93818]">
                 /sitemap.xml
               </Link>
-              <Link href="/robots.txt" className="font-mono text-xs hover:text-[#67E8F9]">
+              <Link href="/robots.txt" className="transition-colors hover:text-[#C93818]">
                 /robots.txt
               </Link>
             </div>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col justify-between gap-3 border-t border-[#263449]/70 pt-6 font-mono text-xs text-[#9AA9BD] sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col justify-between gap-3 border-t border-[#DAD6CC] pt-6 font-mono text-[11px] text-[#5E5C57] sm:flex-row sm:items-center">
           <span>
-            {profile.brand} · {profile.education.shortInstitution} ({profile.education.period})
+            {profile.brand} · {profile.education.shortInstitution} (
+            {profile.education.period})
           </span>
           <span>
-            Press Ctrl+K anywhere for command navigation · Documented engineering records only.
+            Press ⌘K / Ctrl+K to jump anywhere · Verified engineering record.
           </span>
         </div>
       </div>

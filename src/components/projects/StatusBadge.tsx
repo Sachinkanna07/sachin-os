@@ -22,46 +22,38 @@ interface BadgeStyle {
 
 const BADGE_STYLES: Record<StatusBadgeKind, BadgeStyle> = {
   LIVE: {
-    classes:
-      "border-emerald-400/40 bg-emerald-500/15 text-emerald-300",
+    classes: "border-[#141413] bg-[#C8F135] text-[#141413]",
     defaultLabel: "LIVE",
     showLiveDot: true,
   },
   SOURCE: {
-    classes:
-      "border-[#67E8F9]/35 bg-[#67E8F9]/10 text-[#67E8F9]",
+    classes: "border-[#141413]/25 bg-[#FAF8F4] text-[#141413]",
     defaultLabel: "SOURCE",
   },
   ANDROID: {
-    classes:
-      "border-[#A78BFA]/45 bg-[#A78BFA]/15 text-[#C4B5FD]",
+    classes: "border-[#141413] bg-[#141413] text-[#FAF8F4]",
     defaultLabel: "ANDROID",
   },
   LOCAL: {
-    classes:
-      "border-[#67E8F9]/25 bg-[#0E1625] text-[#9AA9BD]",
+    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57]",
     defaultLabel: "LOCAL",
   },
   PROTOTYPE: {
-    classes:
-      "border-amber-400/35 bg-gradient-to-r from-amber-500/15 to-[#A78BFA]/15 text-amber-200",
+    classes: "border-[#E84A27]/40 bg-[#E84A27]/10 text-[#C93818]",
     defaultLabel: "PROTOTYPE",
   },
   "PRIVATE REPO": {
-    classes:
-      "border-slate-600/50 bg-slate-800/75 text-slate-300",
+    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57]",
     defaultLabel: "PRIVATE REPO",
     showLock: true,
   },
   "PROTECTED PREVIEW": {
-    classes:
-      "border-amber-400/40 bg-amber-500/12 text-amber-200",
+    classes: "border-[#C93818]/40 bg-[#E84A27]/10 text-[#C93818]",
     defaultLabel: "PROTECTED PREVIEW",
     showLock: true,
   },
   PLANNED: {
-    classes:
-      "border-slate-600/45 bg-slate-900/80 text-slate-300",
+    classes: "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57]",
     defaultLabel: "PLANNED",
   },
 };
@@ -80,12 +72,12 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex select-none items-center rounded-full border font-mono font-medium uppercase tracking-wider ${sizeClasses} ${style.classes} ${className}`.trim()}
+      className={`inline-flex select-none items-center rounded-sm border font-mono font-semibold uppercase tracking-[0.12em] ${sizeClasses} ${style.classes} ${className}`.trim()}
     >
       {style.showLiveDot && (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+          className="h-1.5 w-1.5 rounded-full bg-[#141413]"
         />
       )}
       {style.showLock && (

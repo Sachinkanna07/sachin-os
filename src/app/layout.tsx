@@ -7,16 +7,24 @@ import { AmbientGrid } from "@/components/visualizations/AmbientGrid";
 import {
   CustomCursor,
   MotionProvider,
+  ScrollProgressBar,
 } from "@/components/motion/MotionPrimitives";
 import { profile, SITE_URL } from "@/data/profile";
 
-const inter = localFont({
+const instrumentSerif = localFont({
   src: [
-    { path: "../fonts/inter-400.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/inter-600.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/inter-700.woff2", weight: "700", style: "normal" },
+    {
+      path: "../fonts/instrument-serif-400.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/instrument-serif-400-italic.woff2",
+      weight: "400",
+      style: "italic",
+    },
   ],
-  variable: "--font-inter",
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
@@ -72,16 +80,17 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${instrumentSerif.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#060A13] text-[#F8FAFC] selection:bg-[#67E8F9]/20 selection:text-[#67E8F9]">
+      <body className="min-h-full flex flex-col bg-[#F6F3EC] font-sans text-[#141413] selection:bg-[#C8F135] selection:text-[#141413]">
         <MotionProvider>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-[#67E8F9] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[#080D18]"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[120] focus:bg-[#141413] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-semibold focus:text-[#FAF8F4]"
           >
             Skip to main content
           </a>
+          <ScrollProgressBar />
           <AmbientGrid />
           <CustomCursor />
           <Navbar />

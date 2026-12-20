@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { profile } from "@/data/profile";
-import { internshipExperience } from "@/data/experience";
 import { credentials, publishedPatent } from "@/data/credentials";
-import { ScrollReveal } from "@/components/motion/MotionPrimitives";
 
 const SELECTED_CREDENTIAL_IDS = [
   "mongodb-ai-powered-search",
@@ -25,13 +22,13 @@ const CAPABILITY_EVIDENCE_MAP = [
     proof: "Next.js, Drizzle/PostgreSQL, scoped Blob uploads, idempotent checkout",
   },
   {
-    capability: "Backend & Workflow Engineering",
+    capability: "Backend & Workflow Systems",
     projectName: "KISH",
     slug: "kish",
     proof: "Sequential procurement state machine with bilingual EN / தமிழ் UI",
   },
   {
-    capability: "Android Development",
+    capability: "Native Android Development",
     projectName: "Civora",
     slug: "civora",
     proof: "Kotlin, Jetpack Compose, 7 Firebase custom-claim workspaces",
@@ -50,162 +47,115 @@ export function ProofStrip() {
   ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
-    <section
-      aria-labelledby="proof-strip-heading"
-      className="mx-auto max-w-6xl px-4 sm:px-6"
-    >
-      <ScrollReveal>
-        <div className="pb-6">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#67E8F9]">
-            04 · VERIFIED BACKGROUND &amp; EVIDENCE
+    <div className="grid gap-10 border-t border-[#DAD6CC] pt-10 lg:grid-cols-12 lg:gap-12">
+      {/* Left: Verified Courses & Patent Disclosure */}
+      <div className="min-w-0 space-y-6 lg:col-span-6">
+        <div className="border border-[#DAD6CC] bg-[#FAF8F4] p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+              Indian Patent Application
+            </span>
+            <span className="border border-[#141413]/25 bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#141413]">
+              Published application — not granted
+            </span>
+          </div>
+          <h3 className="mt-3 font-display text-xl font-bold text-[#141413]">
+            Application No. {publishedPatent.applicationNumber}
+          </h3>
+          <p className="mt-1.5 font-serif text-base italic text-[#141413]">
+            &ldquo;{publishedPatent.title}&rdquo;
           </p>
-          <h2
-            id="proof-strip-heading"
-            className="mt-1 font-display text-2xl font-bold text-[#F8FAFC] sm:text-3xl"
+          <p className="mt-2 text-xs leading-relaxed text-[#5E5C57]">
+            Published {publishedPatent.publicationDate} in{" "}
+            {publishedPatent.journalRef}. {publishedPatent.disclaimer}
+          </p>
+        </div>
+
+        <div className="border-t border-[#DAD6CC] pt-5">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5E5C57]">
+              Selected Verified Credentials
+            </h3>
+            <Link
+              href="/credentials"
+              className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#C93818] hover:underline"
+            >
+              <span>View all {credentials.length}</span>
+              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <ul className="mt-3 divide-y divide-[#DAD6CC] border-y border-[#DAD6CC]">
+            {selectedCourses.map((course) => (
+              <li
+                key={course.id}
+                className="flex flex-wrap items-baseline justify-between gap-2 py-3 text-xs"
+              >
+                <span className="font-medium text-[#141413]">{course.name}</span>
+                <span className="font-mono text-[11px] text-[#5E5C57]">
+                  {course.issuer} · {course.date}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      {/* Right: Project-Backed Capabilities Map */}
+      <div className="min-w-0 lg:col-span-6">
+        <div className="flex items-baseline justify-between pb-3">
+          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C93818]">
+            Project-Backed Capabilities
+          </h3>
+          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#5E5C57]">
+            Claim → Evidence
+          </span>
+        </div>
+
+        <div className="divide-y divide-[#DAD6CC] border-y border-[#141413]">
+          {CAPABILITY_EVIDENCE_MAP.map((row) => (
+            <Link
+              key={row.slug}
+              href={`/projects/${row.slug}`}
+              className="group flex items-center justify-between gap-4 px-2 py-3.5 transition-colors hover:bg-[#FAF8F4]"
+            >
+              <div className="min-w-0">
+                <div className="font-display text-sm font-bold text-[#141413] transition-colors group-hover:text-[#C93818]">
+                  {row.capability}
+                </div>
+                <div className="mt-0.5 truncate text-xs text-[#5E5C57]">
+                  {row.proof}
+                </div>
+              </div>
+
+              <div className="inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold text-[#141413] transition-colors group-hover:text-[#C93818]">
+                <span>{row.projectName}</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center gap-6 font-mono text-xs">
+          <Link
+            href="/experience"
+            className="inline-flex items-center gap-1 font-semibold text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#C93818] hover:decoration-[#C93818]"
           >
-            Experience, Credentials &amp; Project-Backed Capabilities
-          </h2>
+            <span>Experience &amp; VSecure Report</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/resume"
+            className="inline-flex items-center gap-1 font-semibold text-[#141413] underline decoration-[#DAD6CC] underline-offset-4 transition-colors hover:text-[#C93818] hover:decoration-[#C93818]"
+          >
+            <span>3 Targeted Résumé Editions</span>
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </Link>
         </div>
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <div className="grid gap-10 border-t border-[#1F2D42] pt-8 lg:grid-cols-12 lg:gap-12">
-          <div className="min-w-0 space-y-6 lg:col-span-6">
-            <div className="divide-y divide-[#1F2D42] border-b border-[#1F2D42]">
-              <div className="pb-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-[#F8FAFC]">
-                    {internshipExperience.company} — {internshipExperience.role}
-                  </h3>
-                  <span className="font-mono text-[11px] text-[#67E8F9]">
-                    26 Dec 2025 – 25 Jan 2026
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
-                  Hands-on lab exposure with Zabbix NOC monitoring and Seceon SOC
-                  log correlation alongside networking, NIST/MITRE, and VAPT
-                  fundamentals.
-                </p>
-              </div>
-
-              <div className="py-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-[#F8FAFC]">
-                    {profile.education.shortInstitution} · {profile.education.degree}
-                  </h3>
-                  <span className="font-mono text-[11px] text-[#67E8F9]">
-                    {profile.education.cgpa}/{profile.education.scale} CGPA
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-[#9AA9BD]">
-                  {profile.education.institution} ({profile.education.period}) ·{" "}
-                  {profile.education.academicStatus}
-                </p>
-              </div>
-
-              <div className="py-4">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h3 className="font-display text-base font-bold text-[#F8FAFC]">
-                    Indian Patent Application {publishedPatent.applicationNumber}
-                  </h3>
-                  <span className="rounded border border-[#A78BFA]/40 bg-[#A78BFA]/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#EDE9FE]">
-                    Published Application · Not Granted
-                  </span>
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">
-                  &ldquo;{publishedPatent.title}&rdquo; — Published{" "}
-                  {publishedPatent.publicationDate} in Official Patent Journal;
-                  publication is not a granted patent.
-                </p>
-              </div>
-
-              <div className="py-4">
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9AA9BD]">
-                  Selected Verified Courses
-                </p>
-                <ul className="mt-2.5 space-y-2">
-                  {selectedCourses.map((course) => (
-                    <li
-                      key={course.id}
-                      className="flex flex-wrap items-baseline justify-between gap-2 text-xs"
-                    >
-                      <span className="font-medium text-[#F8FAFC]">
-                        {course.name}
-                      </span>
-                      <span className="font-mono text-[11px] text-[#9AA9BD]">
-                        {course.issuer} · {course.date}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-5 font-mono text-xs">
-              <Link
-                href="/experience"
-                className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
-              >
-                <span>Experience &amp; Internship</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/credentials"
-                className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
-              >
-                <span>All {credentials.length} Credentials</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/resume"
-                className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
-              >
-                <span>Résumé Editions</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="min-w-0 lg:col-span-6">
-            <div className="flex items-baseline justify-between pb-3">
-              <h3 className="font-mono text-xs uppercase tracking-[0.18em] text-[#A78BFA]">
-                Project-Backed Capabilities
-              </h3>
-              <span className="font-mono text-[11px] text-[#9AA9BD]">
-                Capability → Evidence
-              </span>
-            </div>
-
-            <div className="divide-y divide-[#1F2D42] border-y border-[#1F2D42]">
-              {CAPABILITY_EVIDENCE_MAP.map((row) => (
-                <Link
-                  key={row.slug}
-                  href={`/projects/${row.slug}`}
-                  data-cursor="CASE →"
-                  className="group flex items-center justify-between gap-4 px-2 py-3.5 transition-colors hover:bg-[#0C1424]/75"
-                >
-                  <div className="min-w-0">
-                    <div className="font-display text-sm font-bold text-[#F8FAFC] group-hover:text-[#67E8F9]">
-                      {row.capability}
-                    </div>
-                    <div className="mt-0.5 truncate text-xs text-[#9AA9BD]">
-                      {row.proof}
-                    </div>
-                  </div>
-
-                  <div className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs font-medium text-[#67E8F9]">
-                    <span>{row.projectName}</span>
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </div>
-      </ScrollReveal>
-    </section>
+      </div>
+    </div>
   );
 }

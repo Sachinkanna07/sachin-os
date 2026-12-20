@@ -11,15 +11,15 @@ export function CaseStudyDepthOverview({
   const [depth, setDepth] = useState<TechnicalDepth>("systems");
 
   return (
-    <div className="rounded-xl border border-[#263449] bg-[#0E1625] p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263449] pb-3">
-        <span className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+    <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DAD6CC] pb-3.5">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
           Technical Depth Summary
         </span>
         <div
           role="group"
           aria-label="Select technical explanation depth"
-          className="inline-flex rounded-lg border border-[#263449] bg-[#080D18] p-0.5 font-mono text-[11px]"
+          className="inline-flex rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-0.5 font-mono text-[11px]"
         >
           {(
             [
@@ -32,10 +32,10 @@ export function CaseStudyDepthOverview({
               key={id}
               type="button"
               onClick={() => setDepth(id)}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
+              className={`rounded-sm px-3 py-1.5 transition-colors ${
                 depth === id
-                  ? "bg-[#121D2E] text-[#67E8F9]"
-                  : "text-[#9AA9BD] hover:text-[#F8FAFC]"
+                  ? "bg-[#141413] text-[#FAF8F4]"
+                  : "text-[#5E5C57] hover:text-[#141413]"
               }`}
             >
               {label}
@@ -43,7 +43,7 @@ export function CaseStudyDepthOverview({
           ))}
         </div>
       </div>
-      <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+      <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#141413]/90">
         {depthDescriptions[depth]}
       </p>
     </div>

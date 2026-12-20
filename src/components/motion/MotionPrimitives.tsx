@@ -7,7 +7,13 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { MotionConfig, motion, useReducedMotion } from "motion/react";
+import {
+  MotionConfig,
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -38,19 +44,44 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
+/** Fixed vermilion top reading/scroll hairline indicator. */
+export function ScrollProgressBar({ className = "" }: { className?: string }) {
+  const prefersReduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 260,
+    damping: 34,
+    restDelta: 0.001,
+  });
+
+  if (prefersReduced) {
+    return null;
+  }
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      className={`pointer-events-none fixed left-0 right-0 top-0 z-[90] h-[2px] origin-left bg-[#E84A27] print:hidden ${className}`.trim()}
+      style={{ scaleX: smoothProgress }}
+    />
+  );
+}
+
+export interface MagneticButtonProps {
+  children: ReactNode;
+  strength?: number;
+  className?: string;
+}
+
 /**
  * Subtle magnetic pointer wrapper for primary interactive CTAs.
  * No-ops gracefully on touchscreens or when reduced motion is enabled.
  */
-export function Magnetic({
+export function MagneticButton({
   children,
-  strength = 0.24,
+  strength = 0.22,
   className = "",
-}: {
-  children: ReactNode;
-  strength?: number;
-  className?: string;
-}) {
+}: MagneticButtonProps) {
   const ref = useRef<HTMLDivElement>(null);
   const prefersReduced = useReducedMotion();
   const finePointer = useFinePointer();
@@ -64,8 +95,8 @@ export function Magnetic({
     const dx = e.clientX - (rect.left + rect.width / 2);
     const dy = e.clientY - (rect.top + rect.height / 2);
     setOffset({
-      x: Math.max(-7, Math.min(7, dx * strength)),
-      y: Math.max(-7, Math.min(7, dy * strength)),
+      x: Math.max(-6, Math.min(6, dx * strength)),
+      y: Math.max(-6, Math.min(6, dy * strength)),
     });
   };
 
@@ -82,6 +113,9 @@ export function Magnetic({
     </motion.div>
   );
 }
+
+/** Backward-compatible alias for MagneticButton. */
+export const Magnetic = MagneticButton;
 
 /**
  * Kinetic masked headline reveal splitting phrases along intentional lines.
@@ -107,8 +141,8 @@ export function KineticLines({
             initial={prefersReduced ? false : { y: "105%", opacity: 0 }}
             animate={{ y: "0%", opacity: 1 }}
             transition={{
-              duration: 0.56,
-              delay: delayOffset + idx * 0.08,
+              duration: 0.52,
+              delay: delayOffset + idx * 0.07,
               ease: [0.22, 1, 0.36, 1],
             }}
           >
@@ -120,20 +154,22 @@ export function KineticLines({
   );
 }
 
-/**
- * GSAP ScrollTrigger wrapper with GPU-composited entrance & optional clip-path reveal.
- */
-export function ScrollReveal({
-  children,
-  className = "",
-  variant = "lift",
-  delay = 0,
-}: {
+export interface SectionRevealProps {
   children: ReactNode;
   className?: string;
   variant?: "lift" | "clip" | "draw";
   delay?: number;
-}) {
+}
+
+/**
+ * GSAP ScrollTrigger wrapper with GPU-composited entrance & optional clip-path reveal.
+ */
+export function SectionReveal({
+  children,
+  className = "",
+  variant = "lift",
+  delay = 0,
+}: SectionRevealProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -147,18 +183,18 @@ export function ScrollReveal({
       if (variant === "clip") {
         gsap.fromTo(
           el,
-          { clipPath: "inset(8% 0% 4% 0% round 16px)", opacity: 0.15, y: 20 },
+          { clipPath: "inset(6% 0% 4% 0%)", opacity: 0.2, y: 18 },
           {
-            clipPath: "inset(0% 0% 0% 0% round 16px)",
+            clipPath: "inset(0% 0% 0% 0%)",
             opacity: 1,
             y: 0,
-            duration: 0.72,
+            duration: 0.65,
             delay,
             ease: "power3.out",
             clearProps: "clipPath,transform,opacity",
             scrollTrigger: {
               trigger: el,
-              start: "top 86%",
+              start: "top 88%",
               once: true,
             },
           }
@@ -166,17 +202,17 @@ export function ScrollReveal({
       } else {
         gsap.fromTo(
           el,
-          { y: 24, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.6,
+            duration: 0.55,
             delay,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: el,
-              start: "top 88%",
+              start: "top 89%",
               once: true,
             },
           }
@@ -194,9 +230,12 @@ export function ScrollReveal({
   );
 }
 
+/** Backward-compatible alias for SectionReveal. */
+export const ScrollReveal = SectionReveal;
+
 /**
- * Desktop-only interactive precision engineering cursor.
- * Reads optional `data-cursor` attributes ("LIVE ↗", "INSPECT", "CASE →", etc.)
+ * Desktop-only tactile charcoal & vermilion ring cursor.
+ * Reads optional `data-cursor` attributes ("LIVE ↗", "CASE →", etc.)
  * and disables automatically on touch pointers or reduced motion.
  */
 export function CustomCursor() {
@@ -260,7 +299,7 @@ export function CustomCursor() {
       }
       if (ringRef.current) {
         ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${
-          isPressed ? 0.85 : isInteractive ? 1.18 : 1
+          isPressed ? 0.86 : isInteractive ? 1.15 : 1
         })`;
       }
       rafId = window.requestAnimationFrame(loop);
@@ -287,26 +326,29 @@ export function CustomCursor() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[120] hidden md:block"
+      className="pointer-events-none fixed inset-0 z-[120] hidden md:block print:hidden"
     >
       <div
         ref={dotRef}
-        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-[#67E8F9] will-change-transform"
+        className={`fixed left-0 top-0 h-1.5 w-1.5 rounded-full transition-colors duration-150 will-change-transform ${
+          hoverInteractive ? "bg-[#E84A27]" : "bg-[#141413]"
+        }`}
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       />
       <div
         ref={ringRef}
         className={`fixed left-0 top-0 flex items-center justify-center rounded-full border transition-[width,height,background-color,border-color] duration-150 will-change-transform ${
           label
-            ? "h-8 w-auto min-w-[76px] border-[#67E8F9]/80 bg-[#080D18]/92 px-3 backdrop-blur-sm"
+            ? "h-7 w-auto min-w-[74px] border-[#141413] bg-[#141413] px-2.5"
             : hoverInteractive
-              ? "h-9 w-9 border-[#67E8F9]/75 bg-[#67E8F9]/10"
-              : "h-7 w-7 border-[#67E8F9]/35 bg-transparent"
+              ? "h-9 w-9 border-[#E84A27] bg-[#E84A27]/8"
+              : "h-7 w-7 border-[#141413]/35 bg-transparent"
         }`}
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       >
         {label && (
-          <span className="whitespace-nowrap font-mono text-[10px] font-semibold uppercase tracking-wider text-[#67E8F9]">
+          <span className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F4]">
+            <span className="h-1 w-1 rounded-full bg-[#E84A27]" />
             {label}
           </span>
         )}

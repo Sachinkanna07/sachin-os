@@ -220,30 +220,34 @@ export function ContextOSPlayground() {
   return (
     <div
       id="contextos-lab"
-      className="rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:p-7"
+      className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#263449] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded bg-[#67E8F9]/15 px-2 py-0.5 text-[#67E8F9]">
-              INTERACTIVE SIMULATION
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+            <span className="rounded-sm border border-[#141413] bg-[#EFECE3] px-2 py-0.5 font-semibold uppercase tracking-wider text-[#141413]">
+              01 · Client-Side Simulation
             </span>
             <Link
               href="/projects/contextos"
-              className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#C93818] hover:underline"
             >
               <span>Read ContextOS Case Study</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
-            ContextOS Memory &amp; Retrieval Lab
+          <h2 className="mt-2 font-sans text-2xl font-bold text-[#141413] sm:text-3xl">
+            ContextOS{" "}
+            <span className="font-serif font-normal italic">
+              Memory &amp; Retrieval
+            </span>{" "}
+            Lab
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-[#9AA9BD]">
-            Educational browser simulation of ContextOS&apos;s privacy boundary,
-            temporal slot supersession, Keyword vs Semantic vs Hybrid RRF
-            scoring, and token-budget compilation. Not connected to a live local
-            Python/SQLite daemon.
+          <p className="mt-1 max-w-3xl text-sm text-[#5E5C57]">
+            Browser simulation of ContextOS&apos;s privacy boundary, temporal slot
+            supersession, Keyword vs Semantic vs Hybrid RRF scoring, and
+            token-budget compilation. Not connected to a live local Python/SQLite
+            daemon.
           </p>
         </div>
         <button
@@ -256,7 +260,7 @@ export function ContextOSPlayground() {
             setIncludeHistorical(false);
             setTokenBudget(45);
           }}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] px-3 py-1.5 font-mono text-xs text-[#9AA9BD] hover:text-[#F8FAFC]"
+          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] px-3 py-1.5 font-mono text-xs text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset Lab</span>
@@ -268,16 +272,16 @@ export function ContextOSPlayground() {
         <div className="min-w-0 space-y-4 lg:col-span-5">
           <form
             onSubmit={handleAddMemory}
-            className="rounded-xl border border-[#263449] bg-[#080D18]/85 p-4"
+            className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4"
           >
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
               <Database className="h-3.5 w-3.5" />
               <span>1. Ingest Memory + Privacy Scan</span>
             </div>
 
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-3 space-y-3">
               <div>
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
                   Slot Key (same slot supersedes older active memory)
                 </label>
                 <input
@@ -285,12 +289,12 @@ export function ContextOSPlayground() {
                   value={newSlot}
                   onChange={(e) => setNewSlot(e.target.value)}
                   placeholder="e.g. project.contextos.storage"
-                  className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                  className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
                   Memory Text (try `sk-secret12345` to test quarantine)
                 </label>
                 <textarea
@@ -298,13 +302,13 @@ export function ContextOSPlayground() {
                   value={newText}
                   onChange={(e) => setNewText(e.target.value)}
                   placeholder="e.g. ContextOS uses SQLite WAL or API_KEY=demo12345..."
-                  className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#67E8F9] px-3.5 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#141413] px-3.5 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Ingest Through Boundary</span>
@@ -312,16 +316,16 @@ export function ContextOSPlayground() {
             </div>
 
             {scanAlert && (
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-amber-400/40 bg-amber-500/10 p-2.5 text-xs text-amber-200">
-                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <div className="mt-3 flex items-start gap-2 rounded-sm border border-[#C93818] bg-[#E84A27]/10 p-2.5 text-xs text-[#9E2A12]">
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#C93818]" />
                 <span>{scanAlert}</span>
               </div>
             )}
           </form>
 
-          <div className="rounded-xl border border-[#263449] bg-[#080D18]/85 p-4">
-            <div className="flex items-center justify-between font-mono text-xs text-[#9AA9BD]">
-              <span className="uppercase tracking-wider text-[#F8FAFC]">
+          <div className="rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4">
+            <div className="flex items-center justify-between font-mono text-[11px] text-[#5E5C57]">
+              <span className="font-semibold uppercase tracking-wider text-[#141413]">
                 Memory Store ({memories.length})
               </span>
               <span>Simulated SQLite</span>
@@ -330,45 +334,47 @@ export function ContextOSPlayground() {
               {memories.map((mem) => (
                 <div
                   key={mem.id}
-                  className="rounded-lg border border-[#263449] bg-[#121D2E]/75 p-2.5 text-xs"
+                  className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-2.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                    <span className="truncate text-[#67E8F9]">{mem.slot}</span>
+                    <span className="truncate font-semibold text-[#C93818]">
+                      {mem.slot}
+                    </span>
                     <span
-                      className={`shrink-0 rounded px-1.5 py-0.5 ${
+                      className={`shrink-0 rounded-sm border px-1.5 py-0.5 font-semibold ${
                         mem.status === "ACTIVE"
-                          ? "bg-emerald-500/15 text-emerald-300"
+                          ? "border-[#141413] bg-[#C8F135] text-[#141413]"
                           : mem.status === "SUPERSEDED"
-                            ? "bg-slate-700/60 text-slate-300"
-                            : "bg-amber-500/15 text-amber-300"
+                            ? "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57]"
+                            : "border-[#C93818] bg-[#E84A27] text-[#FAF8F4]"
                       }`}
                     >
                       {mem.status}
                     </span>
                   </div>
-                  <p className="mt-1 text-[#CBD5E1]">{mem.text}</p>
+                  <p className="mt-1 text-[#141413]/85">{mem.text}</p>
                 </div>
               ))}
             </div>
           </div>
 
           {pipeline.relationships.length > 0 && (
-            <div className="rounded-xl border border-[#263449] bg-[#080D18]/85 p-4 text-xs">
-              <div className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-[#A78BFA]">
-                <GitMerge className="h-3.5 w-3.5" />
+            <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4 text-xs">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+                <GitMerge className="h-3.5 w-3.5 text-[#C93818]" />
                 <span>Temporal Slot Relationships</span>
               </div>
               <div className="mt-2 space-y-2">
                 {pipeline.relationships.map((rel, i) => (
                   <div
                     key={i}
-                    className="rounded-lg border border-[#263449] bg-[#121D2E] p-2.5"
+                    className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-2.5"
                   >
-                    <div className="font-mono text-[10px] text-[#67E8F9]">
+                    <div className="font-mono text-[10px] font-semibold text-[#C93818]">
                       [{rel.from}] ACTIVE SUPERSEDES OLDER:
                     </div>
-                    <p className="mt-1 text-[#F8FAFC]">✓ {rel.newer}</p>
-                    <p className="mt-0.5 text-[#9AA9BD] line-through">
+                    <p className="mt-1 text-[#141413]">✓ {rel.newer}</p>
+                    <p className="mt-0.5 text-[#77756F] line-through">
                       {rel.older}
                     </p>
                   </div>
@@ -380,13 +386,13 @@ export function ContextOSPlayground() {
 
         {/* Right: Retrieval Mode Comparison + Compiler */}
         <div className="min-w-0 space-y-4 lg:col-span-7">
-          <div className="rounded-xl border border-[#263449] bg-[#080D18]/85 p-4">
+          <div className="rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
                 <Search className="h-3.5 w-3.5" />
                 <span>2. Retrieval Strategy &amp; Budget</span>
               </div>
-              <div className="inline-flex rounded-lg border border-[#263449] bg-[#121D2E] p-0.5 font-mono text-[11px]">
+              <div className="inline-flex rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-0.5 font-mono text-[11px]">
                 {(
                   [
                     ["keyword", "Keyword (BM25)"],
@@ -398,10 +404,10 @@ export function ContextOSPlayground() {
                     key={id}
                     type="button"
                     onClick={() => setRetrievalMode(id)}
-                    className={`rounded px-2.5 py-1 transition-colors ${
+                    className={`rounded-sm px-2.5 py-1 transition-colors ${
                       retrievalMode === id
-                        ? "bg-[#67E8F9] font-semibold text-[#080D18]"
-                        : "text-[#9AA9BD] hover:text-[#F8FAFC]"
+                        ? "bg-[#141413] font-semibold text-[#FAF8F4]"
+                        : "text-[#5E5C57] hover:text-[#141413]"
                     }`}
                   >
                     {label}
@@ -416,10 +422,10 @@ export function ContextOSPlayground() {
                   key={q}
                   type="button"
                   onClick={() => setQuery(q)}
-                  className={`rounded-md border px-2.5 py-1 text-left text-xs transition-colors ${
+                  className={`rounded-sm border px-2.5 py-1 text-left text-xs transition-colors ${
                     query === q
-                      ? "border-[#67E8F9] bg-[#121D2E] text-[#67E8F9]"
-                      : "border-[#263449] bg-[#0E1625] text-[#9AA9BD] hover:text-[#F8FAFC]"
+                      ? "border-[#141413] bg-[#FAF8F4] font-medium text-[#141413]"
+                      : "border-[#DAD6CC] bg-[#EFECE3] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                   }`}
                 >
                   {q}
@@ -429,19 +435,19 @@ export function ContextOSPlayground() {
 
             <div className="mt-3 grid gap-3 sm:grid-cols-3">
               <div className="sm:col-span-2">
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
                   Query
                 </label>
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
-                  Token Budget: {tokenBudget} tok
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
+                  Token Budget: <strong className="text-[#141413]">{tokenBudget} tok</strong>
                 </label>
                 <input
                   type="range"
@@ -450,53 +456,55 @@ export function ContextOSPlayground() {
                   step={5}
                   value={tokenBudget}
                   onChange={(e) => setTokenBudget(Number(e.target.value))}
-                  className="mt-3 w-full accent-[#67E8F9]"
+                  className="mt-3 w-full accent-[#E84A27]"
                 />
               </div>
             </div>
 
-            <label className="mt-3 inline-flex items-center gap-2 font-mono text-xs text-[#9AA9BD]">
+            <label className="mt-3 inline-flex items-center gap-2 font-mono text-xs text-[#5E5C57]">
               <input
                 type="checkbox"
                 checked={includeHistorical}
                 onChange={(e) => setIncludeHistorical(e.target.checked)}
-                className="accent-[#67E8F9]"
+                className="accent-[#E84A27]"
               />
               <span>Include SUPERSEDED historical facts</span>
             </label>
           </div>
 
-          <div className="rounded-xl border border-[#263449] bg-[#080D18]/95 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#263449] pb-3">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#EDE9FE]">
-                <Cpu className="h-3.5 w-3.5 text-[#A78BFA]" />
+          {/* Dark Charcoal Compiled Output Plate */}
+          <div className="rounded-sm border border-[#141413] bg-[#141413] p-4 text-[#FAF8F4]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2E2D2A] pb-3">
+              <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#C8F135]">
+                <Cpu className="h-3.5 w-3.5" />
                 <span>3. Compiled Context ({retrievalMode.toUpperCase()})</span>
               </div>
-              <span className="font-mono text-xs text-[#67E8F9]">
-                Budget Used: {pipeline.usedTokens} / {tokenBudget} approx tokens
+              <span className="font-mono text-xs text-[#E6E3DC]">
+                Budget: <strong className="text-[#C8F135]">{pipeline.usedTokens}</strong> / {tokenBudget} approx tokens
               </span>
             </div>
 
-            <div className="mt-3 grid gap-2 font-mono text-[11px] text-[#9AA9BD] sm:grid-cols-3">
-              <div className="rounded-lg border border-[#263449] bg-[#121D2E]/70 px-3 py-2">
-                Quarantined: <strong className="text-[#F8FAFC]">{pipeline.quarantinedCount}</strong>
+            <div className="mt-3 grid gap-2 font-mono text-[11px] text-[#C9C6BE] sm:grid-cols-3">
+              <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] px-3 py-2">
+                Quarantined:{" "}
+                <strong className="text-[#FAF8F4]">{pipeline.quarantinedCount}</strong>
               </div>
-              <div className="rounded-lg border border-[#263449] bg-[#121D2E]/70 px-3 py-2">
+              <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] px-3 py-2">
                 Stale Filtered:{" "}
-                <strong className="text-[#F8FAFC]">
+                <strong className="text-[#FAF8F4]">
                   {includeHistorical ? 0 : pipeline.supersededFiltered}
                 </strong>
               </div>
-              <div className="rounded-lg border border-[#263449] bg-[#121D2E]/70 px-3 py-2">
+              <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] px-3 py-2">
                 Selected Facts:{" "}
-                <strong className="text-[#67E8F9]">{pipeline.selected.length}</strong>
+                <strong className="text-[#C8F135]">{pipeline.selected.length}</strong>
               </div>
             </div>
 
             <div className="mt-3 space-y-2">
               {pipeline.selected.length === 0 ? (
-                <div className="flex items-center gap-2 rounded-lg border border-[#263449] bg-[#121D2E]/50 p-3 text-xs text-[#9AA9BD]">
-                  <AlertTriangle className="h-4 w-4 text-amber-300" />
+                <div className="flex items-center gap-2 rounded-sm border border-[#E84A27]/50 bg-[#1E1D1B] p-3 text-xs text-[#FAF8F4]">
+                  <AlertTriangle className="h-4 w-4 text-[#E84A27]" />
                   <span>
                     Token budget too low for top candidate—increase above{" "}
                     {pipeline.scored[0]?.tokens ?? 20} tokens.
@@ -506,17 +514,17 @@ export function ContextOSPlayground() {
                 pipeline.selected.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-lg border border-[#67E8F9]/30 bg-[#121D2E] p-3 text-xs"
+                    className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-3 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-                      <span className="text-[#67E8F9]">
+                      <span className="text-[#C8F135]">
                         [{item.slot}] · {item.source}
                       </span>
-                      <span className="text-[#9AA9BD]">
+                      <span className="text-[#B5B2AA]">
                         BM25={item.bm25Score} · Sem={item.semanticScore} · Final={item.activeScore} · {item.tokens} tok
                       </span>
                     </div>
-                    <p className="mt-1 text-[#F8FAFC]">{item.text}</p>
+                    <p className="mt-1 text-[#FAF8F4]">{item.text}</p>
                   </div>
                 ))
               )}

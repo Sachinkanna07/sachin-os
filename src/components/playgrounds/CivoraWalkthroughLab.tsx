@@ -68,26 +68,29 @@ export function CivoraWalkthroughLab() {
   return (
     <div
       id="civora-lab"
-      className="rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:p-7"
+      className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#141413] p-5 text-[#FAF8F4] sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#263449] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#2E2D2A] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded bg-[#A78BFA]/20 px-2 py-0.5 text-[#EDE9FE]">
-              AUTHENTIC API 35 EMULATOR SCREENSHOTS
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+            <span className="rounded-sm bg-[#C8F135] px-2 py-0.5 font-semibold uppercase tracking-wider text-[#141413]">
+              05 · Exhibition Plate · API 35 Emulator
             </span>
             <Link
               href="/projects/civora"
-              className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
+              className="inline-flex items-center gap-1 text-[#E84A27] hover:underline"
             >
               <span>Read Civora Case Study</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
-            Civora Android Campus Guided Walkthrough
+          <h2 className="mt-2 font-sans text-2xl font-bold text-[#FAF8F4] sm:text-3xl">
+            Civora Android{" "}
+            <span className="font-serif font-normal italic">
+              Guided Walkthrough
+            </span>
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-[#9AA9BD]">
+          <p className="mt-1 max-w-3xl text-sm text-[#C9C6BE]">
             Inspect actual Kotlin/Jetpack Compose emulator screens across
             Student, Vendor, and Admin workspaces alongside their Firestore and
             Cloud Functions authorization boundaries.
@@ -104,17 +107,21 @@ export function CivoraWalkthroughLab() {
                 key={screen.id}
                 type="button"
                 onClick={() => setActiveId(screen.id)}
-                className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
+                className={`w-full rounded-sm border p-3.5 text-left transition-colors ${
                   active
-                    ? "border-[#67E8F9] bg-[#0E1625]"
-                    : "border-[#263449] bg-[#080D18]/80 hover:border-[#3b4f6e]"
+                    ? "border-[#C8F135] bg-[#1E1D1B]"
+                    : "border-[#2E2D2A] bg-[#191816] hover:border-[#5E5C57]"
                 }`}
               >
-                <div className="flex items-center justify-between font-mono text-[10px] uppercase text-[#67E8F9]">
+                <div
+                  className={`flex items-center justify-between font-mono text-[10px] uppercase tracking-wider ${
+                    active ? "text-[#C8F135]" : "text-[#B5B2AA]"
+                  }`}
+                >
                   <span>0{idx + 1} · {screen.role}</span>
                   <Smartphone className="h-3.5 w-3.5" />
                 </div>
-                <div className="mt-1 font-display text-base font-bold text-[#F8FAFC]">
+                <div className="mt-1 font-sans text-sm font-bold text-[#FAF8F4]">
                   {screen.title}
                 </div>
               </button>
@@ -122,9 +129,9 @@ export function CivoraWalkthroughLab() {
           })}
         </div>
 
-        <div className="min-w-0 grid gap-5 rounded-xl border border-[#263449] bg-[#080D18]/90 p-5 md:grid-cols-12 lg:col-span-8">
+        <div className="grid min-w-0 gap-5 rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-5 md:grid-cols-12 lg:col-span-8">
           <div className="flex justify-center md:col-span-5">
-            <div className="relative aspect-[9/19] w-52 overflow-hidden rounded-2xl border-2 border-[#263449] bg-[#0E1625]">
+            <div className="relative aspect-[9/19] w-52 overflow-hidden rounded-xl border-2 border-[#4A4843] bg-[#0F0F0E]">
               <Image
                 src={current.src}
                 alt={current.alt}
@@ -137,25 +144,25 @@ export function CivoraWalkthroughLab() {
 
           <div className="flex flex-col justify-between space-y-4 md:col-span-7">
             <div>
-              <span className="font-mono text-xs uppercase text-[#67E8F9]">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C8F135]">
                 {current.role}
               </span>
-              <h3 className="mt-1 font-display text-xl font-bold text-[#F8FAFC]">
+              <h3 className="mt-1 font-serif text-3xl font-normal text-[#FAF8F4]">
                 {current.title}
               </h3>
 
-              <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[#CBD5E1]">
+              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#E6E3DC]">
                 {current.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#67E8F9]" />
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#E84A27]" />
                     <span>{h}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-[#A78BFA]/35 bg-[#A78BFA]/10 p-3.5 text-xs text-[#EDE9FE]">
-              <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-[#A78BFA]">
+            <div className="rounded-sm border border-[#E84A27]/50 bg-[#141413] p-4 text-xs text-[#E6E3DC]">
+              <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E84A27]">
                 <Shield className="h-3.5 w-3.5" />
                 <span>Server &amp; Rules Boundary</span>
               </div>

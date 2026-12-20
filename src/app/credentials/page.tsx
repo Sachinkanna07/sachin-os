@@ -2,7 +2,6 @@ import Image from "next/image";
 import { Award, ExternalLink, FileText, ShieldCheck } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import {
-  CREDENTIAL_CATEGORIES,
   credentials,
   publishedPatent,
   type CredentialItem,
@@ -11,108 +10,284 @@ import {
 export const metadata = buildMetadata({
   title: "Credentials & Patent Record",
   description:
-    "Verified credentials organized across University, NPTEL, AI & ML, Backend & Full-Stack, Cloud & DevOps, Cybersecurity, Developer Tools, plus published Indian patent application 202541107144 A.",
+    "Museum exhibition of verified NPTEL, AI & ML, Software Development, Forage simulations, other learning records, GATE 2027 preparation note, and published Indian patent application 202541107144 A.",
   path: "/credentials",
 });
 
-function CredentialCard({ item }: { item: CredentialItem }) {
+interface GallerySection {
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  items: CredentialItem[];
+}
+
+function buildGallerySections(): GallerySection[] {
+  const nptel = credentials.filter((c) => c.category === "NPTEL");
+  const aiMl = credentials.filter((c) => c.category === "AI & Machine Learning");
+  const softwareDev = credentials.filter(
+    (c) => c.category === "Backend & Full-Stack"
+  );
+  const forage = credentials.filter((c) => c.type === "Job Simulation");
+  const otherLearning = credentials.filter(
+    (c) =>
+      c.type !== "Job Simulation" &&
+      c.category !== "NPTEL" &&
+      c.category !== "AI & Machine Learning" &&
+      c.category !== "Backend & Full-Stack"
+  );
+
+  return [
+    {
+      id: "nptel",
+      index: "01",
+      title: "NPTEL Certifications",
+      description:
+        "Twelve-week proctored SWAYAM / NPTEL examinations covering digital transformation, industrial IoT, and online privacy & security.",
+      items: nptel,
+    },
+    {
+      id: "ai-ml",
+      index: "02",
+      title: "AI & Machine Learning",
+      description:
+        "Applied AI coursework and vector-search assessment badges from Samsung Innovation Campus, Udacity, and MongoDB.",
+      items: aiMl,
+    },
+    {
+      id: "software-development",
+      index: "03",
+      title: "Software Development",
+      description:
+        "Core backend, web foundations, Java, and Python coursework supporting full-stack product engineering.",
+      items: softwareDev,
+    },
+    {
+      id: "other-learning",
+      index: "04",
+      title: "Other Learning",
+      description:
+        "University curriculum record, cloud foundations, VSecure cybersecurity internship completion, MATLAB Onramp, and analytics tooling.",
+      items: otherLearning,
+    },
+    {
+      id: "forage-simulations",
+      index: "05",
+      title: "Forage Job Simulations",
+      description:
+        "Self-paced virtual industry job simulations completed for exposure to cloud architecture and cybersecurity analyst workflows.",
+      items: forage,
+    },
+  ];
+}
+
+function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-[#263449] bg-[#121D2E]/85 p-5">
-      <div>
-        <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
-          <span className="text-[#67E8F9]">{item.type}</span>
-          <span className="text-[#9AA9BD]">{item.date}</span>
-        </div>
-
-        <h3 className="mt-2 font-display text-lg font-bold text-[#F8FAFC]">
-          {item.name}
-        </h3>
-        <p className="mt-1 text-xs text-[#9AA9BD]">Issuer: {item.issuer}</p>
-
-        {item.result && (
-          <p className="mt-2 inline-block rounded border border-[#263449] bg-[#080D18] px-2.5 py-1 font-mono text-[11px] text-[#F8FAFC]">
-            {item.result}
-          </p>
-        )}
-
-        {item.credentialId && (
-          <p className="mt-2 font-mono text-[11px] text-[#9AA9BD]">
-            ID: {item.credentialId}
-          </p>
-        )}
-
+    <article className="grid border border-[#DAD6CC] bg-[#FAF8F4] md:grid-cols-12">
+      <div className="relative flex min-h-[210px] items-center justify-center border-b border-[#DAD6CC] bg-[#EFECE3] p-6 md:col-span-5 md:border-r md:border-b-0">
         {item.certificateImage && (
-          <div className="relative mt-3 h-36 w-full overflow-hidden rounded-lg border border-[#263449] bg-[#080D18]">
+          <div className="relative h-44 w-full">
             <Image
               src={item.certificateImage}
-              alt={`${item.name} badge preview`}
+              alt={`${item.name} verified visual`}
               fill
-              sizes="(max-width: 768px) 100vw, 320px"
-              className="object-contain p-2"
+              sizes="(max-width: 768px) 100vw, 380px"
+              className="object-contain"
             />
           </div>
         )}
       </div>
 
-      {(item.certificateFile || item.credentialUrl) && (
-        <div className="mt-4 flex flex-wrap gap-3 border-t border-[#263449] pt-3 font-mono text-xs">
-          {item.certificateFile && (
-            <a
-              href={item.certificateFile}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#67E8F9] hover:underline"
-            >
-              <FileText className="h-3.5 w-3.5" />
-              <span>Certificate PDF</span>
-            </a>
-          )}
-          {item.credentialUrl && (
-            <a
-              href={item.credentialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-[#EDE9FE] hover:underline"
-            >
-              <ExternalLink className="h-3.5 w-3.5 text-[#A78BFA]" />
-              <span>Verify Online</span>
-            </a>
-          )}
+      <div className="flex flex-col justify-between p-6 md:col-span-7 sm:p-7">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
+            <span className="text-[#C93818]">{item.type}</span>
+            <span className="text-[#5E5C57]">{item.date}</span>
+          </div>
+          <h3 className="mt-2 font-serif text-2xl leading-tight text-[#141413]">
+            {item.name}
+          </h3>
+          <p className="mt-1.5 text-sm text-[#5E5C57]">Issued by {item.issuer}</p>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {item.result && (
+              <span className="border border-[#141413] bg-[#F6F3EC] px-2.5 py-1 font-mono text-[11px] text-[#141413]">
+                {item.result}
+              </span>
+            )}
+            {item.credentialId && (
+              <span className="border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-1 font-mono text-[11px] text-[#5E5C57]">
+                ID: {item.credentialId}
+              </span>
+            )}
+          </div>
         </div>
-      )}
+
+        {(item.certificateFile || item.credentialUrl) && (
+          <div className="mt-6 flex flex-wrap gap-5 border-t border-[#DAD6CC] pt-4 font-mono text-xs">
+            {item.certificateFile && (
+              <a
+                href={item.certificateFile}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#C93818] hover:underline"
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>Certificate PDF</span>
+              </a>
+            )}
+            {item.credentialUrl && (
+              <a
+                href={item.credentialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[#141413] hover:text-[#C93818] hover:underline"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                <span>Verify Online</span>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function CatalogLedgerRow({ item }: { item: CredentialItem }) {
+  return (
+    <article className="grid gap-4 py-5 md:grid-cols-12 md:items-baseline md:gap-6">
+      <div className="font-mono text-xs text-[#5E5C57] md:col-span-2">
+        <span className="block text-[#141413]">{item.date}</span>
+        <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] text-[#77756F]">
+          {item.type}
+        </span>
+      </div>
+
+      <div className="space-y-1 md:col-span-5">
+        <h3 className="font-serif text-xl leading-snug text-[#141413]">
+          {item.name}
+        </h3>
+        <p className="text-xs text-[#5E5C57]">{item.issuer}</p>
+        {item.credentialId && (
+          <p className="font-mono text-[10px] text-[#77756F]">
+            ID: {item.credentialId}
+          </p>
+        )}
+      </div>
+
+      <div className="md:col-span-2">
+        {item.result && (
+          <span className="inline-block border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[11px] text-[#141413]">
+            {item.result}
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-wrap gap-4 font-mono text-xs md:col-span-3 md:justify-end">
+        {item.certificateFile && (
+          <a
+            href={item.certificateFile}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[#C93818] hover:underline"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            <span>PDF</span>
+          </a>
+        )}
+        {item.credentialUrl && (
+          <a
+            href={item.credentialUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-[#141413] hover:text-[#C93818] hover:underline"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            <span>Verify</span>
+          </a>
+        )}
+        {!item.certificateFile && !item.credentialUrl && (
+          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#77756F]">
+            Verified Record
+          </span>
+        )}
+      </div>
     </article>
   );
 }
 
 export default function CredentialsPage() {
+  const sections = buildGallerySections();
+
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="border-b border-[#263449] pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#67E8F9]">
-          CREDENTIALS &amp; INTELLECTUAL PROPERTY
+    <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-20">
+      {/* Masthead */}
+      <header className="border-b border-[#DAD6CC] pb-10">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C93818]">
+          004 / CREDENTIALS EXHIBITION &amp; IP RECORD
         </p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-          Academic Courses, Badges, Simulations &amp; Patent Publication
+        <h1 className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl">
+          Verified Courses, <span className="italic">Badges, Simulations</span>{" "}
+          &amp; Patent Filing
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#9AA9BD]">
-          Organized across seven categories using verified records. Private
-          documents containing internal university identifiers are excluded from
-          public hosting.
+        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
+          Curated museum catalog of {credentials.length} verified records,
+          published Indian patent application{" "}
+          <span className="font-mono text-[13px] text-[#141413]">
+            {publishedPatent.applicationNumber}
+          </span>
+          , and ongoing GATE 2027 preparation. Private university documents
+          containing internal identifiers are excluded from public hosting.
         </p>
+
+        {/* Jump Index */}
+        <nav
+          aria-label="Credentials section index"
+          className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#DAD6CC] pt-4 font-mono text-[11px] uppercase tracking-[0.14em]"
+        >
+          <a href="#patent-record" className="text-[#C93818] hover:underline">
+            Patent Application
+          </a>
+          {sections.map((s) => (
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="text-[#5E5C57] transition-colors hover:text-[#141413]"
+            >
+              {s.index}. {s.title}
+            </a>
+          ))}
+          <a
+            href="#gate-prep"
+            className="text-[#5E5C57] transition-colors hover:text-[#141413]"
+          >
+            06. GATE 2027 Prep
+          </a>
+        </nav>
       </header>
 
-      {/* Published Patent Application */}
-      <section className="rounded-2xl border border-[#A78BFA]/45 bg-[#121D2E]/90 p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#263449] pb-4">
-          <div>
-            <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#EDE9FE]">
-              <ShieldCheck className="h-4 w-4 text-[#A78BFA]" />
-              <span>
-                INDIAN PATENT PUBLICATION · APPLICATION NO.{" "}
-                {publishedPatent.applicationNumber}
+      {/* Featured Patent Exhibition Plate */}
+      <section
+        id="patent-record"
+        aria-labelledby="patent-exhibition-title"
+        className="border border-[#141413] bg-[#141413] p-6 text-[#F6F3EC] sm:p-8 lg:p-10"
+      >
+        <div className="flex flex-col justify-between gap-6 border-b border-[#32312E] pb-6 lg:flex-row lg:items-start">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 bg-[#C8F135] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#141413]">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Published — Not Granted
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#DAD6CC]">
+                Application No. {publishedPatent.applicationNumber}
               </span>
             </div>
-            <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
+            <h2
+              id="patent-exhibition-title"
+              className="max-w-3xl font-serif text-3xl leading-[1.08] text-[#FAF8F4] sm:text-4xl"
+            >
               {publishedPatent.title}
             </h2>
           </div>
@@ -121,64 +296,125 @@ export default function CredentialsPage() {
             href={publishedPatent.documentFile}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#67E8F9] px-4 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
+            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 bg-[#E84A27] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#C93818]"
           >
             <FileText className="h-3.5 w-3.5" />
-            <span>Open Official IPO Journal PDF</span>
+            <span>Official IPO Journal PDF</span>
           </a>
         </div>
 
-        <div className="mt-4 grid gap-4 font-mono text-xs sm:grid-cols-3">
-          <div className="rounded-lg border border-[#263449] bg-[#080D18]/85 p-3">
-            <span className="block text-[#9AA9BD]">FILING / PUBLICATION</span>
-            <span className="mt-1 block text-[#F8FAFC]">
-              Filed {publishedPatent.filingDate} · Published{" "}
-              {publishedPatent.publicationDate}
+        <div className="grid gap-6 py-6 font-mono text-xs sm:grid-cols-3">
+          <div>
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#9E9B94]">
+              Filing / Publication
+            </span>
+            <span className="mt-1.5 block text-[#FAF8F4]">
+              Filed {publishedPatent.filingDate}
+              <br />
+              Published {publishedPatent.publicationDate}
             </span>
           </div>
-          <div className="rounded-lg border border-[#263449] bg-[#080D18]/85 p-3">
-            <span className="block text-[#9AA9BD]">STATUS</span>
-            <span className="mt-1 block text-[#EDE9FE]">
+          <div>
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#9E9B94]">
+              Official Status
+            </span>
+            <span className="mt-1.5 block text-[#C8F135]">
               {publishedPatent.status}
             </span>
           </div>
-          <div className="rounded-lg border border-[#263449] bg-[#080D18]/85 p-3">
-            <span className="block text-[#9AA9BD]">JOURNAL</span>
-            <span className="mt-1 block text-[#F8FAFC]">
+          <div>
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#9E9B94]">
+              Publication Reference
+            </span>
+            <span className="mt-1.5 block text-[#FAF8F4]">
               {publishedPatent.journalRef}
             </span>
           </div>
         </div>
 
-        <div className="mt-4 text-xs leading-relaxed text-[#CBD5E1]">
-          <strong className="text-[#F8FAFC]">Co-Inventors: </strong>
-          {publishedPatent.coInventors.join(" · ")}
+        <div className="space-y-2 border-t border-[#32312E] pt-5 text-sm leading-relaxed text-[#DAD6CC]">
+          <p>
+            <strong className="font-mono text-[11px] uppercase tracking-wider text-[#FAF8F4]">
+              Co-Inventors:{" "}
+            </strong>
+            {publishedPatent.coInventors.join(" · ")}
+          </p>
+          <p className="text-xs text-[#B8B4AC]">
+            {publishedPatent.projectContext} {publishedPatent.disclaimer}
+          </p>
         </div>
-        <p className="mt-2 text-xs text-[#9AA9BD]">
-          {publishedPatent.projectContext} {publishedPatent.disclaimer}
-        </p>
       </section>
 
-      {/* 7 Credential Categories */}
-      {CREDENTIAL_CATEGORIES.map((category) => {
-        const items = credentials.filter((c) => c.category === category);
-        if (items.length === 0) return null;
+      {/* Curated Exhibition Rooms */}
+      {sections.map((section) => {
+        const visualItems = section.items.filter((i) => i.certificateImage);
+        const ledgerItems = section.items.filter((i) => !i.certificateImage);
+
         return (
-          <section key={category} className="space-y-4">
-            <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-[#67E8F9]" />
-              <h2 className="font-display text-2xl font-bold text-[#F8FAFC]">
-                {category} ({items.length})
-              </h2>
+          <section
+            key={section.id}
+            id={section.id}
+            className="space-y-6 scroll-mt-24"
+          >
+            <div className="flex flex-col justify-between gap-3 border-b border-[#141413] pb-4 md:flex-row md:items-end">
+              <div>
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]">
+                  <Award className="h-3.5 w-3.5" />
+                  <span>Gallery {section.index}</span>
+                </div>
+                <h2 className="mt-1.5 font-serif text-3xl text-[#141413] sm:text-4xl">
+                  {section.title}
+                </h2>
+              </div>
+              <p className="max-w-md text-xs leading-relaxed text-[#5E5C57] md:text-right">
+                {section.description}
+              </p>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item) => (
-                <CredentialCard key={item.id} item={item} />
-              ))}
-            </div>
+
+            {visualItems.length > 0 && (
+              <div className="space-y-5">
+                {visualItems.map((item) => (
+                  <FeaturedVisualPlate key={item.id} item={item} />
+                ))}
+              </div>
+            )}
+
+            {ledgerItems.length > 0 && (
+              <div className="divide-y divide-[#DAD6CC] border-b border-[#DAD6CC]">
+                {ledgerItems.map((item) => (
+                  <CatalogLedgerRow key={item.id} item={item} />
+                ))}
+              </div>
+            )}
           </section>
         );
       })}
+
+      {/* GATE 2027 Preparation Plaque */}
+      <section
+        id="gate-prep"
+        className="border border-dashed border-[#A8A49B] bg-[#EFECE3] p-6 sm:p-8 scroll-mt-24"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5E5C57]">
+            Gallery 06 · Ongoing Academic Preparation
+          </p>
+          <span className="border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#141413]">
+            In Progress · Target 2027
+          </span>
+        </div>
+        <h2 className="mt-3 font-serif text-3xl text-[#141413]">
+          GATE 2027 <span className="italic">(Computer Science &amp; IT)</span>{" "}
+          Preparation
+        </h2>
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#5E5C57]">
+          Currently strengthening core CS fundamentals—algorithms, operating
+          systems, databases, computer networks, and theory of computation—as
+          part of ongoing GATE 2027 preparation alongside B.E. CSE coursework at
+          KPRIET. This is an active study track; no exam appearance or score is
+          claimed.
+        </p>
+      </section>
     </div>
   );
 }

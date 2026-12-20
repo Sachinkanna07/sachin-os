@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Command, Search, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { projects } from "@/data/projects";
 import { journalArticles } from "@/data/journal";
 
@@ -17,19 +17,19 @@ interface CommandItem {
 
 const STATIC_ITEMS: CommandItem[] = [
   { id: "r-home", group: "Navigation", label: "Home", hint: "/", href: "/" },
+  { id: "r-projects", group: "Navigation", label: "Work & Project Explorer (All 11)", hint: "/projects", href: "/projects" },
+  { id: "r-systems", group: "Navigation", label: "Systems & Interactive Labs", hint: "/systems", href: "/systems" },
   { id: "r-about", group: "Navigation", label: "About & Education", hint: "/about", href: "/about" },
-  { id: "r-systems", group: "Navigation", label: "Engineering Playground & Systems", hint: "/systems", href: "/systems" },
-  { id: "r-projects", group: "Navigation", label: "Project Explorer (All 11)", hint: "/projects", href: "/projects" },
   { id: "r-exp", group: "Navigation", label: "Experience & Timeline", hint: "/experience", href: "/experience" },
   { id: "r-cred", group: "Navigation", label: "Credentials & Patent", hint: "/credentials", href: "/credentials" },
   { id: "r-journal", group: "Navigation", label: "Engineering Journal", hint: "/journal", href: "/journal" },
-  { id: "r-resume", group: "Navigation", label: "HTML & PDF Résumé Centre", hint: "/resume", href: "/resume" },
+  { id: "r-resume", group: "Navigation", label: "HTML & PDF Résumé Studio", hint: "/resume", href: "/resume" },
   { id: "r-contact", group: "Navigation", label: "Contact", hint: "/contact", href: "/contact" },
-  { id: "lab-ctx", group: "Engineering Labs", label: "ContextOS Retrieval Lab", hint: "/systems#contextos-lab", href: "/systems#contextos-lab" },
-  { id: "lab-as", group: "Engineering Labs", label: "AgentShield Policy Lab", hint: "/systems#agentshield-lab", href: "/systems#agentshield-lab" },
-  { id: "lab-kish", group: "Engineering Labs", label: "KISH Bilingual Tamil/English Lab", hint: "/systems#kish-lab", href: "/systems#kish-lab" },
-  { id: "lab-gg", group: "Engineering Labs", label: "Giggle Gallery Marketplace Demo", hint: "/systems#giggle-gallery-lab", href: "/systems#giggle-gallery-lab" },
-  { id: "lab-civ", group: "Engineering Labs", label: "Civora Campus Walkthrough", hint: "/systems#civora-lab", href: "/systems#civora-lab" },
+  { id: "lab-ctx", group: "Interactive Labs", label: "ContextOS Retrieval Lab", hint: "/systems#contextos-lab", href: "/systems#contextos-lab" },
+  { id: "lab-as", group: "Interactive Labs", label: "AgentShield Policy Lab", hint: "/systems#agentshield-lab", href: "/systems#agentshield-lab" },
+  { id: "lab-kish", group: "Interactive Labs", label: "KISH Bilingual Tamil/English Lab", hint: "/systems#kish-lab", href: "/systems#kish-lab" },
+  { id: "lab-gg", group: "Interactive Labs", label: "Giggle Gallery Marketplace Demo", hint: "/systems#giggle-gallery-lab", href: "/systems#giggle-gallery-lab" },
+  { id: "lab-civ", group: "Interactive Labs", label: "Civora Campus Walkthrough", hint: "/systems#civora-lab", href: "/systems#civora-lab" },
   { id: "mr-json", group: "Machine-Readable", label: "profile.json", hint: "/profile.json", href: "/profile.json" },
   { id: "mr-llms", group: "Machine-Readable", label: "llms.txt", hint: "/llms.txt", href: "/llms.txt" },
 ];
@@ -38,11 +38,12 @@ export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const allItems = useMemo<CommandItem[]>(() => {
     const projectItems: CommandItem[] = projects.map((p) => ({
       id: `p-${p.slug}`,
-      group: p.isFlagship ? "Flagship Projects" : "Engineering Archive",
+      group: p.isFlagship ? "Flagship Work" : "Engineering Archive",
       label: `${p.index} — ${p.name}`,
       hint: p.stack.slice(0, 3).join(" · "),
       href: `/projects/${p.slug}`,
@@ -72,6 +73,9 @@ export function CommandPalette() {
       .slice(0, 14);
   }, [allItems, query]);
 
+  const safeActiveIndex =
+    filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -83,9 +87,13 @@ export function CommandPalette() {
 
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setOpen((v) => !v);
+        setOpen((v) => {
+          if (!v) setActiveIndex(0);
+          return !v;
+        });
       } else if (e.key === "/" && !isInput && !open) {
         e.preventDefault();
+        setActiveIndex(0);
         setOpen(true);
       } else if (e.key === "Escape" && open) {
         setOpen(false);
@@ -98,6 +106,7 @@ export function CommandPalette() {
   const navigate = (href: string) => {
     setOpen(false);
     setQuery("");
+    setActiveIndex(0);
     router.push(href);
   };
 
@@ -105,14 +114,17 @@ export function CommandPalette() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Open command navigation palette (Ctrl+K)"
-        className="inline-flex min-h-[34px] items-center gap-1.5 rounded-md border border-[#263449] bg-[#0E1625] px-2.5 py-1 font-mono text-[11px] text-[#9AA9BD] transition-colors hover:border-[#67E8F9]/60 hover:text-[#F8FAFC]"
+        onClick={() => {
+          setActiveIndex(0);
+          setOpen(true);
+        }}
+        aria-label="Open command palette (Cmd+K or Ctrl+K)"
+        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 font-mono text-[11px] text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413] md:min-h-[34px] md:min-w-0"
       >
-        <Command className="h-3 w-3 text-[#67E8F9]" />
+        <Search className="h-3.5 w-3.5 text-[#C93818]" aria-hidden="true" />
         <span className="hidden sm:inline">Search</span>
-        <kbd className="rounded border border-[#263449] bg-[#080D18] px-1 py-0.2 text-[10px] text-[#9AA9BD]">
-          Ctrl+K
+        <kbd className="hidden border border-[#DAD6CC] bg-[#EFECE3] px-1 py-0.5 font-mono text-[9.5px] leading-none text-[#5E5C57] lg:inline">
+          ⌘K
         </kbd>
       </button>
 
@@ -123,67 +135,103 @@ export function CommandPalette() {
             role="dialog"
             aria-modal="true"
             aria-label="Quick site navigation"
-            className="fixed inset-0 z-[100] flex items-start justify-center bg-[#080D18]/80 px-4 pt-20 backdrop-blur-sm"
+            className="fixed inset-0 z-[100] flex items-start justify-center bg-[#141413]/45 px-4 pt-16 backdrop-blur-[2px] sm:pt-24"
             onClick={() => setOpen(false)}
           >
             <div
-              className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#263449] bg-[#121D2E] shadow-2xl"
+              className="w-full max-w-xl overflow-hidden border border-[#DAD6CC] bg-[#FAF8F4] shadow-[0_24px_64px_-16px_rgba(20,20,19,0.28)]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center gap-2.5 border-b border-[#263449] px-4 py-3">
-                <Search className="h-4 w-4 text-[#67E8F9]" />
+              <div className="flex items-center gap-2.5 border-b border-[#DAD6CC] px-4 py-3.5">
+                <Search className="h-4 w-4 shrink-0 text-[#E84A27]" aria-hidden="true" />
                 <input
                   type="text"
                   autoFocus
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setActiveIndex(0);
+                  }}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && filtered[0]) {
-                      navigate(filtered[0].href);
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setActiveIndex((i) =>
+                        filtered.length ? (i + 1) % filtered.length : 0
+                      );
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setActiveIndex((i) =>
+                        filtered.length
+                          ? (i - 1 + filtered.length) % filtered.length
+                          : 0
+                      );
+                    } else if (e.key === "Enter" && filtered[safeActiveIndex]) {
+                      e.preventDefault();
+                      navigate(filtered[safeActiveIndex].href);
                     }
                   }}
                   placeholder="Jump to routes, 11 projects, 5 labs, or journal notes..."
                   aria-label="Filter navigation targets"
-                  className="w-full bg-transparent text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none"
+                  className="w-full bg-transparent font-sans text-sm text-[#141413] placeholder:text-[#77756F] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close command palette"
-                  className="rounded p-1 text-[#9AA9BD] hover:text-[#F8FAFC]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-[#5E5C57] transition-colors hover:border-[#DAD6CC] hover:text-[#141413]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="max-h-80 overflow-y-auto p-2">
+              <div className="max-h-80 overflow-y-auto p-1.5">
                 {filtered.length === 0 ? (
-                  <p className="px-3 py-6 text-center font-mono text-xs text-[#9AA9BD]">
+                  <p className="px-3 py-8 text-center font-mono text-xs text-[#5E5C57]">
                     No matching route, project, or lab found.
                   </p>
                 ) : (
-                  filtered.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => navigate(item.href)}
-                      className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-[#0E1625]"
-                    >
-                      <div className="min-w-0">
-                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#67E8F9]">
-                          {item.group}
-                        </span>
-                        <span className="block truncate text-sm font-medium text-[#F8FAFC]">
-                          {item.label}
-                        </span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#9AA9BD]">
-                        <span className="hidden sm:inline">{item.hint}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-[#67E8F9]" />
-                      </div>
-                    </button>
-                  ))
+                  filtered.map((item, idx) => {
+                    const isHighlighted = idx === safeActiveIndex;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onMouseEnter={() => setActiveIndex(idx)}
+                        onClick={() => navigate(item.href)}
+                        className={`flex w-full items-center justify-between gap-3 border-l-2 px-3 py-2.5 text-left transition-colors ${
+                          isHighlighted
+                            ? "border-[#E84A27] bg-[#EFECE3]"
+                            : "border-transparent hover:bg-[#EFECE3]/60"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <span className="block font-mono text-[10px] uppercase tracking-[0.14em] text-[#C93818]">
+                            {item.group}
+                          </span>
+                          <span className="block truncate text-sm font-medium text-[#141413]">
+                            {item.label}
+                          </span>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2 font-mono text-[11px] text-[#5E5C57]">
+                          <span className="hidden sm:inline">{item.hint}</span>
+                          <ArrowRight
+                            className={`h-3.5 w-3.5 transition-transform ${
+                              isHighlighted
+                                ? "translate-x-0.5 text-[#E84A27]"
+                                : "text-[#77756F]"
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </div>
+                      </button>
+                    );
+                  })
                 )}
+              </div>
+
+              <div className="flex items-center justify-between border-t border-[#DAD6CC] bg-[#EFECE3]/70 px-4 py-2 font-mono text-[10px] text-[#5E5C57]">
+                <span>↑↓ navigate · ↵ open · esc close</span>
+                <span className="uppercase tracking-[0.12em]">Index / 001</span>
               </div>
             </div>
           </div>,

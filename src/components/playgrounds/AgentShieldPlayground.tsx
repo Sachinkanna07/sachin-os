@@ -217,35 +217,39 @@ export function AgentShieldPlayground() {
   return (
     <div
       id="agentshield-lab"
-      className="rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:p-7"
+      className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#263449] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded bg-[#A78BFA]/20 px-2 py-0.5 text-[#EDE9FE]">
-              INTERACTIVE SIMULATION · SIMULATED TOOLS ONLY
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+            <span className="rounded-sm border border-[#C93818]/40 bg-[#E84A27]/10 px-2 py-0.5 font-semibold uppercase tracking-wider text-[#C93818]">
+              02 · Simulation · Simulated Tools Only
             </span>
             <Link
               href="/projects/agentshield"
-              className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#C93818] hover:underline"
             >
               <span>Read AgentShield Case Study</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
-            AgentShield 7-Stage Policy Lab
+          <h2 className="mt-2 font-sans text-2xl font-bold text-[#141413] sm:text-3xl">
+            AgentShield{" "}
+            <span className="font-serif font-normal italic">
+              7-Stage Policy
+            </span>{" "}
+            Lab
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-[#9AA9BD]">
-            Test preset, custom, and adversarial tool requests against AgentShield&apos;s
-            deterministic policy rules, human-approval gate, and redaction audit
-            logger. Zero real privileged actions execute.
+          <p className="mt-1 max-w-3xl text-sm text-[#5E5C57]">
+            Test preset, custom, and adversarial tool requests against
+            AgentShield&apos;s deterministic policy rules, human-approval gate,
+            and redaction audit logger. Zero real privileged actions execute.
           </p>
         </div>
         <button
           type="button"
           onClick={resetLab}
-          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] px-3 py-1.5 font-mono text-xs text-[#9AA9BD] hover:text-[#F8FAFC]"
+          className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] px-3 py-1.5 font-mono text-xs text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset Lab</span>
@@ -254,8 +258,8 @@ export function AgentShieldPlayground() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-5">
-          <div className="rounded-xl border border-[#263449] bg-[#080D18]/85 p-4">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+          <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
               1. Tool Request &amp; Adversarial Presets
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -264,10 +268,10 @@ export function AgentShieldPlayground() {
                   key={sc.id}
                   type="button"
                   onClick={() => selectScenario(sc)}
-                  className={`rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors ${
+                  className={`rounded-sm border px-2.5 py-1.5 text-left text-xs transition-colors ${
                     selectedId === sc.id
-                      ? "border-[#67E8F9] bg-[#121D2E] text-[#67E8F9]"
-                      : "border-[#263449] bg-[#0E1625] text-[#9AA9BD] hover:text-[#F8FAFC]"
+                      ? "border-[#141413] bg-[#141413] font-medium text-[#FAF8F4]"
+                      : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                   }`}
                 >
                   {sc.label}
@@ -277,7 +281,7 @@ export function AgentShieldPlayground() {
 
             <div className="mt-4 space-y-3">
               <div>
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
                   Agent Identity
                 </label>
                 <input
@@ -287,12 +291,12 @@ export function AgentShieldPlayground() {
                     setSelectedId("custom");
                     setAgent(e.target.value);
                   }}
-                  className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                  className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
                   Requested Tool
                 </label>
                 <input
@@ -303,12 +307,12 @@ export function AgentShieldPlayground() {
                     setTool(e.target.value);
                     setHumanStatus("PENDING");
                   }}
-                  className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                  className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block font-mono text-[11px] text-[#9AA9BD]">
+                <label className="block font-mono text-[11px] text-[#5E5C57]">
                   Tool Arguments (JSON)
                 </label>
                 <textarea
@@ -318,43 +322,43 @@ export function AgentShieldPlayground() {
                     setSelectedId("custom");
                     setPayload(e.target.value);
                   }}
-                  className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                  className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <button
                 type="button"
                 onClick={() => recordToHistory(agent, tool, result)}
-                className="rounded-lg bg-[#67E8F9] px-4 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
+                className="rounded-sm border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
               >
-                Evaluate &amp; Append to Audit History
+                Evaluate &amp; Append to Audit Log
               </button>
             </div>
           </div>
         </div>
 
         <div className="min-w-0 space-y-4 lg:col-span-7">
-          <div className="rounded-xl border border-[#263449] bg-[#080D18]/95 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263449] pb-4">
-              <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#9AA9BD]">
-                <Lock className="h-4 w-4 text-[#67E8F9]" />
+          <div className="rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DAD6CC] pb-4">
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+                <Lock className="h-4 w-4 text-[#C93818]" />
                 <span>2. Policy Evaluation Verdict</span>
               </div>
 
               {result.verdict === "ALLOW" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#4ADE80]/40 bg-[#4ADE80]/15 px-3 py-1 font-mono text-xs font-semibold text-[#4ADE80]">
+                <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#C8F135] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#141413]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   ALLOW
                 </span>
               )}
               {result.verdict === "APPROVAL_REQUIRED" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/40 bg-amber-500/15 px-3 py-1 font-mono text-xs font-semibold text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#8A6D1D] bg-[#F5E8C2] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#5A4409]">
                   <Clock className="h-3.5 w-3.5" />
                   REQUIRE APPROVAL
                 </span>
               )}
               {result.verdict === "BLOCK" && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-500/15 px-3 py-1 font-mono text-xs font-semibold text-rose-300">
+                <span className="inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#E84A27] px-3 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#FAF8F4]">
                   <XCircle className="h-3.5 w-3.5" />
                   BLOCK
                 </span>
@@ -362,37 +366,37 @@ export function AgentShieldPlayground() {
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-lg border border-[#263449] bg-[#121D2E]/80 p-3">
-                <span className="block font-mono text-[10px] uppercase text-[#9AA9BD]">
+              <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-3">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
                   Deterministic Policy Match
                 </span>
-                <span className="mt-1 block font-mono text-xs text-[#F8FAFC]">
+                <span className="mt-1 block font-mono text-xs font-semibold text-[#141413]">
                   {result.policyRule}
                 </span>
               </div>
-              <div className="rounded-lg border border-[#263449] bg-[#121D2E]/80 p-3">
-                <span className="block font-mono text-[10px] uppercase text-[#9AA9BD]">
+              <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-3">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
                   Risk Score &amp; Advisory Scan
                 </span>
-                <span className="mt-1 block font-mono text-xs text-[#67E8F9]">
+                <span className="mt-1 block font-mono text-xs font-semibold text-[#C93818]">
                   {result.riskScore} / 100 · {result.advisorySignal}
                 </span>
               </div>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-[#CBD5E1]">
+            <p className="mt-4 text-sm leading-relaxed text-[#141413]/90">
               {result.explanation}
             </p>
 
             {result.verdict === "APPROVAL_REQUIRED" && (
-              <div className="mt-4 rounded-xl border border-amber-400/35 bg-amber-500/10 p-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                  <span className="flex items-center gap-1.5 text-amber-200">
+              <div className="mt-4 rounded-sm border border-[#8A6D1D] bg-[#F5E8C2]/55 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#5A4409]">
+                  <span className="flex items-center gap-1.5 font-semibold">
                     <ShieldCheck className="h-4 w-4" />
                     Human Gate Queue (300s · Single-Use Token:{" "}
                     {result.approvalToken})
                   </span>
-                  <span className="text-amber-300">State: {humanStatus}</span>
+                  <span className="font-bold">State: {humanStatus}</span>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button
@@ -402,7 +406,7 @@ export function AgentShieldPlayground() {
                       setHumanStatus("APPROVED");
                       recordToHistory(agent, tool, result, "HUMAN_APPROVED");
                     }}
-                    className="rounded-md bg-emerald-500/20 px-3 py-1.5 font-mono text-xs text-emerald-200 hover:bg-emerald-500/30 disabled:opacity-50"
+                    className="rounded-sm border border-[#141413] bg-[#C8F135] px-3 py-1.5 font-mono text-xs font-semibold text-[#141413] disabled:opacity-45"
                   >
                     Simulate Approve (Consume Token)
                   </button>
@@ -413,7 +417,7 @@ export function AgentShieldPlayground() {
                       setHumanStatus("DENIED");
                       recordToHistory(agent, tool, result, "HUMAN_DENIED");
                     }}
-                    className="rounded-md bg-rose-500/20 px-3 py-1.5 font-mono text-xs text-rose-200 hover:bg-rose-500/30 disabled:opacity-50"
+                    className="rounded-sm border border-[#141413] bg-[#E84A27] px-3 py-1.5 font-mono text-xs font-semibold text-[#FAF8F4] disabled:opacity-45"
                   >
                     Simulate Deny
                   </button>
@@ -421,12 +425,13 @@ export function AgentShieldPlayground() {
               </div>
             )}
 
-            <div className="mt-4 rounded-lg border border-[#263449] bg-[#121D2E] p-3 font-mono text-xs">
-              <div className="flex items-center gap-1.5 text-[10px] uppercase text-[#9AA9BD]">
-                <ShieldAlert className="h-3.5 w-3.5 text-[#A78BFA]" />
+            {/* Dark Charcoal Redacted Audit Output */}
+            <div className="mt-4 rounded-sm border border-[#141413] bg-[#141413] p-4 font-mono text-xs text-[#FAF8F4]">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#C8F135]">
+                <ShieldAlert className="h-3.5 w-3.5" />
                 <span>Post-Redaction Audit Payload</span>
               </div>
-              <pre className="mt-2 overflow-x-auto text-[11px] text-[#67E8F9]">
+              <pre className="mt-2 overflow-x-auto text-[11px] leading-relaxed text-[#E6E3DC]">
 {JSON.stringify(
   {
     agent,
@@ -445,20 +450,20 @@ export function AgentShieldPlayground() {
             </div>
 
             {auditHistory.length > 0 && (
-              <div className="mt-4 rounded-lg border border-[#263449] bg-[#0E1625] p-3">
-                <p className="font-mono text-[10px] uppercase text-[#9AA9BD]">
+              <div className="mt-4 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-3.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
                   Session Audit History ({auditHistory.length})
                 </p>
                 <div className="mt-2 space-y-1.5 font-mono text-[11px]">
                   {auditHistory.map((evt) => (
                     <div
                       key={evt.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#263449]/70 bg-[#121D2E] px-2.5 py-1.5"
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5"
                     >
-                      <span className="text-[#CBD5E1]">
+                      <span className="text-[#141413]">
                         {evt.agent} → {evt.tool}
                       </span>
-                      <span className="text-[#67E8F9]">
+                      <span className="font-semibold text-[#C93818]">
                         {evt.verdict} (risk {evt.riskScore})
                       </span>
                     </div>

@@ -23,7 +23,7 @@ const VARIANT_SIZES: Record<
   { button: string; icon: string; gap: string }
 > = {
   showcase: {
-    button: "min-h-[38px] px-3.5 py-2 text-xs",
+    button: "min-h-[40px] px-4 py-2 text-xs",
     icon: "h-3.5 w-3.5",
     gap: "gap-2.5",
   },
@@ -33,7 +33,7 @@ const VARIANT_SIZES: Record<
     gap: "gap-2",
   },
   compact: {
-    button: "min-h-[30px] px-2.5 py-1 text-[11px]",
+    button: "min-h-[32px] px-2.5 py-1 text-[11px]",
     icon: "h-3 w-3",
     gap: "gap-1.5",
   },
@@ -70,7 +70,7 @@ export function ProjectActionBar({
           target="_blank"
           rel="noopener noreferrer"
           data-cursor="LIVE ↗"
-          className={`inline-flex items-center gap-1.5 rounded-lg bg-emerald-400 font-semibold text-[#080D18] shadow-sm shadow-emerald-500/20 transition-colors hover:bg-emerald-300 ${sizing.button}`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#C8F135] font-mono font-semibold uppercase tracking-wider text-[#141413] transition-colors hover:bg-[#b8e222] ${sizing.button}`}
         >
           <ExternalLink className={sizing.icon} aria-hidden="true" />
           <span>Live Demo</span>
@@ -85,10 +85,10 @@ export function ProjectActionBar({
         <Link
           href={`/projects/${project.slug}`}
           data-cursor="CASE →"
-          className={`inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors ${sizing.button} ${
+          className={`inline-flex items-center gap-1.5 rounded-sm font-mono font-semibold uppercase tracking-wider transition-colors ${sizing.button} ${
             hasPublicDemo
-              ? "border border-[#67E8F9]/50 bg-[#67E8F9]/12 text-[#67E8F9] hover:bg-[#67E8F9]/22"
-              : "bg-[#67E8F9] text-[#080D18] hover:bg-[#a5f3fc]"
+              ? "border border-[#141413] bg-[#FAF8F4] text-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
+              : "border border-[#141413] bg-[#141413] text-[#FAF8F4] hover:border-[#C93818] hover:bg-[#C93818]"
           }`}
         >
           <span>Case Study</span>
@@ -99,10 +99,10 @@ export function ProjectActionBar({
       {shouldShowLab && labHref && (
         <Link
           href={labHref}
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-[#A78BFA]/45 bg-[#A78BFA]/15 font-medium text-[#EDE9FE] transition-colors hover:bg-[#A78BFA]/25 ${sizing.button}`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#E84A27]/45 bg-[#E84A27]/8 font-mono font-medium uppercase tracking-wider text-[#C93818] transition-colors hover:border-[#C93818] hover:bg-[#E84A27]/15 ${sizing.button}`}
         >
           <FlaskConical
-            className={`${sizing.icon} text-[#A78BFA]`}
+            className={`${sizing.icon} text-[#C93818]`}
             aria-hidden="true"
           />
           <span>
@@ -118,7 +118,7 @@ export function ProjectActionBar({
           href={project.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] font-medium text-[#F8FAFC] transition-colors hover:border-[#67E8F9]/60 ${sizing.button}`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] font-mono font-medium uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413] ${sizing.button}`}
         >
           <FolderGit2 className={sizing.icon} aria-hidden="true" />
           <span>GitHub</span>
@@ -132,7 +132,7 @@ export function ProjectActionBar({
           href={project.releaseUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={`inline-flex items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] font-mono font-medium text-[#67E8F9] transition-colors hover:border-[#67E8F9]/60 ${sizing.button}`}
+          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] font-mono font-medium uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413] ${sizing.button}`}
         >
           <Tag className={sizing.icon} aria-hidden="true" />
           <span>

@@ -2,361 +2,444 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowDown, ArrowRight, FileText, Mail } from "lucide-react";
+import { ArrowDownRight, ArrowRight, FileText, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
-import { KineticLines, Magnetic } from "@/components/motion/MotionPrimitives";
 
-const EDITORIAL_METRICS = [
-  { value: profile.education.cgpa, label: "CGPA", detail: `Scale / ${profile.education.scale}` },
-  { value: "11", label: "Projects", detail: "5 Flagship · 6 Archive" },
-  { value: "01", label: "VSecure Internship", detail: "Cyber Security · Dec 2025–Jan 2026" },
+const HERO_METRICS = [
+  { value: profile.education.cgpa, label: "CGPA", detail: `B.E. CSE · ${profile.education.shortInstitution}` },
+  { value: "11", label: "PROJECTS", detail: "5 Flagship · 6 Archive" },
+  { value: "01", label: "INTERNSHIP", detail: "VSecure Networks · Cyber Sec" },
 ] as const;
 
-const SPATIAL_SYSTEM_NODES = [
-  {
-    id: "giggle-gallery",
-    index: "01",
-    label: "Giggle Gallery",
-    domain: "LIVE WEB PRODUCT",
-    status: "LIVE",
-    dotClass: "bg-emerald-400",
-    anchor: "#showcase-giggle-gallery",
-    detail: "Next.js + Neon PostgreSQL + Idempotent Checkout",
-    posClass: "lg:-left-4 lg:top-6",
-  },
-  {
-    id: "contextos",
-    index: "02",
-    label: "ContextOS",
-    domain: "LOCAL AI MEMORY",
-    status: "LOCAL",
-    dotClass: "bg-[#67E8F9]",
-    anchor: "#showcase-contextos",
-    detail: "Python + SQLite WAL + Hybrid BM25/RRF + MCP",
-    posClass: "lg:-right-4 lg:top-14",
-  },
-  {
-    id: "kish",
-    index: "03",
-    label: "KISH",
-    domain: "BILINGUAL WORKFLOW",
-    status: "LIVE",
-    dotClass: "bg-emerald-400",
-    anchor: "#showcase-kish",
-    detail: "EN / தமிழ் Agricultural Procurement State Machine",
-    posClass: "lg:-left-4 lg:bottom-28",
-  },
-  {
-    id: "agentshield",
-    index: "05",
-    label: "AgentShield",
-    domain: "POLICY GATEWAY",
-    status: "PROTOTYPE",
-    dotClass: "bg-amber-400",
-    anchor: "#showcase-agentshield",
-    detail: "Deterministic Tool Boundary · ALLOW / HOLD / BLOCK",
-    posClass: "lg:-right-4 lg:bottom-28",
-  },
+const DIAGRAM_NODES = [
+  { id: "ai", label: "AI MEMORY", x: 54, y: 66, accent: true },
+  { id: "sec", label: "POLICY GATE", x: 406, y: 92, accent: false },
+  { id: "web", label: "FULL-STACK", x: 46, y: 392, accent: false },
+  { id: "app", label: "ANDROID", x: 408, y: 424, accent: true },
 ] as const;
 
 export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
-  const [activeNodeId, setActiveNodeId] = useState<string>(SPATIAL_SYSTEM_NODES[0].id);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const diagramLayerRef = useRef<SVGSVGElement>(null);
+  const frameLayerRef = useRef<HTMLDivElement>(null);
 
-  const activeNode =
-    SPATIAL_SYSTEM_NODES.find((n) => n.id === activeNodeId) ??
-    SPATIAL_SYSTEM_NODES[0];
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  const handleStageMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({
-      rx: Number((-ny * 5).toFixed(2)),
-      ry: Number((nx * 6).toFixed(2)),
-    });
-  };
+    let rafId = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let running = false;
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+
+      if (diagramLayerRef.current) {
+        diagramLayerRef.current.style.transform = `translate3d(${(currentX * 14).toFixed(2)}px, ${(currentY * 14).toFixed(2)}px, 0)`;
+      }
+      if (frameLayerRef.current) {
+        frameLayerRef.current.style.transform = `perspective(1000px) rotateX(${(-currentY * 2.4).toFixed(2)}deg) rotateY(${(currentX * 2.8).toFixed(2)}deg)`;
+      }
+
+      if (Math.abs(targetX - currentX) > 0.002 || Math.abs(targetY - currentY) > 0.002) {
+        rafId = window.requestAnimationFrame(animate);
+      } else {
+        running = false;
+      }
+    };
+
+    const startLoop = () => {
+      if (!running) {
+        running = true;
+        rafId = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const rect = stage.getBoundingClientRect();
+      targetX = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+      targetY = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+      startLoop();
+    };
+
+    const onLeave = () => {
+      targetX = 0;
+      targetY = 0;
+      startLoop();
+    };
+
+    stage.addEventListener("pointermove", onMove, { passive: true });
+    stage.addEventListener("pointerleave", onLeave, { passive: true });
+
+    return () => {
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerleave", onLeave);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  const entrance = (delay: number) =>
+    prefersReducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 14 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
+        };
 
   return (
-    <section className="relative mx-auto max-w-6xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12 lg:pb-16 lg:pt-14">
-      <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* Left: Kinetic Workspace Identity & Intro */}
-        <div className="min-w-0 lg:col-span-7">
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-            className="inline-flex flex-wrap items-center gap-2.5 rounded-full border border-[#1F2D42] bg-[#0C1424]/85 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#67E8F9]"
-          >
-            <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
-              <span className="beacon-ring absolute inset-0 rounded-full bg-[#4ADE80]" />
-              <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
-            </span>
-            <span>
-              {profile.name} · B.E. CSE ({profile.education.period}) ·{" "}
-              {profile.education.shortInstitution}
-            </span>
-          </motion.div>
+    <section
+      aria-label="Introduction"
+      className="relative overflow-x-clip bg-[#F6F3EC] text-[#141413]"
+    >
+      <div className="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-8 sm:pt-14 lg:pb-20 lg:pt-16">
+        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column — Editorial Split Copy */}
+          <div className="min-w-0 lg:col-span-7">
+            <motion.div
+              {...entrance(0)}
+              className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C93818]"
+            >
+              <span
+                aria-hidden="true"
+                className="inline-block h-[2px] w-7 bg-[#E84A27]"
+              />
+              <span>001 / PRODUCT ENGINEER · COIMBATORE</span>
+            </motion.div>
 
-          <h1 className="mt-5 font-display text-[2.2rem] font-bold leading-[1.05] tracking-tight text-[#F8FAFC] sm:text-5xl lg:text-[3.55rem]">
-            <KineticLines
-              lines={[
-                "Building intelligent",
-                "systems. Engineering",
-                "meaningful products.",
-              ]}
-            />
-          </h1>
+            <motion.h1
+              {...entrance(0.08)}
+              className="mt-6 font-display text-[clamp(2.55rem,5.7vw,4.95rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#141413]"
+            >
+              <span className="block">I turn</span>
+              <span className="block font-serif font-normal italic tracking-[-0.01em] text-[#141413]">
+                complex ideas
+              </span>
+              <span className="block">into</span>
+              <span className="relative inline-block font-serif font-normal italic tracking-[-0.01em] text-[#141413]">
+                working products.
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 360 18"
+                  preserveAspectRatio="none"
+                  className="pointer-events-none mt-1 block h-3 w-full text-[#E84A27]"
+                >
+                  <path
+                    d="M2 11 C74 4, 148 15, 224 8 C278 3, 326 11, 358 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </motion.h1>
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.22 }}
-            className="mt-5 max-w-2xl text-base leading-relaxed text-[#CBD5E1] sm:text-[17px]"
-          >
-            Computer Science and Engineering undergraduate at{" "}
-            <span className="font-medium text-[#F8FAFC]">
-              {profile.education.institution}
-            </span>{" "}
-            building local-first AI memory runtimes, transactional full-stack
-            web products, deterministic agent security gateways, and native
-            Android applications.
-          </motion.p>
+            <motion.p
+              {...entrance(0.18)}
+              className="mt-6 max-w-xl font-sans text-base leading-relaxed text-[#5E5C57] sm:text-[17px]"
+            >
+              B.E. Computer Science &amp; Engineering undergraduate at{" "}
+              <strong className="font-medium text-[#141413]">
+                {profile.education.institution}
+              </strong>{" "}
+              ({profile.education.cgpa} CGPA, {profile.education.period}). Building
+              reliable AI memory systems, security gateways, Android applications,
+              and full-stack web products.
+            </motion.p>
 
-          {/* Magnetic CTAs */}
-          <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.3 }}
-            className="mt-7 flex flex-wrap items-center gap-3"
-          >
-            <Magnetic>
+            {/* Primary CTAs */}
+            <motion.div
+              {...entrance(0.26)}
+              className="mt-8 flex flex-wrap items-center gap-3"
+            >
               <a
                 href="#flagship-showcases"
-                data-cursor="EXPLORE ↓"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#67E8F9] px-5 py-2.5 text-sm font-semibold text-[#060A13] shadow-lg shadow-[#67E8F9]/15 transition-colors hover:bg-[#a5f3fc]"
+                className="group inline-flex min-h-[46px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] transition-colors hover:border-[#E84A27] hover:bg-[#E84A27]"
               >
-                <span>Explore Work</span>
-                <ArrowDown className="h-4 w-4" aria-hidden="true" />
+                <span>Explore Projects</span>
+                <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
               </a>
-            </Magnetic>
 
-            <Magnetic strength={0.18}>
               <Link
-                href="/projects"
-                data-cursor="11 BUILDS"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#263449] bg-[#101B2E] px-4 py-2.5 text-sm font-semibold text-[#F8FAFC] transition-colors hover:border-[#67E8F9]/60 hover:text-[#67E8F9]"
+                href="/resume"
+                className="inline-flex min-h-[46px] items-center gap-2 border border-[#141413]/30 bg-[#FAF8F4] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#EFECE3]"
               >
-                <span>All Projects</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                <FileText className="h-3.5 w-3.5 text-[#C93818]" aria-hidden="true" />
+                <span>View Resume</span>
               </Link>
-            </Magnetic>
 
-            <Link
-              href="/resume"
-              data-cursor="RÉSUMÉ"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#1F2D42] bg-[#0C1424] px-4 py-2.5 text-sm font-medium text-[#F8FAFC] transition-colors hover:border-[#67E8F9]/60 hover:text-[#67E8F9]"
+              <Link
+                href="/contact"
+                className="inline-flex min-h-[46px] items-center gap-2 border border-[#C93818]/40 bg-transparent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#C93818] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
+              >
+                <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Let&apos;s Connect</span>
+              </Link>
+            </motion.div>
+
+            {/* Social Links */}
+            <motion.div
+              {...entrance(0.32)}
+              className="mt-5 flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#5E5C57]"
             >
-              <FileText className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
-              <span>Resume</span>
-            </Link>
-
-            <div className="flex items-center gap-2 pl-0.5">
               <a
                 href={profile.contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-cursor="GITHUB"
-                aria-label="GitHub profile (opens in new tab)"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#1F2D42] bg-[#0C1424] p-2.5 text-[#9AA9BD] transition-colors hover:border-[#67E8F9]/50 hover:text-[#F8FAFC]"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-                </svg>
+                <span>GitHub</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </a>
+              <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
               <a
                 href={profile.contact.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                data-cursor="LINKEDIN"
-                aria-label="LinkedIn profile (opens in new tab)"
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#1F2D42] bg-[#0C1424] p-2.5 text-[#9AA9BD] transition-colors hover:border-[#67E8F9]/50 hover:text-[#F8FAFC]"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
               >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
+                <span>LinkedIn</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </a>
+              <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
               <Link
-                href="/contact"
-                data-cursor="PING"
-                aria-label="Contact Sachin Kanna M"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#1F2D42] bg-[#0C1424] px-3.5 py-2.5 text-sm font-medium text-[#CBD5E1] transition-colors hover:border-[#67E8F9]/50 hover:text-[#F8FAFC]"
+                href="/projects"
+                className="inline-flex items-center gap-1.5 transition-colors hover:text-[#C93818]"
               >
-                <Mail className="h-4 w-4 text-[#67E8F9]" aria-hidden="true" />
-                <span>Contact</span>
+                <span>Full Archive (11)</span>
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
               </Link>
-            </div>
-          </motion.div>
-
-          {/* Crisp editorial hairline metrics */}
-          <dl className="mt-9 grid grid-cols-3 divide-x divide-[#1F2D42] border-y border-[#1F2D42] py-4">
-            {EDITORIAL_METRICS.map((metric, idx) => (
-              <div
-                key={metric.label}
-                className={idx === 0 ? "min-w-0 pr-3 sm:pr-4" : idx === 1 ? "min-w-0 px-3 sm:px-6" : "min-w-0 pl-3 sm:pl-6"}
-              >
-                <dt className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-[#67E8F9]">
-                  {metric.label}
-                </dt>
-                <dd className="mt-1 font-display text-2xl font-bold tracking-tight text-[#F8FAFC] sm:text-3xl">
-                  {metric.value}
-                </dd>
-                <dd className="mt-0.5 text-[11px] leading-snug text-[#9AA9BD]">
-                  {metric.detail}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-
-        {/* Right: Pointer-Responsive Spatial Portrait & Interconnected System Stage */}
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="min-w-0 lg:col-span-5"
-        >
-          <div
-            onMouseMove={handleStageMove}
-            onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
-            className="relative mx-auto max-w-[440px] lg:max-w-none"
-          >
-            {/* Animated SVG Interconnected Topology behind Portrait */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 420 420"
-              className="pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] opacity-75"
-            >
-              <circle
-                cx="210"
-                cy="205"
-                r="176"
-                fill="none"
-                stroke="#1F2D42"
-                strokeWidth="1"
-                strokeDasharray="4 6"
-              />
-              <path
-                d="M 48 64 Q 140 120 210 190 M 374 88 Q 290 140 210 190 M 44 316 Q 130 250 210 210 M 368 336 Q 295 270 210 210"
-                fill="none"
-                stroke="#67E8F9"
-                strokeOpacity="0.35"
-                strokeWidth="1.2"
-                className="svg-flow-line"
-              />
-            </svg>
-
-            {/* Portrait Core Stage */}
-            <motion.div
-              animate={{
-                rotateX: tilt.rx,
-                rotateY: tilt.ry,
-              }}
-              transition={{ type: "spring", stiffness: 220, damping: 22 }}
-              style={{ transformPerspective: 900 }}
-              className="relative overflow-hidden rounded-3xl border border-[#263449] bg-[#0C1424] p-3 shadow-2xl shadow-black/50 will-change-transform"
-            >
-              <div className="relative aspect-[4/4.1] w-full overflow-hidden rounded-2xl bg-[#060A13]">
-                <Image
-                  src={profile.portrait}
-                  alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 92vw, 420px"
-                  className="object-cover object-top"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#060A13]/85 via-[#060A13]/25 to-transparent" />
-              </div>
-
-              {/* Clean Active Node Telemetry Footer (Zero overlap with portrait or floating pills) */}
-              <div className="mt-2.5 rounded-xl border border-[#1F2D42] bg-[#060A13]/95 px-3.5 py-2.5">
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                  <span className="flex min-w-0 items-center gap-1.5 text-[#67E8F9]">
-                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${activeNode.dotClass}`} />
-                    <span className="truncate">
-                      SYSTEM {activeNode.index} · {activeNode.domain}
-                    </span>
-                  </span>
-                  <a
-                    href={activeNode.anchor}
-                    data-cursor="JUMP ↓"
-                    className="shrink-0 text-[#F8FAFC] hover:text-[#67E8F9]"
-                  >
-                    Inspect ↓
-                  </a>
-                </div>
-                <p className="mt-1 truncate text-xs font-medium text-[#CBD5E1]">
-                  <span className="font-display font-semibold text-[#F8FAFC]">
-                    {activeNode.label}:
-                  </span>{" "}
-                  {activeNode.detail}
-                </p>
-              </div>
             </motion.div>
 
-            {/* Desktop Orbiting Interactive Nodes (hover/click) */}
-            {SPATIAL_SYSTEM_NODES.map((node) => {
-              const selected = node.id === activeNode.id;
-              return (
-                <a
-                  key={node.id}
-                  href={node.anchor}
-                  onMouseEnter={() => setActiveNodeId(node.id)}
-                  onFocus={() => setActiveNodeId(node.id)}
-                  data-cursor="SYSTEM"
-                  className={`hidden items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[10px] shadow-lg backdrop-blur-md transition-all lg:absolute lg:inline-flex ${node.posClass} ${
-                    selected
-                      ? "z-20 scale-105 border-[#67E8F9]/75 bg-[#0C1424]/95 text-[#F8FAFC]"
-                      : "z-10 border-[#263449] bg-[#060A13]/90 text-[#9AA9BD] hover:border-[#67E8F9]/50 hover:text-[#F8FAFC]"
-                  }`}
+            {/* Hairline Editorial Metrics */}
+            <motion.dl
+              {...entrance(0.38)}
+              className="mt-10 grid grid-cols-3 divide-x divide-[#DAD6CC] border-y border-[#DAD6CC] py-4"
+            >
+              {HERO_METRICS.map((metric, idx) => (
+                <div
+                  key={metric.label}
+                  className={
+                    idx === 0
+                      ? "min-w-0 pr-3 sm:pr-5"
+                      : idx === 1
+                        ? "min-w-0 px-3 sm:px-6"
+                        : "min-w-0 pl-3 sm:pl-6"
+                  }
                 >
-                  <span className={`h-1.5 w-1.5 rounded-full ${node.dotClass}`} />
-                  <span>{node.label}</span>
-                  <span className="text-[#67E8F9]/80">{node.status}</span>
-                </a>
-              );
-            })}
-
-            {/* Mobile / Tablet Interactive Signal Selector */}
-            <div className="mt-3 grid grid-cols-2 gap-2 lg:hidden">
-              {SPATIAL_SYSTEM_NODES.map((node) => {
-                const selected = node.id === activeNode.id;
-                return (
-                  <button
-                    key={node.id}
-                    type="button"
-                    onClick={() => setActiveNodeId(node.id)}
-                    className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left font-mono text-[10px] transition-colors ${
-                      selected
-                        ? "border-[#67E8F9]/60 bg-[#101B2E] text-[#F8FAFC]"
-                        : "border-[#1F2D42] bg-[#0C1424] text-[#9AA9BD]"
-                    }`}
-                  >
-                    <span className="flex min-w-0 items-center gap-1.5 truncate">
-                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${node.dotClass}`} />
-                      <span className="truncate">{node.label}</span>
-                    </span>
-                    <span className="shrink-0 text-[#67E8F9]">{node.status}</span>
-                  </button>
-                );
-              })}
-            </div>
+                  <dt className="truncate font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C93818]">
+                    {metric.label}
+                  </dt>
+                  <dd className="mt-1 font-display text-2xl font-bold tracking-tight text-[#141413] sm:text-3xl">
+                    {metric.value}
+                  </dd>
+                  <dd className="mt-0.5 text-[11px] leading-snug text-[#5E5C57]">
+                    {metric.detail}
+                  </dd>
+                </div>
+              ))}
+            </motion.dl>
           </div>
-        </motion.div>
+
+          {/* Right Column — Asymmetrical Editorial Portrait & Hand-Drawn Engineering Diagram */}
+          <motion.div
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.52, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+            className="min-w-0 lg:col-span-5"
+          >
+            <div
+              ref={stageRef}
+              className="relative mx-auto max-w-[460px] py-6 sm:px-5 lg:max-w-none"
+            >
+              {/* Hand-drawn SVG interconnected engineering diagram */}
+              <svg
+                ref={diagramLayerRef}
+                aria-hidden="true"
+                viewBox="0 0 460 500"
+                className="pointer-events-none absolute -inset-2 h-[calc(100%+1rem)] w-[calc(100%+1rem)] transition-transform duration-150 ease-out will-change-transform"
+              >
+                {/* Drafting border frame offset */}
+                <rect
+                  x="26"
+                  y="34"
+                  width="396"
+                  height="422"
+                  fill="none"
+                  stroke="#DAD6CC"
+                  strokeWidth="1"
+                  strokeDasharray="6 6"
+                />
+
+                {/* Bezier hand-drawn hairlines linking engineering domains */}
+                <path
+                  d="M 54 66 C 122 52, 134 118, 178 130"
+                  fill="none"
+                  stroke="#141413"
+                  strokeOpacity="0.45"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M 406 92 C 350 76, 338 148, 294 156"
+                  fill="none"
+                  stroke="#E84A27"
+                  strokeOpacity="0.72"
+                  strokeWidth="1.3"
+                  strokeDasharray="4 4"
+                />
+                <path
+                  d="M 46 392 C 110 404, 130 342, 162 328"
+                  fill="none"
+                  stroke="#141413"
+                  strokeOpacity="0.4"
+                  strokeWidth="1.2"
+                />
+                <path
+                  d="M 408 424 C 344 432, 326 362, 296 346"
+                  fill="none"
+                  stroke="#E84A27"
+                  strokeOpacity="0.75"
+                  strokeWidth="1.2"
+                />
+
+                {/* Subtle outer arc */}
+                <path
+                  d="M 24 220 C 4 290, 26 446, 128 476"
+                  fill="none"
+                  stroke="#DAD6CC"
+                  strokeWidth="1.1"
+                />
+
+                {/* Corner crop crosshairs */}
+                <g stroke="#141413" strokeWidth="1.1" strokeOpacity="0.55">
+                  <path d="M14 20 H28 M21 13 V27" />
+                  <path d="M432 20 H446 M439 13 V27" />
+                  <path d="M14 472 H28 M21 465 V479" />
+                  <path d="M432 472 H446 M439 465 V479" />
+                </g>
+
+                {/* Diagram Nodes */}
+                {DIAGRAM_NODES.map((node) => (
+                  <g key={node.id} transform={`translate(${node.x}, ${node.y})`}>
+                    {node.accent && (
+                      <circle
+                        r="11"
+                        fill="#E84A27"
+                        fillOpacity="0.16"
+                        className="beacon-ring"
+                      />
+                    )}
+                    <circle
+                      r="4.5"
+                      fill={node.accent ? "#E84A27" : "#141413"}
+                      stroke="#F6F3EC"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x={node.x < 200 ? 11 : -11}
+                      y="3"
+                      textAnchor={node.x < 200 ? "start" : "end"}
+                      fill="#5E5C57"
+                      fontSize="9"
+                      fontWeight="600"
+                      fontFamily="monospace"
+                      letterSpacing="0.1em"
+                    >
+                      {node.label}
+                    </text>
+                  </g>
+                ))}
+              </svg>
+
+              {/* Asymmetrical Editorial Portrait Plate (NOT circular) */}
+              <div
+                ref={frameLayerRef}
+                className="relative mx-auto w-[86%] sm:w-[82%] transition-transform duration-150 ease-out will-change-transform"
+              >
+                {/* Offset Paper Stone shadow sheet */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -bottom-3 -right-3 inset-x-3 top-3 border border-[#141413]/20 bg-[#EFECE3]"
+                />
+                {/* Vermilion corner registration tab */}
+                <div
+                  aria-hidden="true"
+                  className="absolute -left-2 -top-2 z-20 h-4 w-4 border-l-2 border-t-2 border-[#E84A27]"
+                />
+
+                <figure className="relative z-10 border border-[#141413] bg-[#FAF8F4] p-2.5 shadow-[0_24px_60px_-28px_rgba(20,20,19,0.32)] sm:p-3">
+                  <div
+                    className="relative aspect-[4/4.7] w-full overflow-hidden bg-[#141413]"
+                    style={{
+                      clipPath:
+                        "polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% 100%, 0 100%)",
+                    }}
+                  >
+                    <Image
+                      src={profile.portrait}
+                      alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
+                      fill
+                      priority
+                      sizes="(max-width: 768px) 84vw, 390px"
+                      className="object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#141413]/75 via-[#141413]/20 to-transparent"
+                    />
+                    <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 bg-[#141413]/85 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF8F4]">
+                      <span
+                        className="h-1.5 w-1.5 rounded-full bg-[#C8F135]"
+                        aria-hidden="true"
+                      />
+                      KPRIET · 2024–2028
+                    </span>
+                  </div>
+
+                  <figcaption className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#DAD6CC] pt-2.5">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#141413]">
+                      FIG. 01 — {profile.name}
+                    </span>
+                    <span className="font-serif text-sm italic text-[#5E5C57]">
+                      Coimbatore, IN
+                    </span>
+                  </figcaption>
+                </figure>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Hand-drawn SVG jagged/sketch transition divider */}
+      <div className="w-full overflow-hidden leading-none" aria-hidden="true">
+        <svg
+          viewBox="0 0 1440 36"
+          preserveAspectRatio="none"
+          className="block h-7 w-full sm:h-9"
+        >
+          <path
+            d="M0 24 L42 18 L94 26 L152 16 L218 25 L286 14 L350 22 L422 15 L498 25 L566 13 L634 22 L702 12 L774 24 L848 15 L916 23 L984 14 L1056 26 L1128 16 L1196 24 L1268 15 L1338 22 L1396 14 L1440 20 L1440 36 L0 36 Z"
+            fill="#EFECE3"
+          />
+          <path
+            d="M0 24 L42 18 L94 26 L152 16 L218 25 L286 14 L350 22 L422 15 L498 25 L566 13 L634 22 L702 12 L774 24 L848 15 L916 23 L984 14 L1056 26 L1128 16 L1196 24 L1268 15 L1338 22 L1396 14 L1440 20"
+            fill="none"
+            stroke="#141413"
+            strokeOpacity="0.24"
+            strokeWidth="1.2"
+          />
+        </svg>
       </div>
     </section>
   );

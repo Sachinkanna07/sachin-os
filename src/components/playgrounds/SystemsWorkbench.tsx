@@ -44,7 +44,7 @@ const CivoraWalkthroughLab = dynamic(
 
 function LabSkeleton({ title }: { title: string }) {
   return (
-    <div className="rounded-2xl border border-[#263449] bg-[#121D2E]/60 p-6 font-mono text-xs text-[#9AA9BD]">
+    <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-6 font-mono text-xs text-[#5E5C57]">
       {title}
     </div>
   );
@@ -53,9 +53,9 @@ function LabSkeleton({ title }: { title: string }) {
 export function SystemsWorkbench() {
   const labNav = [
     { href: "#contextos-lab", label: "01. ContextOS Lab" },
-    { href: "#agentshield-lab", label: "02. AgentShield Policy Lab" },
-    { href: "#kish-lab", label: "03. KISH Bilingual Lab" },
-    { href: "#giggle-gallery-lab", label: "04. Giggle Gallery Demo" },
+    { href: "#agentshield-lab", label: "02. AgentShield Policy" },
+    { href: "#kish-lab", label: "03. KISH Bilingual" },
+    { href: "#giggle-gallery-lab", label: "04. Giggle Gallery" },
     { href: "#civora-lab", label: "05. Civora Walkthrough" },
   ];
 
@@ -65,12 +65,15 @@ export function SystemsWorkbench() {
         aria-label="Engineering playground sections"
         className="mx-auto max-w-6xl px-4 sm:px-6"
       >
-        <div className="flex flex-wrap gap-2 rounded-xl border border-[#263449] bg-[#0E1625] p-3">
+        <div className="flex flex-wrap items-center gap-2 rounded-sm border border-[#141413] bg-[#EFECE3] p-3">
+          <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C93818]">
+            Jump to Lab:
+          </span>
           {labNav.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-1.5 font-mono text-xs text-[#CBD5E1] transition-colors hover:border-[#67E8F9]/60 hover:text-[#67E8F9]"
+              className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-1.5 font-mono text-xs text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
             >
               {item.label}
             </a>

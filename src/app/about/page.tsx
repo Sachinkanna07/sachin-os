@@ -1,5 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
-import { GraduationCap, Layers, Terminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { profile } from "@/data/profile";
 import { domainEvidence, skillInventory } from "@/data/skills";
@@ -7,156 +8,237 @@ import { domainEvidence, skillInventory } from "@/data/skills";
 export const metadata = buildMetadata({
   title: "About & Education",
   description:
-    "Academic background, engineering philosophy, AI-assisted workflow, and project-backed skill inventory of Sachin Kanna M.",
+    "Personal essay, KPRIET academic background, AI-assisted engineering accountability statement, and project-backed skills ledger of Sachin Kanna M.",
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="border-b border-[#253247] pb-8">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#67E8F9]">
-          OPERATOR PROFILE · ABOUT &amp; EDUCATION
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-          {profile.name}
-        </h1>
-        <p className="mt-2 font-mono text-sm text-[#67E8F9]">
-          {profile.headline}
-        </p>
-        <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#CBD5E1]">
-          {profile.about.intro}
-        </p>
+    <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-24">
+      {/* Asymmetric Editorial Essay & Exhibition Portrait */}
+      <header className="grid gap-10 border-b border-[#DAD6CC] pb-14 lg:grid-cols-12 lg:items-start lg:gap-14">
+        <div className="space-y-6 lg:col-span-7">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#C93818]">
+            003 / ABOUT &amp; ENGINEERING PHILOSOPHY
+          </p>
+          <h1 className="font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl lg:text-[68px]">
+            {profile.name}
+          </h1>
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#5E5C57]">
+            {profile.headline}
+          </p>
+
+          <div className="space-y-5 pt-2 text-[16px] leading-[1.78] text-[#2A2927]">
+            <p className="font-serif text-2xl leading-[1.35] text-[#141413] sm:text-[26px]">
+              {profile.about.intro}
+            </p>
+            <p>{profile.about.philosophy}</p>
+            <p className="text-[#5E5C57]">{profile.about.longTermGoal}</p>
+          </div>
+
+          {/* Direction Progression */}
+          <div className="border-t border-[#DAD6CC] pt-6">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#77756F]">
+              Long-Term Engineering Trajectory
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs text-[#141413]">
+              {profile.careerDirection.map((step, i) => (
+                <span key={step} className="inline-flex items-center gap-3">
+                  <span
+                    className={
+                      i === profile.careerDirection.length - 1
+                        ? "border-b border-[#E84A27] pb-0.5 font-semibold"
+                        : ""
+                    }
+                  >
+                    {step}
+                  </span>
+                  {i < profile.careerDirection.length - 1 && (
+                    <ArrowRight className="h-3.5 w-3.5 text-[#E84A27]" />
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Exhibition Framed Portrait */}
+        <figure className="lg:col-span-5">
+          <div className="border border-[#141413] bg-[#141413] p-3.5 sm:p-4">
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#242321]">
+              <Image
+                src={profile.portrait}
+                alt={`Studio portrait of ${profile.name}`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 420px"
+                className="object-cover object-top"
+              />
+            </div>
+            <figcaption className="mt-3.5 flex items-end justify-between gap-4 border-t border-[#32312E] pt-3">
+              <div>
+                <p className="font-serif text-lg italic leading-tight text-[#FAF8F4]">
+                  {profile.shortName}
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#B8B4AC]">
+                  {profile.location}
+                </p>
+              </div>
+              <span className="inline-block h-2.5 w-2.5 shrink-0 bg-[#E84A27]" aria-hidden="true" />
+            </figcaption>
+          </div>
+        </figure>
       </header>
 
-      {/* Education */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-          <GraduationCap className="h-4 w-4" />
-          <span>Academic Background</span>
-        </div>
-        <div className="grid gap-5 md:grid-cols-3">
-          <div className="rounded-2xl border border-[#67E8F9]/40 bg-[#111B2C]/85 p-6 md:col-span-2">
-            <div className="font-mono text-xs text-[#67E8F9]">
-              {profile.education.period} · {profile.education.academicStatus}
-            </div>
-            <h2 className="mt-1.5 font-display text-2xl font-bold text-[#F8FAFC]">
+      {/* Education Band — Paper Stone (NO semester-wise table) */}
+      <section aria-labelledby="education-heading" className="border border-[#DAD6CC] bg-[#EFECE3]">
+        <div className="grid divide-y divide-[#DAD6CC] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
+          <div className="space-y-4 p-6 sm:p-8 lg:col-span-7 lg:p-10">
+            <p
+              id="education-heading"
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]"
+            >
+              Academic Foundation · {profile.education.period}
+            </p>
+            <h2 className="font-serif text-3xl leading-[1.1] text-[#141413] sm:text-4xl">
               {profile.education.institution}
             </h2>
-            <p className="mt-1 text-sm text-[#CBD5E1]">
+            <p className="text-[15px] text-[#2A2927]">
               {profile.education.degree} · {profile.education.location}
             </p>
-            <div className="mt-4 inline-flex items-baseline gap-2 rounded-lg border border-[#253247] bg-[#080D18] px-4 py-2">
-              <span className="font-display text-2xl font-bold text-[#67E8F9]">
-                {profile.education.cgpa}
-              </span>
-              <span className="font-mono text-xs text-[#94A3B8]">
-                / {profile.education.scale} Overall CGPA
-              </span>
+            <div className="flex flex-wrap items-baseline gap-x-8 gap-y-4 border-t border-[#DAD6CC] pt-6">
+              <div>
+                <span className="font-serif text-5xl leading-none tabular-nums text-[#141413]">
+                  {profile.education.cgpa}
+                </span>
+                <span className="ml-2 font-mono text-xs text-[#5E5C57]">
+                  / {profile.education.scale} CGPA
+                </span>
+              </div>
+              <div className="font-mono text-xs uppercase tracking-[0.14em] text-[#5E5C57]">
+                {profile.education.academicStatus}
+              </div>
             </div>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-[#253247] bg-[#111B2C]/75 p-6">
-            <div className="font-mono text-xs uppercase tracking-wider text-[#94A3B8]">
-              School Education
-            </div>
-            {profile.education.schooling.map((s) => (
-              <div
-                key={s.level}
-                className="rounded-lg border border-[#253247] bg-[#080D18]/80 p-3"
-              >
-                <div className="flex items-center justify-between font-mono text-xs">
-                  <span className="text-[#F8FAFC]">{s.level}</span>
-                  <span className="font-bold text-[#67E8F9]">{s.result}</span>
-                </div>
-                <p className="mt-1 text-xs text-[#94A3B8]">{s.institution}</p>
+          <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5 lg:p-10">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]">
+                Prior Schooling (CBSE)
+              </p>
+              <div className="mt-5 divide-y divide-[#DAD6CC] border-t border-b border-[#DAD6CC]">
+                {profile.education.schooling.map((s) => (
+                  <div key={s.level} className="py-4">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[#141413]">
+                        {s.level}
+                      </span>
+                      <span className="font-serif text-2xl tabular-nums text-[#C93818]">
+                        {s.result}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[#5E5C57]">
+                      {s.institution}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            <p className="mt-5 font-mono text-[11px] text-[#77756F]">
+              Summary record only; internal university transcripts and IDs are
+              intentionally kept off public routes.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* Interests, Philosophy, AI Workflow */}
-      <section className="grid gap-5 md:grid-cols-3">
-        <div className="rounded-2xl border border-[#253247] bg-[#111B2C]/80 p-6">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            <Terminal className="h-4 w-4" />
-            <span>Engineering Interests</span>
-          </div>
-          <ul className="mt-3 space-y-2 text-sm text-[#CBD5E1]">
-            {profile.about.interests.map((item) => (
-              <li key={item} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#67E8F9]" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rounded-2xl border border-[#253247] bg-[#111B2C]/80 p-6">
-          <h2 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            Development Philosophy
-          </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
-            {profile.about.philosophy}
+      {/* AI-Assisted Accountability Statement & Engineering Focus */}
+      <section className="grid gap-10 lg:grid-cols-12 lg:gap-12">
+        <div className="space-y-4 border-l-2 border-[#E84A27] bg-[#FAF8F4] p-6 sm:p-8 lg:col-span-7">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C93818]">
+            Honest Engineering Disclosure
           </p>
-          <div className="mt-4 rounded-lg border border-[#253247] bg-[#080D18]/80 p-3 font-mono text-xs text-[#94A3B8]">
-            Career Direction:{" "}
-            <span className="text-[#F8FAFC]">
-              {profile.careerDirection.join(" → ")}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-[#253247] bg-[#111B2C]/80 p-6">
-          <h2 className="font-mono text-xs uppercase tracking-wider text-[#8B5CF6]">
-            AI-Assisted Development Workflow
+          <h2 className="font-serif text-3xl leading-[1.12] text-[#141413]">
+            AI-Assisted Workflow &amp; <span className="italic">Direct Accountability</span>
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#CBD5E1]">
+          <p className="text-[15px] leading-[1.75] text-[#2A2927]">
             {profile.about.aiWorkflow}
           </p>
-          <p className="mt-3 text-xs text-[#94A3B8]">
-            Every architecture diagram, module boundary, and test result on this
-            site traces directly to project codebases and verified documents.
+          <p className="border-t border-[#DAD6CC] pt-4 text-sm leading-relaxed text-[#5E5C57]">
+            Every architecture diagram, module boundary, benchmark number, and
+            test outcome documented across SACHIN.OS traces directly to project
+            codebases and verified records—with explicit caveats wherever tests
+            are synthetic or third-party integrations run in sandbox/test mode.
           </p>
+        </div>
+
+        <div className="space-y-4 lg:col-span-5">
+          <p className="border-b border-[#DAD6CC] pb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]">
+            Core Engineering Interests
+          </p>
+          <ol className="divide-y divide-[#DAD6CC] border-b border-[#DAD6CC]">
+            {profile.about.interests.map((item, idx) => (
+              <li key={item} className="flex items-start gap-4 py-4">
+                <span className="font-mono text-xs text-[#C93818]">
+                  0{idx + 1}
+                </span>
+                <span className="text-[15px] leading-snug text-[#141413]">
+                  {item}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Skills Inventory: Used in Projects vs Studied */}
-      <section id="skills" className="space-y-5">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            <Layers className="h-4 w-4" />
-            <span>Master Technical Skill Inventory</span>
+      {/* Project-Backed Skills Ledger (ZERO percentage bars!) */}
+      <section id="skills" aria-labelledby="skills-heading" className="space-y-8">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#DAD6CC] pb-5 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#C93818]">
+              Evidence Ledger · Zero Self-Rated Bars
+            </p>
+            <h2
+              id="skills-heading"
+              className="mt-2 font-serif text-3xl leading-tight text-[#141413] sm:text-4xl"
+            >
+              Project-Backed Skills vs.{" "}
+              <span className="italic">Studied &amp; Lab Exposure</span>
+            </h2>
           </div>
-          <h2 className="mt-1 font-display text-2xl font-bold text-[#F8FAFC]">
-            Project-Backed Evidence vs. Studied / Lab Exposure
-          </h2>
-          <p className="mt-1 text-sm text-[#94A3B8]">
-            Distinguishing technologies directly applied in repositories from
-            tools studied in courses, simulations, or internship labs.
+          <p className="max-w-sm text-xs leading-relaxed text-[#5E5C57]">
+            Technologies applied directly inside shipped or prototyped
+            repositories are separated strictly from coursework and lab tools.
           </p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2">
+        {/* Column Headings (desktop) */}
+        <div className="hidden grid-cols-12 gap-6 border-b border-[#141413] pb-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-[#5E5C57] md:grid">
+          <div className="col-span-3">Discipline</div>
+          <div className="col-span-5">Applied in Projects</div>
+          <div className="col-span-4">Studied / Course &amp; Lab Exposure</div>
+        </div>
+
+        <div className="divide-y divide-[#DAD6CC] border-b border-[#DAD6CC]">
           {skillInventory.map((group) => (
             <div
               key={group.category}
-              className="rounded-xl border border-[#253247] bg-[#111B2C]/80 p-5"
+              className="grid gap-4 py-5 md:grid-cols-12 md:items-start md:gap-6"
             >
-              <h3 className="font-display text-lg font-semibold text-[#F8FAFC]">
+              <h3 className="font-serif text-xl text-[#141413] md:col-span-3">
                 {group.category}
               </h3>
 
-              <div className="mt-3">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#67E8F9]">
-                  Used in Projects
+              <div className="md:col-span-5">
+                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#C93818] md:hidden">
+                  Applied in Projects
                 </span>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {group.usedInProjects.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded border border-[#67E8F9]/35 bg-[#080D18] px-2.5 py-1 font-mono text-xs text-[#F8FAFC]"
+                      className="border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[11px] text-[#141413]"
                     >
                       {tech}
                     </span>
@@ -164,15 +246,15 @@ export default function AboutPage() {
                 </div>
               </div>
 
-              <div className="mt-3">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
+              <div className="md:col-span-4">
+                <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.14em] text-[#77756F] md:hidden">
                   Studied / Course &amp; Lab Exposure
                 </span>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {group.studiedOrExposure.map((tech) => (
                     <span
                       key={tech}
-                      className="rounded border border-[#253247] bg-[#080D18]/60 px-2.5 py-1 font-mono text-xs text-[#94A3B8]"
+                      className="border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-1 font-mono text-[11px] text-[#5E5C57]"
                     >
                       {tech}
                     </span>
@@ -183,21 +265,25 @@ export default function AboutPage() {
           ))}
         </div>
 
-        <div className="rounded-xl border border-[#253247] bg-[#080D18]/85 p-5">
-          <h3 className="font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
-            Domain Evidence Mapping
-          </h3>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Domain Evidence Cross-Reference */}
+        <div className="border border-[#DAD6CC] bg-[#FAF8F4] p-6 sm:p-8">
+          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]">
+            Domain Evidence Cross-Reference
+          </p>
+          <div className="mt-4 divide-y divide-[#DAD6CC]">
             {domainEvidence.map((d) => (
               <div
                 key={d.domain}
-                className="rounded-lg border border-[#253247] bg-[#111B2C]/70 p-3.5"
+                className="grid gap-2 py-3.5 sm:grid-cols-12 sm:items-baseline sm:gap-4"
               >
-                <div className="font-semibold text-sm text-[#F8FAFC]">
+                <div className="font-serif text-lg text-[#141413] sm:col-span-4">
                   {d.domain}
                 </div>
-                <div className="mt-1 text-xs text-[#94A3B8]">
-                  Evidence: {d.evidence.join(", ")}
+                <div className="text-sm text-[#5E5C57] sm:col-span-5">
+                  {d.evidence.join(" · ")}
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#77756F] sm:col-span-3 sm:text-right">
+                  {d.levelNote}
                 </div>
               </div>
             ))}
@@ -207,15 +293,23 @@ export default function AboutPage() {
         <div className="flex flex-wrap gap-3 pt-2">
           <Link
             href="/projects"
-            className="rounded-lg bg-[#67E8F9] px-4 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
+            className="inline-flex min-h-[42px] items-center gap-2 bg-[#141413] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#E84A27]"
           >
-            Explore All 11 Projects
+            <span>Explore All 11 Projects</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
           <Link
             href="/experience"
-            className="rounded-lg border border-[#253247] bg-[#111B2C] px-4 py-2 text-xs font-semibold text-[#F8FAFC] hover:border-[#67E8F9]/60"
+            className="inline-flex min-h-[42px] items-center gap-2 border border-[#141413] bg-transparent px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#141413] transition-colors hover:bg-[#EFECE3]"
           >
-            View VSecure Internship
+            <span>VSecure Internship</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/resume"
+            className="inline-flex min-h-[42px] items-center gap-2 border border-[#DAD6CC] bg-[#FAF8F4] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413]"
+          >
+            <span>Résumé Studio</span>
           </Link>
         </div>
       </section>

@@ -147,220 +147,247 @@ export function ResumeWorkbench() {
 
   return (
     <div className="space-y-8">
-      {/* Switcher & Actions Bar (hidden in print) */}
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:flex-row sm:items-center print:hidden">
-        <div
-          role="tablist"
-          aria-label="Select targeted resume version"
-          className="flex flex-wrap gap-2"
-        >
-          {resumeTracks.map((t) => {
-            const active = t.id === track.id;
-            return (
-              <button
-                key={t.id}
-                role="tab"
-                type="button"
-                aria-selected={active}
-                onClick={() => setActiveId(t.id)}
-                className={`min-h-[38px] rounded-lg border px-3.5 py-2 font-mono text-xs transition-colors ${
-                  active
-                    ? "border-[#67E8F9] bg-[#0E1625] text-[#67E8F9]"
-                    : "border-[#263449] bg-[#080D18] text-[#9AA9BD] hover:text-[#F8FAFC]"
-                }`}
-              >
-                {t.index}. {t.title.replace(" Resume", "")}
-              </button>
-            );
-          })}
+      {/* Document Studio Control Console (hidden when printing) */}
+      <div className="border border-[#DAD6CC] bg-[#FAF8F4] print:hidden">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#DAD6CC] p-4 sm:p-5 lg:flex-row lg:items-center">
+          <div
+            role="tablist"
+            aria-label="Select targeted resume edition"
+            className="flex flex-wrap gap-2"
+          >
+            {resumeTracks.map((t) => {
+              const active = t.id === track.id;
+              return (
+                <button
+                  key={t.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={active}
+                  onClick={() => setActiveId(t.id)}
+                  className={`min-h-[42px] border px-4 py-2 font-mono text-xs uppercase tracking-wider transition-colors ${
+                    active
+                      ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
+                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                  }`}
+                >
+                  <span className={active ? "text-[#C8F135]" : "text-[#C93818]"}>
+                    {t.index}
+                  </span>{" "}
+                  · {t.title.replace(" Resume", "")}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#DAD6CC] bg-[#F6F3EC] px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413]"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              <span>Print Sheet</span>
+            </button>
+
+            <a
+              href={track.fileUrl}
+              download={track.filename}
+              className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#E84A27] bg-[#E84A27] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Download PDF</span>
+            </a>
+
+            <a
+              href={track.fileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#141413] bg-transparent px-3.5 py-2 font-mono text-xs uppercase tracking-wider text-[#141413] transition-colors hover:bg-[#EFECE3]"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span>Open PDF</span>
+            </a>
+          </div>
         </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] px-3.5 py-2 font-mono text-xs text-[#F8FAFC] hover:border-[#67E8F9]/60"
-          >
-            <Printer className="h-3.5 w-3.5 text-[#67E8F9]" />
-            <span>Print HTML Résumé</span>
-          </button>
-
-          <a
-            href={track.fileUrl}
-            download={track.filename}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#67E8F9] px-4 py-2 font-mono text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Download PDF</span>
-          </a>
-
-          <a
-            href={track.fileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#0E1625] px-3.5 py-2 font-mono text-xs text-[#CBD5E1] hover:border-[#67E8F9]/60"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            <span>Open PDF</span>
-          </a>
+        {/* Active Edition Brief */}
+        <div className="grid gap-4 bg-[#EFECE3] p-4 sm:grid-cols-12 sm:items-center sm:p-5">
+          <div className="sm:col-span-7">
+            <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C93818]">
+              {track.badge} · {track.filename}
+            </p>
+            <p className="mt-1 text-sm text-[#2A2927]">{track.subtitle}</p>
+          </div>
+          <div className="flex flex-wrap gap-1.5 sm:col-span-5 sm:justify-end">
+            {track.targetRoles.map((role) => (
+              <span
+                key={role}
+                className="border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#5E5C57]"
+              >
+                {role}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Printable ATS-Style HTML Résumé Card (inspired by ruphak.me/resume) */}
-      <article className="mx-auto max-w-4xl rounded-xl border border-[#263449] bg-white p-6 text-slate-900 shadow-xl sm:p-10 print:border-0 print:p-0 print:shadow-none">
-        <header className="flex flex-col justify-between gap-4 border-b-2 border-slate-900 pb-4 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl">
-              {profile.name.toUpperCase()}
-            </h2>
-            <p className="mt-1 text-xs font-semibold text-slate-700 sm:text-sm">
-              {content.headline}
-            </p>
-            <p className="mt-1 text-xs text-slate-600">{profile.location}</p>
-          </div>
-          <div className="space-y-0.5 text-left font-mono text-[11px] text-slate-700 sm:text-right">
+      {/* Studio Desk Backdrop + Printable ATS-Compliant Single-Column Sheet */}
+      <div className="border border-[#DAD6CC] bg-[#EFECE3] p-4 sm:p-8 lg:p-10 print:border-0 print:bg-white print:p-0">
+        <article className="mx-auto max-w-4xl border border-[#DAD6CC] bg-white p-6 text-[#141413] sm:p-10 print:max-w-none print:border-0 print:p-0">
+          <header className="flex flex-col justify-between gap-4 border-b-2 border-[#141413] pb-4 sm:flex-row sm:items-end">
             <div>
-              <a
-                href={`mailto:${profile.contact.email}`}
-                className="text-sky-800 hover:underline"
-              >
-                {profile.contact.email}
-              </a>
+              <h2 className="font-serif text-3xl font-normal tracking-tight text-[#141413] sm:text-4xl">
+                {profile.name.toUpperCase()}
+              </h2>
+              <p className="mt-1 text-xs font-semibold text-[#2A2927] sm:text-sm">
+                {content.headline}
+              </p>
+              <p className="mt-1 text-xs text-[#5E5C57]">{profile.location}</p>
             </div>
-            <div className="flex flex-wrap gap-x-2 sm:justify-end">
-              <a
-                href={profile.contact.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-800 hover:underline"
-              >
-                github.com/Sachinkanna07
-              </a>
-              <span>·</span>
-              <a
-                href={profile.contact.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-800 hover:underline"
-              >
-                linkedin.com/in/sachinkanna12
-              </a>
-              <span>·</span>
-              <a
-                href={profile.contact.leetcode}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-sky-800 hover:underline"
-              >
-                leetcode.com/u/sachinkanna12
-              </a>
+            <div className="space-y-0.5 text-left font-mono text-[11px] text-[#2A2927] sm:text-right">
+              <div>
+                <a
+                  href={`mailto:${profile.contact.email}`}
+                  className="text-[#C93818] hover:underline"
+                >
+                  {profile.contact.email}
+                </a>
+              </div>
+              <div className="flex flex-wrap gap-x-2 sm:justify-end">
+                <a
+                  href={profile.contact.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#141413] underline-offset-2 hover:text-[#C93818] hover:underline"
+                >
+                  github.com/Sachinkanna07
+                </a>
+                <span className="text-[#77756F]">·</span>
+                <a
+                  href={profile.contact.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#141413] underline-offset-2 hover:text-[#C93818] hover:underline"
+                >
+                  linkedin.com/in/sachinkanna12
+                </a>
+                <span className="text-[#77756F]">·</span>
+                <a
+                  href={profile.contact.leetcode}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#141413] underline-offset-2 hover:text-[#C93818] hover:underline"
+                >
+                  leetcode.com/u/sachinkanna12
+                </a>
+              </div>
+              <div className="text-[10px] text-[#5E5C57] print:hidden">
+                Phone contact included on downloadable PDF version
+              </div>
             </div>
-            <div className="text-[10px] text-slate-500 print:hidden">
-              Phone contact included on downloadable PDF version
-            </div>
-          </div>
-        </header>
+          </header>
 
-        <div className="mt-5 space-y-5 text-xs leading-relaxed text-slate-800">
-          <section>
-            <h3 className="border-b border-slate-300 pb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-900">
-              Profile Summary
-            </h3>
-            <p className="mt-2">{content.summary}</p>
-          </section>
+          <div className="mt-5 space-y-5 text-xs leading-relaxed text-[#2A2927]">
+            <section>
+              <h3 className="border-b border-[#DAD6CC] pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                Profile Summary
+              </h3>
+              <p className="mt-2">{content.summary}</p>
+            </section>
 
-          <section>
-            <h3 className="border-b border-slate-300 pb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-900">
-              Education
-            </h3>
-            <div className="mt-2 flex flex-wrap justify-between gap-2 font-semibold text-slate-900">
-              <span>
-                {profile.education.degree} — {profile.education.institution}
-              </span>
-              <span className="font-normal text-slate-600">
-                {profile.education.period} | Coimbatore, India
-              </span>
-            </div>
-            <p className="text-slate-700">
-              Overall CGPA: {profile.education.cgpa} / {profile.education.scale} (
-              {profile.education.academicStatus}) · Class XII CBSE (87%) · Class
-              X CBSE (82.8%)
-            </p>
-          </section>
+            <section>
+              <h3 className="border-b border-[#DAD6CC] pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                Education
+              </h3>
+              <div className="mt-2 flex flex-wrap justify-between gap-2 font-semibold text-[#141413]">
+                <span>
+                  {profile.education.degree} — {profile.education.institution}
+                </span>
+                <span className="font-normal text-[#5E5C57]">
+                  {profile.education.period} | Coimbatore, India
+                </span>
+              </div>
+              <p className="text-[#2A2927]">
+                Overall CGPA: {profile.education.cgpa} / {profile.education.scale}{" "}
+                ({profile.education.academicStatus}) · Class XII CBSE (87%) ·
+                Class X CBSE (82.8%)
+              </p>
+            </section>
 
-          <section>
-            <h3 className="border-b border-slate-300 pb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-900">
-              Technical Skills
-            </h3>
-            <div className="mt-2 space-y-1">
-              {content.skills.map((s) => (
-                <div key={s.label}>
-                  <strong className="text-slate-950">{s.label}: </strong>
-                  <span>{s.value}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section>
-            <h3 className="border-b border-slate-300 pb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-900">
-              Selected Engineering Projects
-            </h3>
-            <div className="mt-2 space-y-3">
-              {content.projects.map((p) => (
-                <div key={p.title}>
-                  <div className="flex flex-wrap justify-between gap-2 font-semibold text-slate-950">
-                    <span>{p.title}</span>
-                    <span className="font-mono text-[11px] font-normal text-slate-600">
-                      {p.stack}
-                    </span>
+            <section>
+              <h3 className="border-b border-[#DAD6CC] pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                Technical Skills
+              </h3>
+              <div className="mt-2 space-y-1">
+                {content.skills.map((s) => (
+                  <div key={s.label}>
+                    <strong className="text-[#141413]">{s.label}: </strong>
+                    <span>{s.value}</span>
                   </div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-slate-800">
-                    {p.bullets.map((b) => (
-                      <li key={b}>{b}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
+                ))}
+              </div>
+            </section>
 
-          <section>
-            <h3 className="border-b border-slate-300 pb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-900">
-              Internship Experience
-            </h3>
-            <div className="mt-2 flex flex-wrap justify-between gap-2 font-semibold text-slate-950">
-              <span>Cyber Security Intern — VSecure Networks</span>
-              <span className="font-normal text-slate-600">
-                26 Dec 2025 – 25 Jan 2026 | Coimbatore
-              </span>
-            </div>
-            <ul className="mt-1 list-disc space-y-0.5 pl-4">
-              <li>
-                Completed guided cybersecurity training covering networking
-                fundamentals, OSI/TCP-IP, NIST CSF, ISO 27001, MITRE ATT&amp;CK,
-                and Incident Response workflows.
-              </li>
-              <li>
-                Configured Zabbix hosts, items, triggers, and alerts for NOC
-                monitoring and observed Seceon SIEM log correlation and Kali
-                Linux lab exercises.
-              </li>
-            </ul>
-          </section>
+            <section>
+              <h3 className="border-b border-[#DAD6CC] pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                Selected Engineering Projects
+              </h3>
+              <div className="mt-2 space-y-3">
+                {content.projects.map((p) => (
+                  <div key={p.title}>
+                    <div className="flex flex-wrap justify-between gap-2 font-semibold text-[#141413]">
+                      <span>{p.title}</span>
+                      <span className="font-mono text-[11px] font-normal text-[#5E5C57]">
+                        {p.stack}
+                      </span>
+                    </div>
+                    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[#2A2927]">
+                      {p.bullets.map((b) => (
+                        <li key={b}>{b}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
 
-          <section>
-            <h3 className="border-b border-slate-300 pb-1 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-900">
-              Credentials &amp; Patent Publication
-            </h3>
-            <ul className="mt-2 list-disc space-y-0.5 pl-4">
-              {content.credentials.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
-            </ul>
-          </section>
-        </div>
-      </article>
+            <section>
+              <h3 className="border-b border-[#DAD6CC] pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                Internship Experience
+              </h3>
+              <div className="mt-2 flex flex-wrap justify-between gap-2 font-semibold text-[#141413]">
+                <span>Cyber Security Intern — VSecure Networks</span>
+                <span className="font-normal text-[#5E5C57]">
+                  26 Dec 2025 – 25 Jan 2026 | Coimbatore
+                </span>
+              </div>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                <li>
+                  Completed guided cybersecurity training covering networking
+                  fundamentals, OSI/TCP-IP, NIST CSF, ISO 27001, MITRE ATT&amp;CK,
+                  and Incident Response workflows.
+                </li>
+                <li>
+                  Configured Zabbix hosts, items, triggers, and alerts for NOC
+                  monitoring and observed Seceon SIEM log correlation and Kali
+                  Linux lab exercises.
+                </li>
+              </ul>
+            </section>
+
+            <section>
+              <h3 className="border-b border-[#DAD6CC] pb-1 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                Credentials &amp; Patent Publication
+              </h3>
+              <ul className="mt-2 list-disc space-y-0.5 pl-4">
+                {content.credentials.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </article>
+      </div>
     </div>
   );
 }

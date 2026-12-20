@@ -3,7 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, CheckCircle2, Gavel, RotateCcw, ShoppingBag, UploadCloud } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  Gavel,
+  RotateCcw,
+  ShoppingBag,
+  UploadCloud,
+} from "lucide-react";
 
 const SAMPLE_ARTWORKS = [
   {
@@ -105,26 +112,30 @@ export function GiggleGalleryDemoLab() {
   return (
     <div
       id="giggle-gallery-lab"
-      className="rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:p-7"
+      className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#141413] p-5 text-[#FAF8F4] sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#263449] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#2E2D2A] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded bg-[#67E8F9]/15 px-2 py-0.5 text-[#67E8F9]">
-              INTERACTIVE SIMULATION · NO REAL TRANSACTIONS
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+            <span className="rounded-sm bg-[#C8F135] px-2 py-0.5 font-semibold uppercase tracking-wider text-[#141413]">
+              04 · Exhibition Plate · No Real Transactions
             </span>
             <Link
               href="/projects/giggle-gallery"
-              className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
+              className="inline-flex items-center gap-1 text-[#E84A27] hover:underline"
             >
               <span>Read Giggle Gallery Case Study</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
-            Giggle Gallery Marketplace Workflow Demo
+          <h2 className="mt-2 font-sans text-2xl font-bold text-[#FAF8F4] sm:text-3xl">
+            Giggle Gallery{" "}
+            <span className="font-serif font-normal italic">
+              Marketplace Workflow
+            </span>{" "}
+            Demo
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-[#9AA9BD]">
+          <p className="mt-1 max-w-3xl text-sm text-[#C9C6BE]">
             Simulate buyer checkout idempotency, single-edition auction locks,
             and seller upload-intent moderation. Clearly separate from live
             Razorpay test-mode processing.
@@ -132,14 +143,14 @@ export function GiggleGalleryDemoLab() {
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <div className="inline-flex rounded-lg border border-[#263449] bg-[#080D18] p-1">
+          <div className="inline-flex rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-0.5">
             <button
               type="button"
               onClick={() => setRoleView("buyer")}
-              className={`rounded px-3 py-1 font-mono text-xs ${
+              className={`rounded-sm px-3 py-1 font-mono text-xs transition-colors ${
                 roleView === "buyer"
-                  ? "bg-[#121D2E] text-[#67E8F9]"
-                  : "text-[#9AA9BD]"
+                  ? "bg-[#C8F135] font-semibold text-[#141413]"
+                  : "text-[#B5B2AA] hover:text-[#FAF8F4]"
               }`}
             >
               Buyer &amp; Auction Flow
@@ -147,10 +158,10 @@ export function GiggleGalleryDemoLab() {
             <button
               type="button"
               onClick={() => setRoleView("seller")}
-              className={`rounded px-3 py-1 font-mono text-xs ${
+              className={`rounded-sm px-3 py-1 font-mono text-xs transition-colors ${
                 roleView === "seller"
-                  ? "bg-[#121D2E] text-[#67E8F9]"
-                  : "text-[#9AA9BD]"
+                  ? "bg-[#C8F135] font-semibold text-[#141413]"
+                  : "text-[#B5B2AA] hover:text-[#FAF8F4]"
               }`}
             >
               Seller &amp; Admin Flow
@@ -159,7 +170,7 @@ export function GiggleGalleryDemoLab() {
           <button
             type="button"
             onClick={resetAll}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] px-3 py-1.5 font-mono text-xs text-[#9AA9BD] hover:text-[#F8FAFC]"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] px-3 py-1.5 font-mono text-xs text-[#C9C6BE] transition-colors hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
@@ -183,13 +194,13 @@ export function GiggleGalleryDemoLab() {
                       setSelectedArtId(art.id);
                       setCheckoutSteps([]);
                     }}
-                    className={`rounded-xl border p-2.5 text-left transition-colors ${
+                    className={`rounded-sm border p-2.5 text-left transition-colors ${
                       selected
-                        ? "border-[#67E8F9] bg-[#0E1625]"
-                        : "border-[#263449] bg-[#080D18]/80"
+                        ? "border-[#C8F135] bg-[#1E1D1B]"
+                        : "border-[#2E2D2A] bg-[#191816] hover:border-[#5E5C57]"
                     }`}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-[#263449] bg-[#080D18]">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-[#2E2D2A] bg-[#0F0F0E]">
                       <Image
                         src={art.image}
                         alt={art.title}
@@ -198,12 +209,12 @@ export function GiggleGalleryDemoLab() {
                         className="object-cover"
                       />
                     </div>
-                    <div className="mt-2 font-display text-sm font-bold text-[#F8FAFC]">
+                    <div className="mt-2 font-serif text-lg leading-tight text-[#FAF8F4]">
                       {art.title}
                     </div>
-                    <div className="mt-0.5 flex items-center justify-between font-mono text-[10px] text-[#9AA9BD]">
+                    <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#B5B2AA]">
                       <span>₹{art.priceInr}</span>
-                      <span className={stock > 0 ? "text-[#4ADE80]" : "text-rose-400"}>
+                      <span className={stock > 0 ? "text-[#C8F135]" : "text-[#E84A27]"}>
                         Stock: {stock}
                       </span>
                     </div>
@@ -215,34 +226,36 @@ export function GiggleGalleryDemoLab() {
 
           {/* Checkout + Auction simulation */}
           <div className="min-w-0 space-y-4 lg:col-span-7">
-            <div className="rounded-xl border border-[#263449] bg-[#080D18]/90 p-4">
-              <div className="flex items-center justify-between gap-2 font-mono text-xs">
-                <span className="flex items-center gap-1.5 text-[#67E8F9]">
+            <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                <span className="flex items-center gap-1.5 text-[#C8F135]">
                   <ShoppingBag className="h-3.5 w-3.5" />
                   <span>Idempotent Checkout Simulation ({activeArt.title})</span>
                 </span>
-                <span className="text-[#9AA9BD]">Remaining Stock: {currentStock}</span>
+                <span className="text-[#B5B2AA]">
+                  Remaining Stock: <strong className="text-[#FAF8F4]">{currentStock}</strong>
+                </span>
               </div>
 
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => simulateCheckout(false)}
-                  className="rounded-lg bg-[#67E8F9] px-3.5 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
+                  className="rounded-sm border border-[#C8F135] bg-[#C8F135] px-3.5 py-2 font-mono text-xs font-semibold text-[#141413] transition-colors hover:bg-[#b8e222]"
                 >
                   Simulate Checkout
                 </button>
                 <button
                   type="button"
                   onClick={() => simulateCheckout(true)}
-                  className="rounded-lg border border-[#263449] bg-[#121D2E] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:border-[#67E8F9]/60"
+                  className="rounded-sm border border-[#4A4843] bg-[#141413] px-3.5 py-2 font-mono text-xs font-medium text-[#FAF8F4] transition-colors hover:border-[#C8F135]"
                 >
                   Simulate Checkout + Duplicate Webhook
                 </button>
               </div>
 
               {checkoutSteps.length > 0 && (
-                <ul className="mt-3 space-y-1.5 rounded-lg border border-[#263449] bg-[#0E1625] p-3 font-mono text-[11px] text-[#CBD5E1]">
+                <ul className="mt-3 space-y-1.5 rounded-sm border border-[#2E2D2A] bg-[#141413] p-3 font-mono text-[11px] text-[#E6E3DC]">
                   {checkoutSteps.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -250,21 +263,21 @@ export function GiggleGalleryDemoLab() {
               )}
             </div>
 
-            <div className="rounded-xl border border-[#263449] bg-[#080D18]/90 p-4">
+            <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-mono text-xs text-[#A78BFA]">
+                <span className="flex items-center gap-1.5 font-mono text-xs text-[#E84A27]">
                   <Gavel className="h-3.5 w-3.5" />
-                  <span>Single-Edition Auction Simulation · Current Bid: ₹{highestBid}</span>
+                  <span>Single-Edition Auction · Current Bid: ₹{highestBid}</span>
                 </span>
                 <button
                   type="button"
                   onClick={placeSimulatedBid}
-                  className="rounded-md border border-[#A78BFA]/50 bg-[#A78BFA]/15 px-3 py-1 font-mono text-xs text-[#EDE9FE] hover:bg-[#A78BFA]/25"
+                  className="rounded-sm border border-[#E84A27] bg-[#E84A27] px-3 py-1 font-mono text-xs font-semibold text-[#FAF8F4] transition-colors hover:bg-[#C93818]"
                 >
                   Place +₹500 Bid
                 </button>
               </div>
-              <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#9AA9BD]">
+              <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#C9C6BE]">
                 {bidLog.map((entry, idx) => (
                   <li key={idx}>• {entry}</li>
                 ))}
@@ -273,24 +286,24 @@ export function GiggleGalleryDemoLab() {
           </div>
         </div>
       ) : (
-        <div className="mt-6 rounded-xl border border-[#263449] bg-[#080D18]/90 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#263449] pb-3">
-            <span className="flex items-center gap-2 font-mono text-xs text-[#67E8F9]">
+        <div className="mt-6 rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2E2D2A] pb-3">
+            <span className="flex items-center gap-2 font-mono text-xs text-[#C8F135]">
               <UploadCloud className="h-4 w-4" />
               <span>Seller Upload-Intent &amp; Admin Moderation Pipeline</span>
             </span>
             <button
               type="button"
               onClick={runSellerStep}
-              className="rounded-lg bg-[#67E8F9] px-3.5 py-1.5 text-xs font-semibold text-[#080D18]"
+              className="rounded-sm border border-[#C8F135] bg-[#C8F135] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#141413]"
             >
               Simulate Upload &amp; Moderation Flow
             </button>
           </div>
-          <ul className="mt-4 space-y-2 font-mono text-xs text-[#CBD5E1]">
+          <ul className="mt-4 space-y-2.5 font-mono text-xs text-[#E6E3DC]">
             {sellerSteps.map((s) => (
               <li key={s} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ADE80]" />
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C8F135]" />
                 <span>{s}</span>
               </li>
             ))}

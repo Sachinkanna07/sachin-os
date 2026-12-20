@@ -4,24 +4,37 @@ import { ProjectShowcase } from "@/components/projects/ProjectShowcase";
 export const metadata = buildMetadata({
   title: "Project Explorer (All 11 Builds)",
   description:
-    "Explore Sachin Kanna M's 5 flagship engineering systems (ContextOS, Giggle Gallery, AgentShield, Civora, KISH) and 6 Engineering Archive projects with technology filters and full case studies.",
+    "Explore Sachin Kanna M's 5 flagship engineering systems (Giggle Gallery, ContextOS, KISH, Civora, AgentShield) and 6 Engineering Archive projects with technology filters and full case studies.",
   path: "/projects",
 });
 
 export default function ProjectsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="border-b border-[#263449] pb-6">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#67E8F9]">
-          PROJECT EXPLORER · 11 VERIFIED BUILDS
-        </p>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-          Flagship Systems &amp; Engineering Archive
+      <header className="border-b border-[#DAD6CC] pb-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#C93818]">
+            002 / PROJECT EXPLORER · 11 VERIFIED BUILDS
+          </p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57]">
+            05 FLAGSHIP · 06 ARCHIVE
+          </p>
+        </div>
+
+        <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl">
+          Flagship{" "}
+          <span className="font-serif font-normal italic text-[#141413]">
+            Systems
+          </span>{" "}
+          &amp; Engineering Archive
         </h1>
-        <p className="mt-2 max-w-3xl text-sm text-[#9AA9BD]">
-          Organized into five flagship engineering systems and six archival
-          builds. Filter by tier, technology, or keyword, and open any build for
-          its interactive SVG architecture, trade-offs, and limitations.
+
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#5E5C57] sm:text-base">
+          Curated exhibition of five flagship engineering systems and a hairline
+          ledger of six archival builds. Filter by tier, deployment status,
+          stack, or keyword—every build opens into an interactive SVG
+          architecture breakdown, engineering decisions, trade-offs, and honest
+          limitations.
         </p>
       </header>
 

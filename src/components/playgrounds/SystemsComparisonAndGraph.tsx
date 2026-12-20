@@ -41,20 +41,21 @@ export function SystemsComparisonAndGraph() {
 
   return (
     <div className="space-y-10">
-      {/* Flagship Comparison Interface */}
-      <section className="rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:p-7">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+      {/* Flagship Comparison Matrix */}
+      <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
           <Table2 className="h-4 w-4" />
           <span>FLAGSHIP SYSTEM COMPARISON</span>
         </div>
-        <h2 className="mt-1.5 font-display text-2xl font-bold text-[#F8FAFC]">
-          Architecture &amp; Scope Comparison Matrix
+        <h2 className="mt-1.5 font-sans text-2xl font-bold text-[#141413]">
+          Architecture &amp; Scope{" "}
+          <span className="font-serif font-normal italic">Matrix</span>
         </h2>
 
         <div className="mt-5 overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#263449] font-mono text-[11px] uppercase text-[#67E8F9]">
+              <tr className="border-b border-[#141413] font-mono text-[11px] uppercase tracking-wider text-[#141413]">
                 <th className="py-3 pr-4">System</th>
                 <th className="py-3 pr-4">Status</th>
                 <th className="py-3 pr-4">Primary Domain</th>
@@ -63,35 +64,35 @@ export function SystemsComparisonAndGraph() {
                 <th className="py-3">Source &amp; Demo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#263449]/70 text-[#CBD5E1]">
+            <tbody className="divide-y divide-[#DAD6CC] text-[#141413]/85">
               {flagshipProjects.map((p) => (
-                <tr key={p.slug}>
-                  <td className="py-3 pr-4 font-display text-sm font-bold text-[#F8FAFC]">
+                <tr key={p.slug} className="hover:bg-[#EFECE3]/60">
+                  <td className="py-3.5 pr-4 font-sans text-sm font-bold text-[#141413]">
                     <Link
                       href={`/projects/${p.slug}`}
-                      className="hover:text-[#67E8F9]"
+                      className="transition-colors hover:text-[#C93818]"
                     >
                       {p.index} {p.name}
                     </Link>
                   </td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3.5 pr-4">
                     <div className="flex flex-col items-start gap-1">
                       <StatusBadge kind={p.statusKind} size="xs" />
-                      <span className="font-mono text-[10px] text-[#9AA9BD]">
+                      <span className="font-mono text-[10px] text-[#5E5C57]">
                         {p.statusLabel}
                       </span>
                     </div>
                   </td>
-                  <td className="py-3 pr-4">{p.category}</td>
-                  <td className="py-3 pr-4 font-mono text-[11px]">
-                    {p.stack.filter((s) =>
-                      /sqlite|postgres|firebase|local/i.test(s)
-                    ).join(", ") || "Browser Demo State"}
+                  <td className="py-3.5 pr-4">{p.category}</td>
+                  <td className="py-3.5 pr-4 font-mono text-[11px]">
+                    {p.stack
+                      .filter((s) => /sqlite|postgres|firebase|local/i.test(s))
+                      .join(", ") || "Browser Demo State"}
                   </td>
-                  <td className="py-3 pr-4 text-[#9AA9BD]">
+                  <td className="py-3.5 pr-4 text-[#5E5C57]">
                     {SECURITY_BOUNDARIES[p.slug] ?? "Scoped runtime boundary"}
                   </td>
-                  <td className="py-3">
+                  <td className="py-3.5">
                     <ProjectActionBar
                       project={p}
                       variant="compact"
@@ -107,28 +108,29 @@ export function SystemsComparisonAndGraph() {
       </section>
 
       {/* Interactive Technology Dependency Constellation & Graph */}
-      <section className="rounded-2xl border border-[#263449] bg-[#0C1424]/90 p-5 sm:p-7">
-        <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#A78BFA]">
+      <section className="rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
           <GitBranch className="h-4 w-4" />
           <span>PROJECT DEPENDENCY &amp; STACK CONSTELLATION</span>
         </div>
-        <h2 className="mt-1.5 font-display text-2xl font-bold text-[#F8FAFC]">
-          Explore Projects by Shared Technology
+        <h2 className="mt-1.5 font-sans text-2xl font-bold text-[#141413]">
+          Explore Projects by{" "}
+          <span className="font-serif font-normal italic">Shared Stack</span>
         </h2>
-        <p className="mt-1 text-xs text-[#9AA9BD]">
-          Select any language, database, or protocol node to trace live
-          dependency paths across all 11 repositories.
+        <p className="mt-1 text-xs text-[#5E5C57]">
+          Select any language, database, or protocol node to trace dependency
+          paths across all 11 repositories.
         </p>
 
-        {/* Live SVG Bipartite Constellation (Selected Tech Hub -> Matched Repositories) */}
-        <div className="mt-4 overflow-x-auto rounded-xl border border-[#1F2D42] bg-[#060A13] p-3">
+        {/* Dark Charcoal Exhibition SVG Bipartite Constellation */}
+        <div className="mt-5 overflow-x-auto rounded-sm border border-[#141413] bg-[#141413] p-3">
           <svg
-            viewBox="0 0 740 180"
+            viewBox="0 0 740 184"
             className="h-auto w-full min-w-[540px]"
             role="img"
             aria-label={`Technology dependency graph connecting ${selectedTech} to ${connectedProjects.length} projects`}
           >
-            {/* Edges from central Tech Hub to connected project nodes */}
+            {/* Edges */}
             {connectedProjects.map((project, idx) => {
               const count = connectedProjects.length;
               const spacing = count > 1 ? 620 / (count - 1) : 0;
@@ -137,11 +139,11 @@ export function SystemsComparisonAndGraph() {
               return (
                 <path
                   key={`edge-${project.slug}`}
-                  d={`M 370 48 C 370 92, ${targetX} 86, ${targetX} ${targetY - 18}`}
+                  d={`M 370 50 C 370 92, ${targetX} 86, ${targetX} ${targetY - 18}`}
                   fill="none"
-                  stroke="#67E8F9"
-                  strokeWidth="1.6"
-                  strokeOpacity="0.7"
+                  stroke="#E84A27"
+                  strokeWidth="1.8"
+                  strokeOpacity="0.85"
                   className="svg-flow-line"
                 />
               );
@@ -149,20 +151,20 @@ export function SystemsComparisonAndGraph() {
 
             {/* Central selected Tech Hub */}
             <rect
-              x="295"
+              x="290"
               y="14"
-              width="150"
+              width="160"
               height="38"
-              rx="10"
-              fill="#101B2E"
-              stroke="#67E8F9"
-              strokeWidth="1.5"
+              rx="2"
+              fill="#C8F135"
+              stroke="#FAF8F4"
+              strokeWidth="1"
             />
             <text
               x="370"
               y="37"
               textAnchor="middle"
-              fill="#67E8F9"
+              fill="#141413"
               fontSize="12"
               fontWeight="700"
               fontFamily="monospace"
@@ -185,17 +187,17 @@ export function SystemsComparisonAndGraph() {
                     x={cx - 56}
                     y="120"
                     width="112"
-                    height="44"
-                    rx="8"
-                    fill="#0C1424"
-                    stroke={project.isFlagship ? "#A78BFA" : "#263449"}
-                    strokeWidth="1.3"
+                    height="46"
+                    rx="2"
+                    fill="#1E1D1B"
+                    stroke={project.isFlagship ? "#E84A27" : "#4A4843"}
+                    strokeWidth="1.4"
                   />
                   <text
                     x={cx}
                     y="137"
                     textAnchor="middle"
-                    fill="#9AA9BD"
+                    fill={project.isFlagship ? "#C8F135" : "#B5B2AA"}
                     fontSize="9"
                     fontFamily="monospace"
                   >
@@ -203,9 +205,9 @@ export function SystemsComparisonAndGraph() {
                   </text>
                   <text
                     x={cx}
-                    y="153"
+                    y="154"
                     textAnchor="middle"
-                    fill="#F8FAFC"
+                    fill="#FAF8F4"
                     fontSize="10"
                     fontWeight="600"
                     fontFamily="sans-serif"
@@ -226,10 +228,10 @@ export function SystemsComparisonAndGraph() {
                 key={tech}
                 type="button"
                 onClick={() => setSelectedTech(tech)}
-                className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
+                className={`rounded-sm border px-3 py-1.5 font-mono text-xs transition-colors ${
                   active
-                    ? "border-[#67E8F9] bg-[#121D2E] text-[#67E8F9]"
-                    : "border-[#263449] bg-[#080D18] text-[#9AA9BD] hover:text-[#F8FAFC]"
+                    ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
+                    : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                 }`}
               >
                 {tech} ({projects.filter((p) => matchesTech(p.stack, tech)).length})
@@ -242,32 +244,34 @@ export function SystemsComparisonAndGraph() {
           {connectedProjects.map((project) => (
             <article
               key={project.slug}
-              className="flex flex-col justify-between rounded-xl border border-[#263449] bg-[#121D2E]/85 p-4 transition-colors hover:border-[#67E8F9]/60"
+              className="flex flex-col justify-between rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4 transition-colors hover:border-[#141413]"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#67E8F9]">
-                  <span>
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                  <span className="font-semibold text-[#C93818]">
                     {project.index} · {project.isFlagship ? "FLAGSHIP" : "ARCHIVE"}
                   </span>
                   <StatusBadge kind={project.statusKind} size="xs" />
                 </div>
-                <div className="mt-1.5 font-display text-base font-bold text-[#F8FAFC]">
+                <div className="mt-1.5 font-sans text-base font-bold text-[#141413]">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="transition-colors hover:text-[#67E8F9]"
+                    className="transition-colors hover:text-[#C93818]"
                   >
                     {project.name}
                   </Link>
                 </div>
-                <p className="mt-1 text-xs text-[#9AA9BD]">{project.category}</p>
+                <p className="mt-0.5 font-mono text-[11px] text-[#5E5C57]">
+                  {project.category}
+                </p>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {project.stack.map((s) => (
                     <span
                       key={s}
-                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                      className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ${
                         s.toLowerCase().includes(selectedTech.toLowerCase())
-                          ? "border-[#67E8F9]/50 bg-[#67E8F9]/15 text-[#67E8F9]"
-                          : "border-[#263449] bg-[#080D18] text-[#9AA9BD]"
+                          ? "border-[#C93818] bg-[#E84A27]/10 font-semibold text-[#C93818]"
+                          : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57]"
                       }`}
                     >
                       {s}
@@ -275,7 +279,7 @@ export function SystemsComparisonAndGraph() {
                   ))}
                 </div>
               </div>
-              <div className="mt-4 border-t border-[#263449] pt-3">
+              <div className="mt-4 border-t border-[#DAD6CC] pt-3">
                 <ProjectActionBar
                   project={project}
                   variant="compact"

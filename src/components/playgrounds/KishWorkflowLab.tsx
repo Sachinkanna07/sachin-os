@@ -8,7 +8,7 @@ type Lang = "en" | "ta";
 
 const COPY = {
   en: {
-    badge: "INTERACTIVE SIMULATION · DEMONSTRATION DATA ONLY",
+    badge: "03 · Client-Side Simulation · Demonstration Data",
     title: "KISH Bilingual Agricultural Procurement Lab",
     subtitle:
       "Demonstrates KISH's English / தமிழ் (Tamil) procurement workflow from farmer registration and slot booking through queue progression, weighing/grading, and digital receipt issuance.",
@@ -31,7 +31,7 @@ const COPY = {
     caseStudy: "Read KISH Case Study",
   },
   ta: {
-    badge: "செயல்முறை மாதிரி · மாதிரி தரவு மட்டுமே",
+    badge: "03 · செயல்முறை மாதிரி · மாதிரி தரவு மட்டுமே",
     title: "KISH இருமொழி வேளாண் கொள்முதல் ஆய்வகம்",
     subtitle:
       "விவசாயி பதிவு, நேரம் முன்பதிவு, வரிசை நிலை, எடை மற்றும் தரப் பதிவு, மற்றும் மின்னணு ரசீது உருவாக்கம் ஆகியவற்றை ஆங்கிலம் / தமிழ் மொழிகளில் காட்டுகிறது.",
@@ -105,41 +105,41 @@ export function KishWorkflowLab() {
   return (
     <div
       id="kish-lab"
-      className="rounded-2xl border border-[#263449] bg-[#121D2E]/90 p-5 sm:p-7"
+      className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#263449] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-            <span className="rounded bg-[#4ADE80]/15 px-2 py-0.5 text-[#4ADE80]">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+            <span className="rounded-sm border border-[#141413] bg-[#C8F135] px-2 py-0.5 font-semibold uppercase tracking-wider text-[#141413]">
               {t.badge}
             </span>
             <Link
               href="/projects/kish"
-              className="inline-flex items-center gap-1 text-[#67E8F9] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[#C93818] hover:underline"
             >
               <span>{t.caseStudy}</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <h2 className="mt-2 font-display text-2xl font-bold text-[#F8FAFC]">
+          <h2 className="mt-2 font-sans text-2xl font-bold text-[#141413] sm:text-3xl">
             {t.title}
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-[#9AA9BD]">{t.subtitle}</p>
+          <p className="mt-1 max-w-3xl text-sm text-[#5E5C57]">{t.subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="Select KISH Lab language"
-            className="inline-flex rounded-lg border border-[#263449] bg-[#080D18] p-1"
+            className="inline-flex rounded-sm border border-[#141413] bg-[#EFECE3] p-0.5"
           >
             <button
               type="button"
               onClick={() => setLang("en")}
-              className={`inline-flex items-center gap-1 rounded px-2.5 py-1 font-mono text-xs ${
+              className={`inline-flex items-center gap-1 rounded-sm px-3 py-1 font-mono text-xs transition-colors ${
                 lang === "en"
-                  ? "bg-[#121D2E] text-[#67E8F9]"
-                  : "text-[#9AA9BD] hover:text-[#F8FAFC]"
+                  ? "bg-[#141413] font-semibold text-[#FAF8F4]"
+                  : "text-[#5E5C57] hover:text-[#141413]"
               }`}
             >
               <Globe className="h-3 w-3" />
@@ -148,10 +148,10 @@ export function KishWorkflowLab() {
             <button
               type="button"
               onClick={() => setLang("ta")}
-              className={`rounded px-2.5 py-1 font-mono text-xs ${
+              className={`rounded-sm px-3 py-1 font-mono text-xs transition-colors ${
                 lang === "ta"
-                  ? "bg-[#121D2E] text-[#67E8F9]"
-                  : "text-[#9AA9BD] hover:text-[#F8FAFC]"
+                  ? "bg-[#141413] font-semibold text-[#FAF8F4]"
+                  : "text-[#5E5C57] hover:text-[#141413]"
               }`}
             >
               தமிழ்
@@ -161,7 +161,7 @@ export function KishWorkflowLab() {
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#263449] bg-[#080D18] px-3 py-1.5 font-mono text-xs text-[#9AA9BD] hover:text-[#F8FAFC]"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] px-3 py-1.5 font-mono text-xs text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413]"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{t.resetBtn}</span>
@@ -173,45 +173,45 @@ export function KishWorkflowLab() {
         {/* Step 1: Farmer & Crop Booking */}
         <form
           onSubmit={handleBook}
-          className="min-w-0 space-y-3 rounded-xl border border-[#263449] bg-[#080D18]/85 p-4 lg:col-span-4"
+          className="min-w-0 space-y-3 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4 lg:col-span-4"
         >
-          <div className="flex items-center gap-2 font-mono text-xs uppercase text-[#4ADE80]">
-            <Sprout className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+            <Sprout className="h-3.5 w-3.5 text-[#C93818]" />
             <span>{t.step1}</span>
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-[#9AA9BD]">
+            <label className="block font-mono text-[11px] text-[#5E5C57]">
               {t.farmerLabel}
             </label>
             <input
               type="text"
               value={farmerName}
               onChange={(e) => setFarmerName(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 text-xs text-[#F8FAFC]"
+              className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-[#9AA9BD]">
+            <label className="block font-mono text-[11px] text-[#5E5C57]">
               {t.villageLabel}
             </label>
             <input
               type="text"
               value={village}
               onChange={(e) => setVillage(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 text-xs text-[#F8FAFC]"
+              className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-[#9AA9BD]">
+            <label className="block font-mono text-[11px] text-[#5E5C57]">
               {t.cropLabel}
             </label>
             <select
               value={cropId}
               onChange={(e) => setCropId(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 text-xs text-[#F8FAFC]"
+              className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
             >
               {CROPS.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -222,8 +222,8 @@ export function KishWorkflowLab() {
           </div>
 
           <div>
-            <label className="block font-mono text-[11px] text-[#9AA9BD]">
-              {t.qtyLabel}: {estQuintals}
+            <label className="block font-mono text-[11px] text-[#5E5C57]">
+              {t.qtyLabel}: <strong className="text-[#141413]">{estQuintals}</strong>
             </label>
             <input
               type="range"
@@ -231,35 +231,35 @@ export function KishWorkflowLab() {
               max={40}
               value={estQuintals}
               onChange={(e) => setEstQuintals(Number(e.target.value))}
-              className="mt-1 w-full accent-[#4ADE80]"
+              className="mt-1 w-full accent-[#E84A27]"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-[#4ADE80] px-4 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#86efac]"
+            className="w-full rounded-sm border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#C93818] hover:bg-[#C93818]"
           >
             {t.bookBtn}
           </button>
         </form>
 
         {/* Step 2: Queue & Weight/Grade */}
-        <div className="min-w-0 space-y-3 rounded-xl border border-[#263449] bg-[#080D18]/85 p-4 lg:col-span-4">
-          <div className="flex items-center justify-between font-mono text-xs uppercase text-[#67E8F9]">
+        <div className="min-w-0 space-y-3 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4 lg:col-span-4">
+          <div className="flex items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-wider text-[#C93818]">
             <span>{t.step2}</span>
             {bookedToken && (
-              <span className="rounded bg-[#121D2E] px-2 py-0.5 text-[11px]">
+              <span className="rounded-sm border border-[#141413] bg-[#FAF8F4] px-2 py-0.5 text-[10px] text-[#141413]">
                 #{bookedToken}
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-between rounded-lg border border-[#263449] bg-[#121D2E] p-3">
+          <div className="flex items-center justify-between rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-3">
             <div>
-              <span className="block font-mono text-[10px] text-[#9AA9BD]">
+              <span className="block font-mono text-[10px] text-[#5E5C57]">
                 {t.queueAhead}
               </span>
-              <span className="font-display text-xl font-bold text-[#F8FAFC]">
+              <span className="font-serif text-3xl text-[#141413]">
                 {queuePosition}
               </span>
             </div>
@@ -267,7 +267,7 @@ export function KishWorkflowLab() {
               type="button"
               onClick={() => setQueuePosition((q) => Math.max(0, q - 1))}
               disabled={queuePosition === 0}
-              className="rounded-md border border-[#263449] bg-[#080D18] px-3 py-1.5 font-mono text-xs text-[#67E8F9] disabled:opacity-40"
+              className="rounded-sm border border-[#141413] bg-[#EFECE3] px-3 py-1.5 font-mono text-xs font-medium text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] disabled:opacity-40"
             >
               {t.advanceBtn}
             </button>
@@ -275,7 +275,7 @@ export function KishWorkflowLab() {
 
           <div className="grid grid-cols-2 gap-2.5">
             <div>
-              <label className="block font-mono text-[11px] text-[#9AA9BD]">
+              <label className="block font-mono text-[11px] text-[#5E5C57]">
                 {t.weightLabel}
               </label>
               <input
@@ -284,11 +284,11 @@ export function KishWorkflowLab() {
                 max={10000}
                 value={measuredKg}
                 onChange={(e) => setMeasuredKg(Number(e.target.value) || 0)}
-                className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block font-mono text-[11px] text-[#9AA9BD]">
+              <label className="block font-mono text-[11px] text-[#5E5C57]">
                 {t.moistureLabel}
               </label>
               <input
@@ -298,13 +298,13 @@ export function KishWorkflowLab() {
                 max={35}
                 value={moisturePct}
                 onChange={(e) => setMoisturePct(Number(e.target.value) || 0)}
-                className="mt-1 w-full rounded-lg border border-[#263449] bg-[#121D2E] px-3 py-2 font-mono text-xs text-[#F8FAFC]"
+                className="mt-1 w-full rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <span className="block font-mono text-[11px] text-[#9AA9BD]">
+            <span className="block font-mono text-[11px] text-[#5E5C57]">
               {t.gradeLabel}
             </span>
             <div className="mt-1.5 flex gap-2">
@@ -313,10 +313,10 @@ export function KishWorkflowLab() {
                   key={g}
                   type="button"
                   onClick={() => setGrade(g)}
-                  className={`flex-1 rounded-md border py-1.5 font-mono text-xs ${
+                  className={`flex-1 rounded-sm border py-1.5 font-mono text-xs transition-colors ${
                     grade === g
-                      ? "border-[#67E8F9] bg-[#121D2E] text-[#67E8F9]"
-                      : "border-[#263449] bg-[#0E1625] text-[#9AA9BD]"
+                      ? "border-[#141413] bg-[#141413] font-semibold text-[#FAF8F4]"
+                      : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57] hover:border-[#141413]"
                   }`}
                 >
                   Grade {g}
@@ -328,53 +328,53 @@ export function KishWorkflowLab() {
           <button
             type="button"
             onClick={() => setReceiptIssued(true)}
-            className="w-full rounded-lg bg-[#67E8F9] px-4 py-2 text-xs font-semibold text-[#080D18] hover:bg-[#a5f3fc]"
+            className="w-full rounded-sm border border-[#141413] bg-[#C8F135] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#141413] transition-colors hover:bg-[#b8e222]"
           >
             {t.issueBtn}
           </button>
         </div>
 
-        {/* Step 3: Digital Receipt */}
-        <div className="min-w-0 flex flex-col justify-between rounded-xl border border-[#263449] bg-[#080D18]/95 p-4 lg:col-span-4">
+        {/* Step 3: Digital Receipt Ledger */}
+        <div className="min-w-0 flex flex-col justify-between rounded-sm border border-[#141413] bg-[#EFECE3] p-4 lg:col-span-4">
           <div>
-            <div className="flex items-center gap-2 font-mono text-xs uppercase text-[#A78BFA]">
-              <Receipt className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+              <Receipt className="h-3.5 w-3.5 text-[#C93818]" />
               <span>{t.step3}</span>
             </div>
 
-            <div className="mt-3 space-y-2 rounded-lg border border-[#263449] bg-[#121D2E]/80 p-3.5 font-mono text-xs">
-              <div className="flex justify-between text-[#9AA9BD]">
+            <div className="mt-3 space-y-2 rounded-sm border border-dashed border-[#141413]/40 bg-[#FAF8F4] p-4 font-mono text-xs">
+              <div className="flex justify-between text-[#5E5C57]">
                 <span>Token</span>
-                <span className="text-[#F8FAFC]">{bookedToken}</span>
+                <span className="font-semibold text-[#141413]">{bookedToken}</span>
               </div>
-              <div className="flex justify-between text-[#9AA9BD]">
+              <div className="flex justify-between text-[#5E5C57]">
                 <span>Farmer</span>
-                <span className="text-[#F8FAFC]">{farmerName}</span>
+                <span className="text-[#141413]">{farmerName}</span>
               </div>
-              <div className="flex justify-between text-[#9AA9BD]">
+              <div className="flex justify-between text-[#5E5C57]">
                 <span>Center</span>
-                <span className="truncate pl-2 text-[#F8FAFC]">{village}</span>
+                <span className="truncate pl-2 text-[#141413]">{village}</span>
               </div>
-              <div className="flex justify-between text-[#9AA9BD]">
+              <div className="flex justify-between text-[#5E5C57]">
                 <span>Crop</span>
-                <span className="text-[#67E8F9]">
+                <span className="font-semibold text-[#C93818]">
                   {lang === "ta" ? crop.ta : crop.en}
                 </span>
               </div>
-              <div className="flex justify-between text-[#9AA9BD]">
+              <div className="flex justify-between text-[#5E5C57]">
                 <span>Net / Grade</span>
-                <span className="text-[#F8FAFC]">
+                <span className="text-[#141413]">
                   {measuredKg} kg · Grade {grade} ({moisturePct}%)
                 </span>
               </div>
-              <div className="flex justify-between border-t border-[#263449] pt-2 text-sm font-bold text-[#4ADE80]">
+              <div className="flex justify-between border-t border-[#141413] pt-2.5 text-sm font-bold text-[#141413]">
                 <span>Demo Estimate</span>
                 <span>₹{demoTotalInr.toLocaleString("en-IN")}</span>
               </div>
             </div>
 
             {receiptIssued && (
-              <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#4ADE80]/40 bg-[#4ADE80]/10 p-2.5 text-xs text-[#4ADE80]">
+              <div className="mt-3 flex items-center gap-2 rounded-sm border border-[#141413] bg-[#C8F135] p-2.5 text-xs font-semibold text-[#141413]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>
                   {lang === "ta"
@@ -385,7 +385,9 @@ export function KishWorkflowLab() {
             )}
           </div>
 
-          <p className="mt-3 font-mono text-[11px] text-[#9AA9BD]">{t.note}</p>
+          <p className="mt-3 font-mono text-[11px] leading-relaxed text-[#5E5C57]">
+            {t.note}
+          </p>
         </div>
       </div>
     </div>

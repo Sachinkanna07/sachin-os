@@ -14,19 +14,27 @@ export const metadata = buildMetadata({
 
 export default function SystemsPage() {
   return (
-    <div className="space-y-12 pb-16 pt-8">
+    <div className="space-y-14 pb-20 pt-10 sm:pt-14">
       <header className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="border-b border-[#263449] pb-6">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#67E8F9]">
-            SACHIN.OS // SYSTEMS &amp; ENGINEERING PLAYGROUND
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-bold text-[#F8FAFC] sm:text-4xl">
-            Engineering Control Centre &amp; Five Interactive Labs
+        <div className="border-b border-[#141413] pb-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#C93818]">
+              003 / SACHIN.OS · INTERACTIVE SYSTEMS LABORATORY
+            </p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57]">
+              CLIENT-SIDE SIMULATIONS &amp; VERIFIED CAPTURES
+            </p>
+          </div>
+          <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl">
+            Engineering Control Centre &amp; Five{" "}
+            <span className="font-serif font-normal italic">
+              Interactive Labs
+            </span>
           </h1>
-          <p className="mt-2 max-w-3xl text-sm text-[#9AA9BD]">
-            Explore interactive SVG project architectures, test all five
-            browser-based demonstrations, compare flagship systems, and trace
-            shared technologies across all 11 projects.
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#5E5C57] sm:text-base">
+            Inspect clickable SVG system architectures, run all five client-side
+            engineering demonstrations, compare flagship trust boundaries, and
+            trace shared technologies across all 11 verified builds.
           </p>
         </div>
       </header>
@@ -43,36 +51,37 @@ export default function SystemsPage() {
         aria-labelledby="activity-heading"
         className="mx-auto max-w-6xl px-4 sm:px-6"
       >
-        <div className="rounded-2xl border border-[#263449] bg-[#121D2E]/85 p-6 sm:p-8">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#67E8F9]">
+        <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6 sm:p-8">
+          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C93818]">
             <Activity className="h-4 w-4" />
             <span>DOCUMENTED ENGINEERING LOG</span>
           </div>
           <h2
             id="activity-heading"
-            className="mt-1.5 font-display text-2xl font-bold text-[#F8FAFC]"
+            className="mt-1.5 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
           >
-            Engineering Activity Timeline
+            Engineering Activity{" "}
+            <span className="font-serif font-normal italic">Timeline</span>
           </h2>
-          <p className="mt-1 text-xs text-[#9AA9BD]">
+          <p className="mt-1 text-xs text-[#5E5C57]">
             Verified project releases, builds, internship completion, and
-            credentials—no synthetic commit graphs or fake uptime metrics.
+            credentials—zero synthetic commit graphs or fake uptime metrics.
           </p>
 
-          <ol className="mt-6 space-y-4 border-l border-[#263449] pl-5">
+          <ol className="mt-6 space-y-5 border-l border-[#141413] pl-6">
             {engineeringActivity.map((entry) => (
               <li key={`${entry.date}-${entry.title}`} className="relative">
-                <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full border border-[#080D18] bg-[#67E8F9]" />
+                <span className="absolute -left-[29px] top-1.5 h-2.5 w-2.5 border border-[#141413] bg-[#E84A27]" />
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="text-[#67E8F9]">{entry.date}</span>
-                  <span className="rounded border border-[#263449] bg-[#080D18] px-2 py-0.5 text-[10px] uppercase text-[#EDE9FE]">
+                  <span className="font-semibold text-[#C93818]">{entry.date}</span>
+                  <span className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#141413]">
                     {entry.type}
                   </span>
                 </div>
-                <h3 className="mt-1 text-sm font-semibold text-[#F8FAFC]">
+                <h3 className="mt-1 font-sans text-sm font-bold text-[#141413]">
                   {entry.title}
                 </h3>
-                <p className="mt-0.5 text-xs leading-relaxed text-[#9AA9BD]">
+                <p className="mt-0.5 max-w-3xl text-xs leading-relaxed text-[#5E5C57]">
                   {entry.detail}
                 </p>
                 {entry.link && (
@@ -80,7 +89,7 @@ export default function SystemsPage() {
                     href={entry.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-[#67E8F9] hover:underline"
+                    className="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#C93818] hover:underline"
                   >
                     <span>Release Notes</span>
                     <ExternalLink className="h-3 w-3" />
