@@ -155,7 +155,7 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
   return (
     <article
       id="showcase-giggle-gallery"
-      className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:w-screen lg:px-10 xl:px-14"
+      className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:px-10 xl:px-14 motion-safe:lg:w-screen"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-0 lg:py-8">
         {/* Left: Curator Narrative */}
@@ -308,7 +308,7 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
   return (
     <article
       id="showcase-contextos"
-      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] lg:w-screen lg:border-l lg:border-t-0 lg:px-10 xl:px-14"
+      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] lg:border-t-0 lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-0 lg:py-8">
         {/* Left: Interactive Architectural Schematic */}
@@ -447,7 +447,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
   return (
     <article
       id="showcase-kish"
-      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#F6F3EC] text-[#141413] lg:w-screen lg:border-l lg:border-t-0 lg:px-10 xl:px-14"
+      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#F6F3EC] text-[#141413] lg:border-t-0 lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-0 lg:py-8">
         <div className="min-w-0 space-y-5 lg:col-span-5">
@@ -471,16 +471,16 @@ function KishSpread({ project }: { project: PortfolioProject }) {
           </p>
 
           {/* Compact 5-Stage Workflow Strip */}
-          <div className="grid grid-cols-5 border border-[#141413] bg-[#FAF8F4]">
+          <div className="grid grid-cols-2 border border-[#141413] bg-[#FAF8F4] sm:grid-cols-5">
             {KISH_STEPS.map((st, idx) => (
               <div
                 key={st.num}
                 className={`p-2 text-center font-mono ${
-                  idx < KISH_STEPS.length - 1 ? "border-r border-[#DAD6CC]" : ""
-                }`}
+                  idx < KISH_STEPS.length - 1 ? "border-b border-[#DAD6CC] sm:border-b-0 sm:border-r" : ""
+                } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""} ${idx % 2 === 0 && idx < 4 ? "border-r border-[#DAD6CC]" : ""}`}
               >
                 <div className="text-[10px] font-semibold text-[#C93818]">{st.num}</div>
-                <div className="mt-0.5 truncate text-[10px] font-semibold text-[#141413]">
+                <div className="mt-0.5 text-[10px] font-semibold text-[#141413]">
                   {lang === "en" ? st.en : st.ta}
                 </div>
               </div>
@@ -589,7 +589,7 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
   return (
     <article
       id="showcase-civora"
-      className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:w-screen lg:border-l lg:border-[#FAF8F4]/15 lg:px-10 xl:px-14"
+      className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l motion-safe:lg:border-[#FAF8F4]/15"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-0 lg:py-8">
         {/* Left: Phone Hardware Viewport Switcher */}
@@ -712,7 +712,7 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
   return (
     <article
       id="showcase-agentshield"
-      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] lg:w-screen lg:border-l lg:border-t-0 lg:px-10 xl:px-14"
+      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] lg:border-t-0 lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-0 lg:py-8">
         <div className="min-w-0 space-y-5 lg:col-span-5">
@@ -842,7 +842,7 @@ export function EditorialFlagshipShowcases() {
               trigger: wrapper,
               pin: true,
               scrub: 0.65,
-              start: "top top",
+              start: "top 68px",
               end: () => `+=${Math.max(getDistance(), 1200)}`,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
@@ -858,6 +858,8 @@ export function EditorialFlagshipShowcases() {
 
           triggerRef.current = tween.scrollTrigger ?? null;
         }, wrapper);
+
+        ScrollTrigger.refresh();
 
         return () => {
           triggerRef.current = null;
@@ -958,10 +960,10 @@ export function EditorialFlagshipShowcases() {
           </div>
         </div>
 
-        {/* 5-Spread Track: Horizontal Flex on >=lg (pinned by GSAP), Vertical Stack on <lg */}
+        {/* 5-Spread Track: Horizontal Flex on >=lg with motion-safe, Vertical Stack on <lg or reduced-motion */}
         <div
           ref={trackRef}
-          className="flex flex-col lg:min-h-[calc(100vh-3.5rem)] lg:w-max lg:flex-row lg:items-stretch"
+          className="flex flex-col motion-safe:lg:min-h-[calc(100vh-8rem)] motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:items-stretch"
         >
           {giggleGallery && <GiggleGallerySpread project={giggleGallery} />}
           {contextos && <ContextOsSpread project={contextos} />}

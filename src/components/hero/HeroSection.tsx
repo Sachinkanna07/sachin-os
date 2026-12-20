@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { ArrowDownRight, ArrowRight, FileText, Mail } from "lucide-react";
 import { profile } from "@/data/profile";
 
@@ -21,7 +21,6 @@ const DIAGRAM_NODES = [
 ] as const;
 
 export function HeroSection() {
-  const prefersReducedMotion = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
   const diagramLayerRef = useRef<SVGSVGElement>(null);
   const frameLayerRef = useRef<HTMLDivElement>(null);
@@ -87,14 +86,11 @@ export function HeroSection() {
     };
   }, []);
 
-  const entrance = (delay: number) =>
-    prefersReducedMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 14 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
+  const entrance = (delay: number) => ({
+    initial: { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] as const },
+  });
 
   return (
     <section
@@ -253,7 +249,7 @@ export function HeroSection() {
 
           {/* Right Column — Asymmetrical Editorial Portrait & Hand-Drawn Engineering Diagram */}
           <motion.div
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.52, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             className="min-w-0 lg:col-span-5"

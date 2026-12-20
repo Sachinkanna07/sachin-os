@@ -46,7 +46,6 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
 /** Fixed vermilion top reading/scroll hairline indicator. */
 export function ScrollProgressBar({ className = "" }: { className?: string }) {
-  const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 260,
@@ -54,14 +53,10 @@ export function ScrollProgressBar({ className = "" }: { className?: string }) {
     restDelta: 0.001,
   });
 
-  if (prefersReduced) {
-    return null;
-  }
-
   return (
     <motion.div
       aria-hidden="true"
-      className={`pointer-events-none fixed left-0 right-0 top-0 z-[90] h-[2px] origin-left bg-[#E84A27] print:hidden ${className}`.trim()}
+      className={`pointer-events-none fixed left-0 right-0 top-0 z-[90] h-[2px] origin-left bg-[#E84A27] motion-reduce:hidden print:hidden ${className}`.trim()}
       style={{ scaleX: smoothProgress }}
     />
   );
@@ -130,15 +125,13 @@ export function KineticLines({
   className?: string;
   delayOffset?: number;
 }) {
-  const prefersReduced = useReducedMotion();
-
   return (
     <span className={`block ${className}`.trim()}>
       {lines.map((line, idx) => (
         <span key={line} className="block overflow-hidden">
           <motion.span
             className="block will-change-transform"
-            initial={prefersReduced ? false : { y: "105%", opacity: 0 }}
+            initial={{ y: "105%", opacity: 0 }}
             animate={{ y: "0%", opacity: 1 }}
             transition={{
               duration: 0.52,
