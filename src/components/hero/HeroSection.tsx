@@ -24,7 +24,7 @@ const SPATIAL_SYSTEM_NODES = [
     dotClass: "bg-emerald-400",
     anchor: "#showcase-giggle-gallery",
     detail: "Next.js + Neon PostgreSQL + Idempotent Checkout",
-    posClass: "lg:left-2 lg:top-6",
+    posClass: "lg:-left-4 lg:top-6",
   },
   {
     id: "contextos",
@@ -35,7 +35,7 @@ const SPATIAL_SYSTEM_NODES = [
     dotClass: "bg-[#67E8F9]",
     anchor: "#showcase-contextos",
     detail: "Python + SQLite WAL + Hybrid BM25/RRF + MCP",
-    posClass: "lg:right-0 lg:top-16",
+    posClass: "lg:-right-4 lg:top-14",
   },
   {
     id: "kish",
@@ -46,7 +46,7 @@ const SPATIAL_SYSTEM_NODES = [
     dotClass: "bg-emerald-400",
     anchor: "#showcase-kish",
     detail: "EN / தமிழ் Agricultural Procurement State Machine",
-    posClass: "lg:left-0 lg:bottom-16",
+    posClass: "lg:-left-4 lg:bottom-28",
   },
   {
     id: "agentshield",
@@ -57,7 +57,7 @@ const SPATIAL_SYSTEM_NODES = [
     dotClass: "bg-amber-400",
     anchor: "#showcase-agentshield",
     detail: "Deterministic Tool Boundary · ALLOW / HOLD / BLOCK",
-    posClass: "lg:right-2 lg:bottom-8",
+    posClass: "lg:-right-4 lg:bottom-28",
   },
 ] as const;
 
@@ -270,7 +270,7 @@ export function HeroSection() {
               style={{ transformPerspective: 900 }}
               className="relative overflow-hidden rounded-3xl border border-[#263449] bg-[#0C1424] p-3 shadow-2xl shadow-black/50 will-change-transform"
             >
-              <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-2xl bg-[#060A13]">
+              <div className="relative aspect-[4/4.1] w-full overflow-hidden rounded-2xl bg-[#060A13]">
                 <Image
                   src={profile.portrait}
                   alt="Studio portrait of Sachin Kanna M, Computer Science and Engineering student"
@@ -279,32 +279,32 @@ export function HeroSection() {
                   sizes="(max-width: 768px) 92vw, 420px"
                   className="object-cover object-top"
                 />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#060A13] via-[#060A13]/45 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#060A13]/85 via-[#060A13]/25 to-transparent" />
+              </div>
 
-                {/* Live Active Node Readout inside frame footer */}
-                <div className="absolute inset-x-3 bottom-3 rounded-xl border border-[#263449]/90 bg-[#060A13]/88 px-3.5 py-2.5 backdrop-blur-md">
-                  <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                    <span className="flex items-center gap-1.5 text-[#67E8F9]">
-                      <span className={`h-1.5 w-1.5 rounded-full ${activeNode.dotClass}`} />
-                      <span>
-                        SYSTEM {activeNode.index} · {activeNode.domain}
-                      </span>
+              {/* Clean Active Node Telemetry Footer (Zero overlap with portrait or floating pills) */}
+              <div className="mt-2.5 rounded-xl border border-[#1F2D42] bg-[#060A13]/95 px-3.5 py-2.5">
+                <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+                  <span className="flex min-w-0 items-center gap-1.5 text-[#67E8F9]">
+                    <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${activeNode.dotClass}`} />
+                    <span className="truncate">
+                      SYSTEM {activeNode.index} · {activeNode.domain}
                     </span>
-                    <a
-                      href={activeNode.anchor}
-                      data-cursor="JUMP ↓"
-                      className="text-[#F8FAFC] hover:text-[#67E8F9]"
-                    >
-                      Inspect ↓
-                    </a>
-                  </div>
-                  <p className="mt-1 truncate text-xs font-medium text-[#CBD5E1]">
-                    <span className="font-display font-semibold text-[#F8FAFC]">
-                      {activeNode.label}:
-                    </span>{" "}
-                    {activeNode.detail}
-                  </p>
+                  </span>
+                  <a
+                    href={activeNode.anchor}
+                    data-cursor="JUMP ↓"
+                    className="shrink-0 text-[#F8FAFC] hover:text-[#67E8F9]"
+                  >
+                    Inspect ↓
+                  </a>
                 </div>
+                <p className="mt-1 truncate text-xs font-medium text-[#CBD5E1]">
+                  <span className="font-display font-semibold text-[#F8FAFC]">
+                    {activeNode.label}:
+                  </span>{" "}
+                  {activeNode.detail}
+                </p>
               </div>
             </motion.div>
 
