@@ -15,6 +15,12 @@ import {
   Sprout,
   Clock3,
 } from "lucide-react";
+import {
+  DEFAULT_RRF_K,
+  SEMANTIC_HONESTY_LABEL,
+  computeRrfPipeline,
+  type RrfRetrievalMode,
+} from "@/lib/rrf";
 
 type LabTabId = "contextos" | "agentshield" | "kish" | "giggle-gallery";
 
@@ -26,7 +32,7 @@ const LAB_TABS: { id: LabTabId; num: string; label: string; icon: typeof Cpu }[]
 ];
 
 /* -------------------------------------------------------------------------- *
- * TAB 1 — ContextOS Memory Lab (Client-side Lexical / Semantic / RRF Demo)
+ * TAB 1 — ContextOS Memory Lab (Client-side Genuine RRF k=60 Demo)
  * -------------------------------------------------------------------------- */
 const INITIAL_MEMORIES = [
   {
@@ -36,7 +42,7 @@ const INITIAL_MEMORIES = [
     text: "ContextOS stores durable facts in local SQLite Schema v7 (WAL) with provenance links.",
     tokens: 18,
     keywords: ["sqlite", "wal", "storage", "local", "schema", "database", "memory"],
-    semantic: ["persistence", "database", "local-first", "storage", "durable", "offline"],
+    semanticTags: ["persistence", "database", "local-first", "storage", "durable", "offline"],
   },
   {
     id: "m2",
@@ -45,7 +51,7 @@ const INITIAL_MEMORIES = [
     text: "User previously worked from Chennai in early prototypes.",
     tokens: 10,
     keywords: ["chennai", "city", "location", "user"],
-    semantic: ["location", "residence", "address", "history", "city"],
+    semanticTags: ["location", "residence", "address", "history", "city"],
   },
   {
     id: "m3",
@@ -54,32 +60,33 @@ const INITIAL_MEMORIES = [
     text: "User is based in Coimbatore, studying B.E. CSE at KPRIET (8.20 CGPA).",
     tokens: 16,
     keywords: ["coimbatore", "city", "kpriet", "cse", "cgpa", "user"],
-    semantic: ["location", "residence", "university", "student", "city"],
+    semanticTags: ["location", "residence", "university", "student", "city"],
   },
   {
     id: "m4",
     slot: "retrieval.hybrid",
     status: "ACTIVE" as const,
-    text: "BM25 lexical search and dense embeddings fuse via Reciprocal Rank Fusion (RRF).",
-    tokens: 17,
+    text: "BM25 lexical search and dense embeddings fuse via Reciprocal Rank Fusion (RRF, k=60).",
+    tokens: 18,
     keywords: ["bm25", "dense", "embeddings", "rrf", "hybrid", "search", "retrieval"],
-    semantic: ["ranking", "search", "similarity", "fusion", "retrieval", "rag"],
+    semanticTags: ["ranking", "search", "similarity", "fusion", "retrieval", "rag"],
   },
 ];
 
 const SAMPLE_QUERIES = [
-  { id: "q1", label: "SQLite local storage", terms: ["sqlite", "storage", "local", "database"] },
-  { id: "q2", label: "Hybrid BM25 ranking", terms: ["bm25", "rrf", "ranking", "search"] },
-  { id: "q3", label: "Current student city", terms: ["city", "location", "coimbatore", "kpriet"] },
+  { id: "q1", label: "SQLite local storage", query: "SQLite local storage", terms: ["sqlite", "storage", "local", "database"] },
+  { id: "q2", label: "Hybrid search & memory", query: "Hybrid BM25 search and durable memory", terms: ["bm25", "rrf", "ranking", "search", "memory"] },
+  { id: "q3", label: "Current student city", query: "Current student city residence", terms: ["city", "location", "coimbatore", "kpriet"] },
 ];
 
 const SECRET_RE = /(sk[-_][a-z0-9_-]{4,}|ghp_[a-z0-9]{6,}|api[_-]?key\s*[:=])/i;
+const MINI_TOKEN_BUDGET = 40;
 
 function ContextOsMiniLab() {
   const [memories, setMemories] = useState(INITIAL_MEMORIES);
   const [customText, setCustomText] = useState("");
   const [scanNote, setScanNote] = useState<string | null>(null);
-  const [mode, setMode] = useState<"lexical" | "semantic" | "hybrid">("hybrid");
+  const [mode, setMode] = useState<RrfRetrievalMode>("hybrid");
   const [queryId, setQueryId] = useState("q2");
 
   const activeQuery =
@@ -109,7 +116,7 @@ function ContextOsMiniLab() {
         text: trimmed,
         tokens: Math.max(6, Math.ceil(trimmed.length / 4)),
         keywords: words,
-        semantic: words,
+        semanticTags: words,
       },
       ...prev,
     ]);
@@ -117,32 +124,26 @@ function ContextOsMiniLab() {
     setScanNote("ACCEPTED: Passed privacy boundary and indexed into simulated memory pool.");
   };
 
-  const ranked = useMemo(() => {
+  const pipeline = useMemo(() => {
     const active = memories.filter((m) => m.status === "ACTIVE");
-    const scored = active.map((m) => {
-      const lexHits = activeQuery.terms.filter((t) =>
-        m.keywords.some((k) => k.includes(t) || t.includes(k)) ||
-        m.text.toLowerCase().includes(t)
-      ).length;
-      const semHits = activeQuery.terms.filter((t) =>
-        m.semantic.some((k) => k.includes(t) || t.includes(k))
-      ).length;
-
-      const score =
-        mode === "lexical"
-          ? lexHits
-          : mode === "semantic"
-            ? semHits
-            : Number((lexHits * 0.55 + semHits * 0.65).toFixed(2));
-      return { ...m, lexHits, semHits, score };
+    const result = computeRrfPipeline(active, activeQuery.query, {
+      k: DEFAULT_RRF_K,
+      mode,
+      explicitTerms: activeQuery.terms,
     });
 
-    return scored
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3);
+    const compiled: typeof result.activeRanking = [];
+    let usedTokens = 0;
+    for (const entry of result.activeRanking) {
+      if (usedTokens + entry.item.tokens <= MINI_TOKEN_BUDGET) {
+        compiled.push(entry);
+        usedTokens += entry.item.tokens;
+      }
+    }
+
+    return { ...result, compiled, usedTokens };
   }, [memories, activeQuery, mode]);
 
-  const compiledTokens = ranked.reduce((sum, item) => sum + item.tokens, 0);
   const rawTokens = memories.reduce((sum, item) => sum + item.tokens, 0);
 
   return (
@@ -207,24 +208,76 @@ function ContextOsMiniLab() {
         </div>
 
         <div className="space-y-2">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5C57]">
-            Ranking Strategy
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5E5C57]">
+              Ranking Strategy
+            </p>
+            <span className="font-mono text-[10px] text-[#C93818]">
+              RRF k = {DEFAULT_RRF_K}
+            </span>
+          </div>
           <div className="grid grid-cols-3 gap-1.5">
             {(["lexical", "semantic", "hybrid"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMode(m)}
-                className={`border py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                className={`border py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.08em] transition-colors ${
                   mode === m
                     ? "border-[#E84A27] bg-[#E84A27] text-[#FAF8F4]"
                     : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57] hover:text-[#141413]"
                 }`}
               >
-                {m === "hybrid" ? "Hybrid RRF" : m}
+                {m === "hybrid" ? "Hybrid RRF" : m === "semantic" ? "Sim-Semantic" : "Lexical"}
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Pre-fusion separate channel rankings */}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <div className="border border-[#DAD6CC] bg-[#FAF8F4] p-2.5">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+              Pre-Fusion · Lexical (BM25)
+            </p>
+            {pipeline.lexicalRanking.length === 0 ? (
+              <p className="mt-1 font-mono text-[10px] text-[#77756F]">No overlap (rank = null)</p>
+            ) : (
+              <ol className="mt-1.5 space-y-1 font-mono text-[10px] text-[#5E5C57]">
+                {pipeline.lexicalRanking.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-1.5">
+                    <span className="truncate text-[#141413]">
+                      #{r.rank} {r.slot}
+                    </span>
+                    <span className="shrink-0 text-[#C93818]">
+                      +{r.rrfContribution.toFixed(4)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+
+          <div className="border border-[#DAD6CC] bg-[#FAF8F4] p-2.5">
+            <p className="font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-[#141413]">
+              Pre-Fusion · Sim-Semantic
+            </p>
+            {pipeline.simulatedSemanticRanking.length === 0 ? (
+              <p className="mt-1 font-mono text-[10px] text-[#77756F]">No concept match (rank = null)</p>
+            ) : (
+              <ol className="mt-1.5 space-y-1 font-mono text-[10px] text-[#5E5C57]">
+                {pipeline.simulatedSemanticRanking.map((r) => (
+                  <li key={r.id} className="flex items-center justify-between gap-1.5">
+                    <span className="truncate text-[#141413]">
+                      #{r.rank} {r.slot}
+                    </span>
+                    <span className="shrink-0 text-[#C93818]">
+                      +{r.rrfContribution.toFixed(4)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
         </div>
       </div>
@@ -233,36 +286,73 @@ function ContextOsMiniLab() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-2.5 font-mono text-[10px] uppercase tracking-[0.14em]">
             <span className="font-semibold text-[#C93818]">
-              Compiled Context ({mode})
+              Post-Fusion RRF ({mode} · k={DEFAULT_RRF_K})
             </span>
             <span className="bg-[#141413] px-2 py-0.5 text-[#C8F135]">
-              {compiledTokens} / {rawTokens} tok (approx)
+              {pipeline.usedTokens} / {MINI_TOKEN_BUDGET} budget · {rawTokens} pool tok
             </span>
           </div>
 
-          {ranked.map((item, idx) => (
-            <div
-              key={item.id}
-              className="border border-[#DAD6CC] bg-[#F6F3EC] p-3"
-            >
-              <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                <span className="font-semibold text-[#141413]">
-                  #{idx + 1} · {item.slot}
-                </span>
-                <span className="text-[#C93818]">
-                  score {item.score.toFixed(2)} · {item.tokens} tok
-                </span>
-              </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#141413]">
-                {item.text}
-              </p>
-            </div>
-          ))}
+          <p className="border-l-2 border-[#E84A27] bg-[#EFECE3] px-2.5 py-1.5 font-mono text-[10px] text-[#5E5C57]">
+            <strong className="text-[#141413]">Honesty note:</strong>{" "}
+            {SEMANTIC_HONESTY_LABEL}. RRF sums ranks{" "}
+            <span className="text-[#141413]">1/(k+r_lex) + 1/(k+r_sem)</span> rather
+            than incomparable raw scores.
+          </p>
+
+          {pipeline.activeRanking.length === 0 ? (
+            <p className="border border-[#DAD6CC] bg-[#F6F3EC] p-3 font-mono text-[11px] text-[#5E5C57]">
+              No active memories matched this channel.
+            </p>
+          ) : (
+            pipeline.activeRanking.slice(0, 3).map((entry) => {
+              const inBudget = pipeline.compiled.some((c) => c.item.id === entry.item.id);
+              return (
+                <div
+                  key={entry.item.id}
+                  className={`border p-3 ${
+                    inBudget
+                      ? "border-[#141413]/30 bg-[#F6F3EC]"
+                      : "border-dashed border-[#DAD6CC] bg-[#FAF8F4] opacity-75"
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                    <span className="font-semibold text-[#141413]">
+                      #{entry.rank} · {entry.item.slot}
+                      {!inBudget && (
+                        <span className="ml-1.5 text-[#77756F]">(over budget)</span>
+                      )}
+                    </span>
+                    <span className="font-semibold text-[#C93818]">
+                      RRF {entry.rrfScore.toFixed(4)} · {entry.item.tokens} tok
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#141413]">
+                    {entry.item.text}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[10px] text-[#5E5C57]">
+                    <span>
+                      Lex:{" "}
+                      {entry.lexicalRank !== null
+                        ? `#${entry.lexicalRank} (1/${DEFAULT_RRF_K + entry.lexicalRank}=${entry.lexicalContribution.toFixed(4)})`
+                        : "— (0.0000)"}
+                    </span>
+                    <span>
+                      Sim-Sem:{" "}
+                      {entry.simulatedSemanticRank !== null
+                        ? `#${entry.simulatedSemanticRank} (1/${DEFAULT_RRF_K + entry.simulatedSemanticRank}=${entry.simulatedSemanticContribution.toFixed(4)})`
+                        : "— (0.0000)"}
+                    </span>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
 
         <p className="font-mono text-[10px] text-[#5E5C57]">
           Superseded row (&ldquo;Chennai&rdquo;) excluded automatically from
-          default active retrieval scope.
+          default active retrieval scope. Open /systems to tune k ∈ [20, 60, 100].
         </p>
       </div>
     </div>

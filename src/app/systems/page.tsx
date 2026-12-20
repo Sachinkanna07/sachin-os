@@ -6,9 +6,9 @@ import { SystemsComparisonAndGraph } from "@/components/playgrounds/SystemsCompa
 import { engineeringActivity } from "@/data/activity";
 
 export const metadata = buildMetadata({
-  title: "Engineering Playground & Systems",
+  title: "Engineering Control Centre & Interactive Architectures",
   description:
-    "Five interactive browser engineering labs (ContextOS, AgentShield, KISH bilingual Tamil/English, Giggle Gallery, Civora), architecture explorer, comparison matrix, and dependency graph.",
+    "Source-verified architecture inspector across all 5 flagship systems (Giggle Gallery, ContextOS, KISH, Civora, AgentShield), five interactive browser labs, scope matrix, and dependency constellation.",
   path: "/systems",
 });
 
@@ -21,8 +21,8 @@ export default function SystemsPage() {
             <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#C93818]">
               003 / SACHIN.OS · INTERACTIVE SYSTEMS LABORATORY
             </p>
-            <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57]">
-              CLIENT-SIDE SIMULATIONS &amp; VERIFIED CAPTURES
+            <p className="rounded-sm border border-[#141413] bg-[#141413] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C8F135]">
+              Source-Verified Graphs &amp; Client-Side Labs
             </p>
           </div>
           <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl">
@@ -32,9 +32,10 @@ export default function SystemsPage() {
             </span>
           </h1>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#5E5C57] sm:text-base">
-            Inspect clickable SVG system architectures, run all five client-side
-            engineering demonstrations, compare flagship trust boundaries, and
-            trace shared technologies across all 11 verified builds.
+            Inspect source-verified architecture schematics with inbound/outbound
+            edge tracing and step-through data flows, run five client-side
+            engineering labs, and compare exact persistence engines and trust
+            boundaries across all 11 documented builds.
           </p>
         </div>
       </header>

@@ -7,12 +7,51 @@ import { flagshipProjects, projects } from "@/data/projects";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
 
-const SECURITY_BOUNDARIES: Record<string, string> = {
-  "giggle-gallery": "Server Auth.js + signed Blob/Razorpay",
-  contextos: "PatternSecretScanner + loopback PID lock",
-  kish: "Client state machine (demo only)",
-  civora: "Firebase custom claims + Cloud Functions",
-  agentshield: "Default-deny proxy + deterministic policy",
+interface SystemMatrixMeta {
+  persistence: string;
+  boundary: string;
+  entrypoints: string;
+  runtimeScope: string;
+}
+
+const SYSTEM_MATRIX_META: Record<string, SystemMatrixMeta> = {
+  "giggle-gallery": {
+    persistence: "Neon PostgreSQL + Drizzle ORM + Vercel Blob (row locks)",
+    boundary:
+      "Auth.js role guard + UUID upload intents + idempotent Razorpay test-mode finalizer & HMAC webhook",
+    entrypoints: "auth.ts, lib/authz.ts, lib/blob-validation.ts, lib/razorpay.ts",
+    runtimeScope: "Test-mode payments",
+  },
+  contextos: {
+    persistence: "SQLite Schema v7 (WAL) + ephemeral BM25 & dense indexes",
+    boundary:
+      "PatternSecretScanner (pre-persistence) + loopback daemon + RRF (k=60, graph opt-in) + read-only-default STDIO MCP",
+    entrypoints:
+      "cli/app.py, api/server.py, services/retrieval.py, mcp/server.py",
+    runtimeScope: "Local single-machine",
+  },
+  kish: {
+    persistence: "Client-side React state only (no database)",
+    boundary:
+      "Simulated EN / தமிழ் state machine; sequential intake → queue → weighbridge → receipt",
+    entrypoints: "kish-app.vercel.app (browser state)",
+    runtimeScope: "Simulated UI demo",
+  },
+  civora: {
+    persistence: "Cloud Firestore + Private Storage (emulator verified)",
+    boundary:
+      "Firebase Auth custom claims + Node 22 transactional Cloud Functions + locked firestore.rules",
+    entrypoints: "app/src/*, functions/workflows/*.js, firestore.rules",
+    runtimeScope: "Emulator prototype (KPRIET)",
+  },
+  agentshield: {
+    persistence: "PostgreSQL + Prisma audit trail (mock tool handlers)",
+    boundary:
+      "Proxy interceptor + deterministic rules > Gemini advisory + 300s single-use approval token + PII/secret redactor",
+    entrypoints:
+      "gateway/gateway.ts, gateway/policy.ts, gateway/threat.ts, gateway/audit.ts",
+    runtimeScope: "Prototype · mock tools",
+  },
 };
 
 const TECH_NODES = [
@@ -20,7 +59,9 @@ const TECH_NODES = [
   "TypeScript",
   "React",
   "Next.js",
+  "Express",
   "PostgreSQL",
+  "Drizzle",
   "SQLite",
   "Flask",
   "Kotlin",
@@ -51,57 +92,68 @@ export function SystemsComparisonAndGraph() {
           Architecture &amp; Scope{" "}
           <span className="font-serif font-normal italic">Matrix</span>
         </h2>
+        <p className="mt-1 max-w-3xl text-xs text-[#5E5C57]">
+          Side-by-side breakdown of verified persistence engines, trust
+          boundaries, key source entrypoints, and explicit runtime scope across
+          all five flagship systems.
+        </p>
 
         <div className="mt-5 overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#141413] font-mono text-[11px] uppercase tracking-wider text-[#141413]">
                 <th className="py-3 pr-4">System</th>
-                <th className="py-3 pr-4">Status</th>
-                <th className="py-3 pr-4">Primary Domain</th>
+                <th className="py-3 pr-4">Status &amp; Scope</th>
                 <th className="py-3 pr-4">Persistence</th>
                 <th className="py-3 pr-4">Trust / Security Boundary</th>
+                <th className="py-3 pr-4">Key Entrypoints</th>
                 <th className="py-3">Source &amp; Demo</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DAD6CC] text-[#141413]/85">
-              {flagshipProjects.map((p) => (
-                <tr key={p.slug} className="hover:bg-[#EFECE3]/60">
-                  <td className="py-3.5 pr-4 font-sans text-sm font-bold text-[#141413]">
-                    <Link
-                      href={`/projects/${p.slug}`}
-                      className="transition-colors hover:text-[#C93818]"
-                    >
-                      {p.index} {p.name}
-                    </Link>
-                  </td>
-                  <td className="py-3.5 pr-4">
-                    <div className="flex flex-col items-start gap-1">
-                      <StatusBadge kind={p.statusKind} size="xs" />
-                      <span className="font-mono text-[10px] text-[#5E5C57]">
-                        {p.statusLabel}
+              {flagshipProjects.map((p) => {
+                const meta = SYSTEM_MATRIX_META[p.slug];
+                return (
+                  <tr key={p.slug} className="align-top hover:bg-[#EFECE3]/60">
+                    <td className="py-3.5 pr-4 font-sans text-sm font-bold text-[#141413]">
+                      <Link
+                        href={`/projects/${p.slug}`}
+                        className="transition-colors hover:text-[#C93818]"
+                      >
+                        {p.index} {p.name}
+                      </Link>
+                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-[#5E5C57]">
+                        {p.category}
                       </span>
-                    </div>
-                  </td>
-                  <td className="py-3.5 pr-4">{p.category}</td>
-                  <td className="py-3.5 pr-4 font-mono text-[11px]">
-                    {p.stack
-                      .filter((s) => /sqlite|postgres|firebase|local/i.test(s))
-                      .join(", ") || "Browser Demo State"}
-                  </td>
-                  <td className="py-3.5 pr-4 text-[#5E5C57]">
-                    {SECURITY_BOUNDARIES[p.slug] ?? "Scoped runtime boundary"}
-                  </td>
-                  <td className="py-3.5">
-                    <ProjectActionBar
-                      project={p}
-                      variant="compact"
-                      hideCaseStudy
-                      showLab={false}
-                    />
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-3.5 pr-4">
+                      <div className="flex flex-col items-start gap-1">
+                        <StatusBadge kind={p.statusKind} size="xs" />
+                        <span className="font-mono text-[10px] text-[#C93818]">
+                          {meta?.runtimeScope ?? p.statusLabel}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="max-w-[180px] py-3.5 pr-4 font-mono text-[11px] leading-relaxed text-[#141413]">
+                      {meta?.persistence ?? "Browser Demo State"}
+                    </td>
+                    <td className="max-w-[230px] py-3.5 pr-4 leading-relaxed text-[#5E5C57]">
+                      {meta?.boundary ?? "Scoped runtime boundary"}
+                    </td>
+                    <td className="max-w-[190px] py-3.5 pr-4 font-mono text-[10px] leading-relaxed text-[#5E5C57]">
+                      {meta?.entrypoints ?? "—"}
+                    </td>
+                    <td className="py-3.5">
+                      <ProjectActionBar
+                        project={p}
+                        variant="compact"
+                        hideCaseStudy
+                        showLab={false}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -118,8 +170,8 @@ export function SystemsComparisonAndGraph() {
           <span className="font-serif font-normal italic">Shared Stack</span>
         </h2>
         <p className="mt-1 text-xs text-[#5E5C57]">
-          Select any language, database, or protocol node to trace dependency
-          paths across all 11 repositories.
+          Select any language, database, or protocol node to trace verified
+          stack usage across all 11 documented builds.
         </p>
 
         {/* Dark Charcoal Exhibition SVG Bipartite Constellation */}
@@ -222,11 +274,15 @@ export function SystemsComparisonAndGraph() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           {TECH_NODES.map((tech) => {
+            const count = projects.filter((p) =>
+              matchesTech(p.stack, tech)
+            ).length;
             const active = selectedTech === tech;
             return (
               <button
                 key={tech}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setSelectedTech(tech)}
                 className={`rounded-sm border px-3 py-1.5 font-mono text-xs transition-colors ${
                   active
@@ -234,7 +290,7 @@ export function SystemsComparisonAndGraph() {
                     : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
                 }`}
               >
-                {tech} ({projects.filter((p) => matchesTech(p.stack, tech)).length})
+                {tech} ({count})
               </button>
             );
           })}
@@ -249,7 +305,8 @@ export function SystemsComparisonAndGraph() {
               <div>
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
                   <span className="font-semibold text-[#C93818]">
-                    {project.index} · {project.isFlagship ? "FLAGSHIP" : "ARCHIVE"}
+                    {project.index} ·{" "}
+                    {project.isFlagship ? "FLAGSHIP" : "ARCHIVE"}
                   </span>
                   <StatusBadge kind={project.statusKind} size="xs" />
                 </div>

@@ -226,125 +226,304 @@ export function SectionReveal({
 /** Backward-compatible alias for SectionReveal. */
 export const ScrollReveal = SectionReveal;
 
+const NATIVE_CURSOR_SELECTOR =
+  "input, textarea, select, [contenteditable='true'], video, audio";
+const INTERACTIVE_CURSOR_SELECTOR = "[data-cursor], a, button, [role='tab']";
+const CURSOR_CONVERGE_EPS = 0.15;
+
 /**
  * Desktop-only tactile charcoal & vermilion ring cursor.
- * Reads optional `data-cursor` attributes ("LIVE ↗", "CASE →", etc.)
- * and disables automatically on touch pointers or reduced motion.
+ * Zero React setState on mousemove — coordinates and hover/label state stay in
+ * refs and mutate DOM attributes/text only when the hovered target changes.
+ * Stops its RAF loop once converged within 0.15px, on leave/blur, when hidden,
+ * or over native form/media controls. Always renders identical markup for SSR.
  */
 export function CustomCursor() {
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
+  const labelSpanRef = useRef<HTMLSpanElement>(null);
+  const activeTargetRef = useRef<Element | null>(null);
   const finePointer = useFinePointer();
   const prefersReduced = useReducedMotion();
   const active = finePointer && !prefersReduced;
-  const [label, setLabel] = useState<string>("");
-  const [hoverInteractive, setHoverInteractive] = useState(false);
 
   useEffect(() => {
-    if (!active || typeof window === "undefined") return;
+    const dotEl = dotRef.current;
+    const ringEl = ringRef.current;
+    const labelSpanEl = labelSpanRef.current;
+    const rootEl = document.documentElement;
 
-    document.documentElement.classList.add("sachin-custom-cursor");
+    const resetVisualState = () => {
+      activeTargetRef.current = null;
+      rootEl.classList.remove("sachin-custom-cursor");
+      if (dotEl) {
+        dotEl.dataset.hidden = "true";
+        dotEl.dataset.hover = "false";
+      }
+      if (ringEl) {
+        ringEl.dataset.hidden = "true";
+        ringEl.dataset.state = "idle";
+      }
+      if (labelSpanEl && labelSpanEl.textContent) {
+        labelSpanEl.textContent = "";
+      }
+    };
+
+    if (!active || typeof window === "undefined") {
+      resetVisualState();
+      return;
+    }
+
+    const reducedMql = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMql.matches) {
+      resetVisualState();
+      return;
+    }
 
     let targetX = -100;
     let targetY = -100;
     let ringX = -100;
     let ringY = -100;
     let isPressed = false;
-    let isInteractive = false;
+    let isVisible = false;
+    let isNativeControl = false;
+    let activeState: "idle" | "hover" | "label" = "idle";
+    let activeLabel = "";
     let rafId = 0;
 
+    const stopRaf = () => {
+      if (rafId !== 0) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const getRingScale = () => {
+      if (isPressed) return 0.86;
+      if (activeState === "hover") return 1.15;
+      return 1;
+    };
+
+    const applyTransforms = () => {
+      if (dotEl) {
+        dotEl.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+      }
+      if (ringEl) {
+        ringEl.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${getRingScale()})`;
+      }
+    };
+
+    const hideCursor = (restoreNative: boolean) => {
+      stopRaf();
+      isVisible = false;
+      activeTargetRef.current = null;
+      activeState = "idle";
+      activeLabel = "";
+      if (dotEl) {
+        dotEl.dataset.hidden = "true";
+        dotEl.dataset.hover = "false";
+      }
+      if (ringEl) {
+        ringEl.dataset.hidden = "true";
+        ringEl.dataset.state = "idle";
+      }
+      if (labelSpanEl && labelSpanEl.textContent) {
+        labelSpanEl.textContent = "";
+      }
+      if (restoreNative) {
+        rootEl.classList.remove("sachin-custom-cursor");
+      }
+    };
+
+    const loop = () => {
+      if (
+        !isVisible ||
+        isNativeControl ||
+        document.visibilityState === "hidden" ||
+        reducedMql.matches
+      ) {
+        rafId = 0;
+        return;
+      }
+
+      const dx = targetX - ringX;
+      const dy = targetY - ringY;
+
+      if (
+        Math.abs(dx) <= CURSOR_CONVERGE_EPS &&
+        Math.abs(dy) <= CURSOR_CONVERGE_EPS
+      ) {
+        ringX = targetX;
+        ringY = targetY;
+        applyTransforms();
+        rafId = 0;
+        return;
+      }
+
+      ringX += dx * 0.22;
+      ringY += dy * 0.22;
+      applyTransforms();
+      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const startRaf = () => {
+      if (rafId === 0 && isVisible && !isNativeControl) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    };
+
     const onMove = (e: MouseEvent) => {
+      if (document.visibilityState === "hidden" || reducedMql.matches) {
+        hideCursor(true);
+        return;
+      }
+
+      const targetEl = e.target instanceof Element ? e.target : null;
+
+      // Restore native cursor cleanly over inputs, editors, and media controls.
+      if (targetEl?.closest(NATIVE_CURSOR_SELECTOR)) {
+        isNativeControl = true;
+        hideCursor(true);
+        return;
+      }
+
+      const wasHidden = !isVisible || isNativeControl;
+      isNativeControl = false;
       targetX = e.clientX;
       targetY = e.clientY;
 
-      const el = (e.target as HTMLElement | null)?.closest(
-        "[data-cursor], a, button, [role='tab']"
-      ) as HTMLElement | null;
-
-      if (el) {
-        const customTag = el.getAttribute("data-cursor") ?? "";
-        isInteractive = true;
-        setLabel(customTag);
-        setHoverInteractive(true);
-      } else {
-        isInteractive = false;
-        setLabel("");
-        setHoverInteractive(false);
+      if (wasHidden) {
+        ringX = targetX;
+        ringY = targetY;
+        isVisible = true;
+        rootEl.classList.add("sachin-custom-cursor");
+        if (dotEl) dotEl.dataset.hidden = "false";
+        if (ringEl) ringEl.dataset.hidden = "false";
       }
+
+      const nextTarget = targetEl?.closest(INTERACTIVE_CURSOR_SELECTOR) ?? null;
+
+      if (nextTarget !== activeTargetRef.current) {
+        activeTargetRef.current = nextTarget;
+
+        const customTag =
+          nextTarget?.getAttribute("data-cursor") ??
+          nextTarget?.closest("[data-cursor]")?.getAttribute("data-cursor") ??
+          "";
+        const nextInteractive = Boolean(nextTarget);
+        const nextState: "idle" | "hover" | "label" = customTag
+          ? "label"
+          : nextInteractive
+            ? "hover"
+            : "idle";
+
+        activeState = nextState;
+
+        if (dotEl) {
+          dotEl.dataset.hover = nextInteractive ? "true" : "false";
+        }
+        if (ringEl) {
+          ringEl.dataset.state = nextState;
+        }
+        if (labelSpanEl && customTag !== activeLabel) {
+          activeLabel = customTag;
+          labelSpanEl.textContent = customTag;
+        }
+      }
+
+      applyTransforms();
+      startRaf();
     };
 
     const onDown = () => {
       isPressed = true;
-    };
-    const onUp = () => {
-      isPressed = false;
-    };
-    const onLeave = () => {
-      targetX = -100;
-      targetY = -100;
+      if (isVisible && !isNativeControl) {
+        applyTransforms();
+      }
     };
 
-    const loop = () => {
-      ringX += (targetX - ringX) * 0.22;
-      ringY += (targetY - ringY) * 0.22;
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+    const onUp = () => {
+      isPressed = false;
+      if (isVisible && !isNativeControl) {
+        applyTransforms();
       }
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%) scale(${
-          isPressed ? 0.86 : isInteractive ? 1.15 : 1
-        })`;
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Keep keyboard Tab focus rings completely clear and unobstructed.
+      if (e.key === "Tab") {
+        hideCursor(true);
       }
-      rafId = window.requestAnimationFrame(loop);
+    };
+
+    const onLeave = () => {
+      hideCursor(true);
+    };
+
+    const onBlur = () => {
+      isPressed = false;
+      hideCursor(true);
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        isPressed = false;
+        hideCursor(true);
+      }
+    };
+
+    const onReducedMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) {
+        hideCursor(true);
+      }
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("mousedown", onDown, { passive: true });
     window.addEventListener("mouseup", onUp, { passive: true });
+    window.addEventListener("keydown", onKeyDown, { passive: true });
+    window.addEventListener("blur", onBlur);
     document.addEventListener("mouseleave", onLeave);
-    rafId = window.requestAnimationFrame(loop);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    reducedMql.addEventListener("change", onReducedMotionChange);
 
     return () => {
-      document.documentElement.classList.remove("sachin-custom-cursor");
+      stopRaf();
+      resetVisualState();
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mousedown", onDown);
       window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("blur", onBlur);
       document.removeEventListener("mouseleave", onLeave);
-      window.cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      reducedMql.removeEventListener("change", onReducedMotionChange);
     };
   }, [active]);
-
-  if (!active) return null;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[120] hidden md:block print:hidden"
+      className="pointer-events-none fixed inset-0 z-[120] hidden md:block motion-reduce:hidden print:hidden"
     >
       <div
         ref={dotRef}
-        className={`fixed left-0 top-0 h-1.5 w-1.5 rounded-full transition-colors duration-150 will-change-transform ${
-          hoverInteractive ? "bg-[#E84A27]" : "bg-[#141413]"
-        }`}
+        data-hover="false"
+        data-hidden="true"
+        className="fixed left-0 top-0 h-1.5 w-1.5 rounded-full bg-[#141413] opacity-0 transition-[background-color,opacity] duration-150 will-change-transform data-[hidden=false]:opacity-100 data-[hover=true]:bg-[#E84A27]"
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       />
       <div
         ref={ringRef}
-        className={`fixed left-0 top-0 flex items-center justify-center rounded-full border transition-[width,height,background-color,border-color] duration-150 will-change-transform ${
-          label
-            ? "h-7 w-auto min-w-[74px] border-[#141413] bg-[#141413] px-2.5"
-            : hoverInteractive
-              ? "h-9 w-9 border-[#E84A27] bg-[#E84A27]/8"
-              : "h-7 w-7 border-[#141413]/35 bg-transparent"
-        }`}
+        data-state="idle"
+        data-hidden="true"
+        className="group fixed left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-[#141413]/35 bg-transparent opacity-0 transition-[width,height,background-color,border-color,opacity] duration-150 will-change-transform data-[hidden=false]:opacity-100 data-[state=hover]:h-9 data-[state=hover]:w-9 data-[state=hover]:border-[#E84A27] data-[state=hover]:bg-[#E84A27]/8 data-[state=label]:h-7 data-[state=label]:w-auto data-[state=label]:min-w-[74px] data-[state=label]:border-[#141413] data-[state=label]:bg-[#141413] data-[state=label]:px-2.5"
         style={{ transform: "translate3d(-100px, -100px, 0)" }}
       >
-        {label && (
-          <span className="flex items-center gap-1.5 whitespace-nowrap font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F4]">
-            <span className="h-1 w-1 rounded-full bg-[#E84A27]" />
-            {label}
-          </span>
-        )}
+        <span className="hidden items-center gap-1.5 whitespace-nowrap font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#FAF8F4] group-data-[state=label]:flex">
+          <span className="h-1 w-1 shrink-0 rounded-full bg-[#E84A27]" />
+          <span ref={labelSpanRef} />
+        </span>
       </div>
     </div>
   );

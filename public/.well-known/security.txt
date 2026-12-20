@@ -1,0 +1,5 @@
+Contact: mailto:sachinkannasankar@gmail.com
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en
+Canonical: https://sachin-os.vercel.app/.well-known/security.txt
+Policy: https://sachin-os.vercel.app/contact

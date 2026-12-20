@@ -9,6 +9,8 @@ import { ArchitectureDiagram } from "@/components/visualizations/ArchitectureDia
 import { CaseStudyDepthOverview } from "@/components/projects/CaseStudyDepthOverview";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
+import { ProjectFilmPlayer } from "@/components/projects/ProjectFilmPlayer";
+import { getFilmBySlug } from "@/data/films";
 
 export function generateStaticParams() {
   return projects.map((p) => ({ slug: p.slug }));
@@ -45,6 +47,7 @@ export default async function ProjectCaseStudyPage({
 
   const cs = project.caseStudy;
   const useDarkPlate = DARK_GALLERY_SLUGS.has(project.slug);
+  const film = getFilmBySlug(project.slug);
 
   const softwareSchema = project.includeSoftwareSchema
     ? {
@@ -146,6 +149,14 @@ export default async function ProjectCaseStudyPage({
 
       {/* 3-Level Technical Depth Switcher */}
       <CaseStudyDepthOverview depthDescriptions={project.depthDescriptions} />
+
+      {/* Authentic Click-to-Play Project Demonstration Film (0 KB fetched until Play) */}
+      {film && (
+        <ProjectFilmPlayer
+          film={film}
+          theme={useDarkPlate ? "dark" : "paper"}
+        />
+      )}
 
       {/* 01 Overview, 02 Problem, 03 Solution */}
       <div className="grid gap-px border border-[#DAD6CC] bg-[#DAD6CC] md:grid-cols-3">

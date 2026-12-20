@@ -1,0 +1,16 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Client-side AgentShield 7-Stage Policy Lab (browser simulation; fallback after local backend /actions/execute hung against remote DB/advisory path): read-only tool call returns ALLOW (risk 12/100).
+
+00:00:03.000 --> 00:00:06.500
+Selecting Send external email triggers APPROVAL_REQUIRED (risk 68/100), pausing execution behind a simulated 300-second single-use human approval token.
+
+00:00:06.500 --> 00:00:10.000
+Selecting Access restricted PII data returns deterministic BLOCK (risk 91/100) and redacts sk-demo-99182 to [REDACTED_SECRET] in the audit payload.
+
+00:00:10.000 --> 00:00:12.600
+Adversarial prompt injection payload triggers THREAT_INJECTION_GUARD hard BLOCK (risk 94/100) prior to mock sandbox dispatch.
+
+00:00:12.600 --> 00:00:16.100
+Scrolling to the append-only redacted audit trail recording every policy verdict and sanitized argument snapshot.

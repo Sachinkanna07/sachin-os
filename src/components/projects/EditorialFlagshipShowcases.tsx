@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -131,18 +132,21 @@ const GIGGLE_VIEWS = [
   {
     id: "home",
     label: "Marketplace",
+    caption: "Live storefront · Curated mood shelves",
     src: "/images/projects/giggle-gallery/marketplace-home.png",
     alt: "Giggle Gallery live marketplace storefront",
   },
   {
     id: "detail",
     label: "Artwork Detail",
+    caption: "Edition view · Server-owned role boundaries",
     src: "/images/projects/giggle-gallery/artwork-detail.png",
     alt: "Giggle Gallery artwork detail page",
   },
   {
     id: "tide",
     label: "Midnight Tide",
+    caption: "Seeded edition · Integer-paise checkout",
     src: "/images/projects/giggle-gallery/midnight-tide.png",
     alt: "Midnight Tide artwork featured in Giggle Gallery",
   },
@@ -150,6 +154,7 @@ const GIGGLE_VIEWS = [
 
 function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
   const [viewIdx, setViewIdx] = useState(0);
+  const prefersReduced = useReducedMotion();
   const current = GIGGLE_VIEWS[viewIdx];
 
   return (
@@ -189,7 +194,7 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
           <SpreadActions project={project} dark />
         </div>
 
-        {/* Right: Gallery Wall Screenshots */}
+        {/* Right: Gallery Wall Screenshots with Curtain Reveal */}
         <div className="min-w-0 lg:col-span-7">
           <div className="relative border border-[#FAF8F4]/20 bg-[#0D0D0C] p-3 sm:p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF8F4]/15 pb-2.5">
@@ -197,22 +202,37 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
                 giggle-gallery-pi.vercel.app
               </span>
               <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Giggle Gallery views">
-                {GIGGLE_VIEWS.map((view, idx) => (
-                  <button
-                    key={view.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={idx === viewIdx}
-                    onClick={() => setViewIdx(idx)}
-                    className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
-                      idx === viewIdx
-                        ? "border-[#C8F135] bg-[#C8F135] font-semibold text-[#141413]"
-                        : "border-[#FAF8F4]/20 text-[#FAF8F4]/70 hover:border-[#FAF8F4]/60 hover:text-[#FAF8F4]"
-                    }`}
-                  >
-                    {view.label}
-                  </button>
-                ))}
+                {GIGGLE_VIEWS.map((view, idx) => {
+                  const selected = idx === viewIdx;
+                  return (
+                    <button
+                      key={view.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setViewIdx(idx)}
+                      className={`relative border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                        selected
+                          ? "border-[#C8F135] font-semibold text-[#141413]"
+                          : "border-[#FAF8F4]/20 text-[#FAF8F4]/70 hover:border-[#FAF8F4]/60 hover:text-[#FAF8F4]"
+                      }`}
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId="giggle-gallery-tab-pill"
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[#C8F135]"
+                          transition={
+                            prefersReduced
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 420, damping: 34 }
+                          }
+                        />
+                      )}
+                      <span className="relative z-10">{view.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -223,18 +243,55 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
               aria-label="Open Giggle Gallery live app in a new tab"
               className="group relative block aspect-[16/10] w-full overflow-hidden bg-[#141413]"
             >
-              <Image
-                src={current.src}
-                alt={current.alt}
-                fill
-                sizes="(max-width: 1024px) 92vw, 680px"
-                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-              />
+              <AnimatePresence mode="sync" initial={false}>
+                <motion.div
+                  key={current.id}
+                  className="absolute inset-0 will-change-transform"
+                  initial={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : {
+                          clipPath: "inset(100% 0% 0% 0%)",
+                          scale: 1.03,
+                          opacity: 0.94,
+                        }
+                  }
+                  animate={
+                    prefersReduced
+                      ? { opacity: 1 }
+                      : {
+                          clipPath: "inset(0% 0% 0% 0%)",
+                          scale: 1,
+                          opacity: 1,
+                        }
+                  }
+                  exit={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0.35,
+                          scale: 0.99,
+                        }
+                  }
+                  transition={{
+                    duration: prefersReduced ? 0.1 : 0.56,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <Image
+                    src={current.src}
+                    alt={current.alt}
+                    fill
+                    sizes="(max-width: 1024px) 92vw, 680px"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </a>
 
             {/* Small Curator Print Inset (Desktop) */}
             <div className="mt-3 flex items-center justify-between gap-4 border-t border-[#FAF8F4]/15 pt-2.5">
-              <div className="flex items-center gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-[#FAF8F4]/30">
                   <Image
                     src="/images/projects/giggle-gallery/midnight-tide.png"
@@ -244,11 +301,20 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
                     className="object-cover"
                   />
                 </div>
-                <span className="font-serif text-sm italic text-[#FAF8F4]/80">
-                  Featured work: Midnight Tide — seeded edition
-                </span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={current.id}
+                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -3 }}
+                    transition={{ duration: prefersReduced ? 0 : 0.22 }}
+                    className="truncate font-serif text-sm italic text-[#FAF8F4]/80"
+                  >
+                    {current.caption}
+                  </motion.span>
+                </AnimatePresence>
               </div>
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#C8F135] sm:inline">
+              <span className="hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C8F135] sm:inline">
                 Next.js · Drizzle · Neon
               </span>
             </div>
@@ -300,10 +366,31 @@ const CONTEXTOS_NODES = [
   },
 ] as const;
 
+const RRF_K = 60;
+const rrfScore = (rank: number) => 1 / (RRF_K + rank);
+
+const RRF_CANDIDATES = [
+  { id: "slot-a", label: "auth.jwt_rotation", bm25Rank: 1, vecRank: 2 },
+  { id: "slot-b", label: "sqlite.wal_mode", bm25Rank: 4, vecRank: 1 },
+  { id: "slot-c", label: "mcp.stdio_scope", bm25Rank: 2, vecRank: 6 },
+].map((c) => {
+  const lexical = rrfScore(c.bm25Rank);
+  const vector = rrfScore(c.vecRank);
+  return { ...c, lexical, vector, total: lexical + vector };
+});
+
+const RRF_MAX = Math.max(...RRF_CANDIDATES.map((c) => c.total));
+
 function ContextOsSpread({ project }: { project: PortfolioProject }) {
   const [activeId, setActiveId] = useState<string>("scan");
-  const current =
-    CONTEXTOS_NODES.find((n) => n.id === activeId) ?? CONTEXTOS_NODES[0];
+  const prefersReduced = useReducedMotion();
+  const activeIdx = Math.max(
+    0,
+    CONTEXTOS_NODES.findIndex((n) => n.id === activeId)
+  );
+  const current = CONTEXTOS_NODES[activeIdx] ?? CONTEXTOS_NODES[0];
+  const rrfRevealFactor =
+    activeIdx >= 3 ? 1 : activeIdx === 2 ? 0.72 : activeIdx === 1 ? 0.48 : 0.3;
 
   return (
     <article
@@ -323,57 +410,180 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
               </span>
             </div>
 
-            {/* Interactive Horizontal Node Chain */}
-            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
-              {CONTEXTOS_NODES.map((node, idx) => {
-                const selected = node.id === current.id;
-                return (
-                  <button
-                    key={node.id}
-                    type="button"
-                    onClick={() => setActiveId(node.id)}
-                    className={`relative border p-3 text-left transition-colors ${
-                      selected
-                        ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                        : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] hover:border-[#141413]"
-                    }`}
-                  >
-                    <span
-                      className={`block font-mono text-[10px] font-semibold ${
-                        selected ? "text-[#C8F135]" : "text-[#C93818]"
+            {/* Interactive Horizontal Node Chain with SVG Signal Connectors */}
+            <div className="relative mt-5">
+              {/* Desktop animated SVG dashed connector trace behind the 5 stages */}
+              <svg
+                viewBox="0 0 1000 28"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-7 w-full -translate-y-1/2 sm:block"
+              >
+                {[0, 1, 2, 3].map((segIdx) => {
+                  const x1 = 100 + segIdx * 200;
+                  const x2 = x1 + 200;
+                  const isActiveEdge = segIdx < activeIdx;
+                  return (
+                    <g key={segIdx}>
+                      <line
+                        x1={x1}
+                        y1={14}
+                        x2={x2}
+                        y2={14}
+                        stroke={isActiveEdge ? "#E84A27" : "#C4BEB2"}
+                        strokeWidth={isActiveEdge ? 2.2 : 1.5}
+                        className="svg-flow-line transition-colors duration-300"
+                      />
+                      <circle
+                        cx={(x1 + x2) / 2}
+                        cy={14}
+                        r={isActiveEdge ? 3.5 : 2.5}
+                        fill={isActiveEdge ? "#E84A27" : "#C4BEB2"}
+                        className="transition-colors duration-300"
+                      />
+                    </g>
+                  );
+                })}
+              </svg>
+
+              <div className="relative z-10 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
+                {CONTEXTOS_NODES.map((node, idx) => {
+                  const selected = node.id === current.id;
+                  const passed = idx < activeIdx;
+                  return (
+                    <button
+                      key={node.id}
+                      type="button"
+                      onClick={() => setActiveId(node.id)}
+                      aria-pressed={selected}
+                      className={`relative border p-3 text-left transition-colors ${
+                        selected
+                          ? "border-[#141413] text-[#FAF8F4]"
+                          : passed
+                            ? "border-[#E84A27]/60 bg-[#FAF8F4] text-[#141413] hover:border-[#141413]"
+                            : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] hover:border-[#141413]"
                       }`}
                     >
-                      {node.num}
-                    </span>
-                    <span className="mt-1 block font-mono text-[11px] font-semibold leading-tight">
-                      {node.label}
-                    </span>
-                    {idx < CONTEXTOS_NODES.length - 1 && (
+                      {selected && (
+                        <motion.span
+                          layoutId="contextos-stage-active"
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-[#141413]"
+                          transition={
+                            prefersReduced
+                              ? { duration: 0 }
+                              : { type: "spring", stiffness: 390, damping: 32 }
+                          }
+                        />
+                      )}
                       <span
-                        aria-hidden="true"
-                        className="absolute -right-2 top-1/2 hidden -translate-y-1/2 font-mono text-xs text-[#C93818] sm:block"
+                        className={`relative z-10 block font-mono text-[10px] font-semibold ${
+                          selected ? "text-[#C8F135]" : "text-[#C93818]"
+                        }`}
                       >
-                        →
+                        {node.num}
                       </span>
-                    )}
-                  </button>
-                );
-              })}
+                      <span className="relative z-10 mt-1 block font-mono text-[11px] font-semibold leading-tight">
+                        {node.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Selected Node Readout */}
-            <div className="mt-4 border border-[#DAD6CC] bg-[#FAF8F4] p-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="font-display text-lg font-bold text-[#141413]">
-                  {current.num}. {current.label}
-                </h4>
-                <span className="font-mono text-[11px] font-semibold text-[#C93818]">
-                  {current.module}
+            <div className="mt-4 min-h-[96px] border border-[#DAD6CC] bg-[#FAF8F4] p-4">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={current.id}
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                  transition={{
+                    duration: prefersReduced ? 0 : 0.24,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="font-display text-lg font-bold text-[#141413]">
+                      {current.num}. {current.label}
+                    </h4>
+                    <span className="font-mono text-[11px] font-semibold text-[#C93818]">
+                      {current.module}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5C57]">
+                    {current.detail}
+                  </p>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Progressive RRF Rank-Fusion Formula Indicator */}
+            <div
+              className={`mt-3 border p-3.5 transition-colors duration-300 ${
+                activeId === "rrf"
+                  ? "border-[#E84A27] bg-[#FAF8F4]"
+                  : "border-[#DAD6CC] bg-[#FAF8F4]/75"
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                <span className="font-semibold uppercase tracking-[0.14em] text-[#141413]">
+                  Illustrative RRF Fusion · 1 / (60 + rank)
+                </span>
+                <span className="flex items-center gap-3 text-[#5E5C57]">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 bg-[#141413]" aria-hidden="true" />
+                    BM25
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 bg-[#E84A27]" aria-hidden="true" />
+                    Vector
+                  </span>
                 </span>
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-[#5E5C57]">
-                {current.detail}
-              </p>
+
+              <div className="mt-2.5 space-y-2">
+                {RRF_CANDIDATES.map((cand) => {
+                  const lexicalRatio = (cand.lexical / RRF_MAX) * rrfRevealFactor;
+                  const vectorRatio = (cand.vector / RRF_MAX) * rrfRevealFactor;
+                  return (
+                    <div
+                      key={cand.id}
+                      className="grid grid-cols-[120px_1fr_64px] items-center gap-2 font-mono text-[10px]"
+                    >
+                      <span className="truncate font-medium text-[#141413]">
+                        {cand.label}
+                      </span>
+                      <div className="flex h-2.5 w-full overflow-hidden bg-[#EFECE3]">
+                        <motion.div
+                          className="h-full origin-left bg-[#141413]"
+                          initial={false}
+                          animate={{ width: `${Math.round(lexicalRatio * 100)}%` }}
+                          transition={{
+                            duration: prefersReduced ? 0 : 0.42,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        />
+                        <motion.div
+                          className="h-full origin-left bg-[#E84A27]"
+                          initial={false}
+                          animate={{ width: `${Math.round(vectorRatio * 100)}%` }}
+                          transition={{
+                            duration: prefersReduced ? 0 : 0.42,
+                            delay: prefersReduced ? 0 : 0.06,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                        />
+                      </div>
+                      <span className="text-right tabular-nums text-[#5E5C57]">
+                        {activeIdx >= 3 ? cand.total.toFixed(4) : "pending"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Honest Synthetic Benchmark Note */}
@@ -430,19 +640,115 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
  * 03. KISH — Warm Ivory #F6F3EC Asymmetric Bilingual Studio Plate
  * ========================================================================== */
 const KISH_STEPS = [
-  { num: "01", en: "Book Slot", ta: "முன்பதிவு" },
-  { num: "02", en: "Queue", ta: "வரிசை" },
-  { num: "03", en: "Weigh", ta: "எடை" },
-  { num: "04", en: "Grade", ta: "தரம்" },
-  { num: "05", en: "Receipt", ta: "ரசீது" },
+  {
+    num: "01",
+    en: "Book Slot",
+    ta: "முன்பதிவு",
+    noteEn: "Reserve an intake window before arrival at the procurement centre.",
+    noteTa: "கொள்முதல் மையத்திற்கு வரும் முன் நேரத்தை முன்பதிவு செய்கிறது.",
+  },
+  {
+    num: "02",
+    en: "Queue",
+    ta: "வரிசை",
+    noteEn: "Deterministic queue position replaces opaque manual registers.",
+    noteTa: "தெளிவான வரிசை எண் மூலம் வெளிப்படையான காத்திருப்பு நிலை.",
+  },
+  {
+    num: "03",
+    en: "Weigh",
+    ta: "எடை",
+    noteEn: "Recorded net crop weight is stamped to the farmer's lot.",
+    noteTa: "சரிபார்க்கப்பட்ட நிகர எடை விவசாயியின் தொகுப்பில் பதிவாகிறது.",
+  },
+  {
+    num: "04",
+    en: "Grade",
+    ta: "தரம்",
+    noteEn: "Moisture and quality tier determine the published rate transparently.",
+    noteTa: "ஈரப்பதம் மற்றும் தரத்தின் அடிப்படையில் விலை வெளிப்படையாக கணக்கிடப்படுகிறது.",
+  },
+  {
+    num: "05",
+    en: "Receipt",
+    ta: "ரசீது",
+    noteEn: "Immutable bilingual procurement receipt closes the transaction.",
+    noteTa: "இருமொழி கொள்முதல் ரசீது பரிவர்த்தனையை நிறைவு செய்கிறது.",
+  },
 ] as const;
 
 function KishSpread({ project }: { project: PortfolioProject }) {
   const [lang, setLang] = useState<"en" | "ta">("en");
+  const [stepIdx, setStepIdx] = useState(0);
+  const prefersReduced = useReducedMotion();
+  const ruleContainerRef = useRef<HTMLDivElement>(null);
+  const ruleRef = useRef<HTMLDivElement>(null);
+  const hasAnimatedRuleRef = useRef(false);
+
   const screenSrc =
     lang === "en"
       ? "/images/projects/kish/procurement-en.png"
       : "/images/projects/kish/procurement-ta.png";
+  const currentStep = KISH_STEPS[stepIdx] ?? KISH_STEPS[0];
+
+  useEffect(() => {
+    const container = ruleContainerRef.current;
+    const rule = ruleRef.current;
+    if (!container || !rule || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let ctx: gsap.Context | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !hasAnimatedRuleRef.current) {
+          hasAnimatedRuleRef.current = true;
+          ctx = gsap.context(() => {
+            gsap.fromTo(
+              rule,
+              { scaleX: 0 },
+              {
+                scaleX: (stepIdx + 1) / KISH_STEPS.length,
+                duration: 0.75,
+                ease: "power3.out",
+                transformOrigin: "left center",
+              }
+            );
+          }, container);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(container);
+
+    return () => {
+      observer.disconnect();
+      ctx?.revert();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const rule = ruleRef.current;
+    if (!rule || typeof window === "undefined") return;
+    if (!hasAnimatedRuleRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const targetScale = (stepIdx + 1) / KISH_STEPS.length;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      gsap.set(rule, { scaleX: targetScale });
+      return;
+    }
+    const ctx = gsap.context(() => {
+      gsap.to(rule, {
+        scaleX: targetScale,
+        duration: 0.38,
+        ease: "power2.out",
+        transformOrigin: "left center",
+      });
+    }, rule);
+    return () => ctx.revert();
+  }, [stepIdx]);
 
   return (
     <article
@@ -470,21 +776,69 @@ function KishSpread({ project }: { project: PortfolioProject }) {
             {project.builtLine}
           </p>
 
-          {/* Compact 5-Stage Workflow Strip */}
-          <div className="grid grid-cols-2 border border-[#141413] bg-[#FAF8F4] sm:grid-cols-5">
-            {KISH_STEPS.map((st, idx) => (
-              <div
-                key={st.num}
-                className={`p-2 text-center font-mono ${
-                  idx < KISH_STEPS.length - 1 ? "border-b border-[#DAD6CC] sm:border-b-0 sm:border-r" : ""
-                } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""} ${idx % 2 === 0 && idx < 4 ? "border-r border-[#DAD6CC]" : ""}`}
-              >
-                <div className="text-[10px] font-semibold text-[#C93818]">{st.num}</div>
-                <div className="mt-0.5 text-[10px] font-semibold text-[#141413]">
-                  {lang === "en" ? st.en : st.ta}
-                </div>
+          {/* Compact Interactive 5-Stage Workflow Strip with Drawn Progress Rule */}
+          <div ref={ruleContainerRef} className="space-y-2">
+            <div className="border border-[#141413] bg-[#FAF8F4]">
+              <div className="h-[3px] w-full bg-[#DAD6CC]" aria-hidden="true">
+                <div
+                  ref={ruleRef}
+                  className="h-full w-full origin-left bg-[#E84A27] will-change-transform"
+                  style={{ transform: `scaleX(${(stepIdx + 1) / KISH_STEPS.length})` }}
+                />
               </div>
-            ))}
+              <div className="grid grid-cols-2 sm:grid-cols-5">
+                {KISH_STEPS.map((st, idx) => {
+                  const isActive = idx === stepIdx;
+                  const isDone = idx < stepIdx;
+                  return (
+                    <button
+                      key={st.num}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setStepIdx(idx)}
+                      className={`p-2 text-center font-mono transition-colors ${
+                        isActive
+                          ? "bg-[#141413] text-[#FAF8F4]"
+                          : isDone
+                            ? "bg-[#EFECE3] text-[#141413] hover:bg-[#141413]/10"
+                            : "bg-[#FAF8F4] text-[#141413] hover:bg-[#EFECE3]"
+                      } ${
+                        idx < KISH_STEPS.length - 1 ? "border-b border-[#DAD6CC] sm:border-b-0 sm:border-r" : ""
+                      } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""} ${idx % 2 === 0 && idx < 4 ? "border-r border-[#DAD6CC]" : ""}`}
+                    >
+                      <div
+                        className={`text-[10px] font-semibold ${
+                          isActive ? "text-[#C8F135]" : "text-[#C93818]"
+                        }`}
+                      >
+                        {st.num}
+                      </div>
+                      <div className="mt-0.5 text-[10px] font-semibold">
+                        {lang === "en" ? st.en : st.ta}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="min-h-[38px] border-l-2 border-[#E84A27] pl-2.5">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={`${currentStep.num}-${lang}`}
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, x: -4 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={prefersReduced ? { opacity: 1 } : { opacity: 0, x: 4 }}
+                  transition={{ duration: prefersReduced ? 0 : 0.2 }}
+                  className="font-mono text-[10.5px] leading-relaxed text-[#5E5C57]"
+                >
+                  <span className="font-semibold text-[#141413]">
+                    {currentStep.num} {lang === "en" ? currentStep.en : currentStep.ta}:
+                  </span>{" "}
+                  {lang === "en" ? currentStep.noteEn : currentStep.noteTa}
+                </motion.p>
+              </AnimatePresence>
+            </div>
           </div>
 
           <SpreadActions project={project} />
@@ -503,26 +857,50 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                   role="tab"
                   aria-selected={lang === "en"}
                   onClick={() => setLang("en")}
-                  className={`px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
+                  className={`relative px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
                     lang === "en"
-                      ? "bg-[#141413] text-[#FAF8F4]"
+                      ? "text-[#FAF8F4]"
                       : "bg-[#FAF8F4] text-[#5E5C57] hover:text-[#141413]"
                   }`}
                 >
-                  English
+                  {lang === "en" && (
+                    <motion.span
+                      layoutId="kish-lang-indicator"
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#141413]"
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 34 }
+                      }
+                    />
+                  )}
+                  <span className="relative z-10">English</span>
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={lang === "ta"}
                   onClick={() => setLang("ta")}
-                  className={`px-3 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                  className={`relative px-3 py-1 font-mono text-[10px] font-semibold transition-colors ${
                     lang === "ta"
-                      ? "bg-[#E84A27] text-[#FAF8F4]"
+                      ? "text-[#FAF8F4]"
                       : "bg-[#FAF8F4] text-[#5E5C57] hover:text-[#141413]"
                   }`}
                 >
-                  தமிழ்
+                  {lang === "ta" && (
+                    <motion.span
+                      layoutId="kish-lang-indicator"
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#E84A27]"
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 34 }
+                      }
+                    />
+                  )}
+                  <span className="relative z-10">தமிழ்</span>
                 </button>
               </div>
             </div>
@@ -534,17 +912,48 @@ function KishSpread({ project }: { project: PortfolioProject }) {
               aria-label="Open KISH bilingual demo in a new tab"
               className="group relative block aspect-[16/10] w-full overflow-hidden border border-[#DAD6CC] bg-[#F6F3EC]"
             >
-              <Image
-                src={screenSrc}
-                alt={
-                  lang === "en"
-                    ? "KISH procurement workflow interface in English"
-                    : "KISH procurement workflow interface in Tamil"
-                }
-                fill
-                sizes="(max-width: 1024px) 92vw, 680px"
-                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-              />
+              <AnimatePresence mode="sync" initial={false}>
+                <motion.div
+                  key={lang}
+                  className="absolute inset-0 will-change-transform"
+                  initial={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0.25,
+                          clipPath:
+                            lang === "ta"
+                              ? "inset(0% 100% 0% 0%)"
+                              : "inset(0% 0% 0% 100%)",
+                        }
+                  }
+                  animate={
+                    prefersReduced
+                      ? { opacity: 1 }
+                      : {
+                          opacity: 1,
+                          clipPath: "inset(0% 0% 0% 0%)",
+                        }
+                  }
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0.2 }}
+                  transition={{
+                    duration: prefersReduced ? 0.1 : 0.45,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <Image
+                    src={screenSrc}
+                    alt={
+                      lang === "en"
+                        ? "KISH procurement workflow interface in English"
+                        : "KISH procurement workflow interface in Tamil"
+                    }
+                    fill
+                    sizes="(max-width: 1024px) 92vw, 680px"
+                    className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </a>
 
             <p className="mt-2.5 font-mono text-[10px] text-[#5E5C57]">
@@ -565,65 +974,174 @@ const CIVORA_SCREENS = [
   {
     id: "today",
     label: "Student Today",
+    dot: "bg-[#C8F135]",
     src: "/images/projects/civora/student-today.png",
     alt: "Civora Student Today dashboard on Android emulator",
   },
   {
     id: "dark",
     label: "Dark Profile",
+    dot: "bg-[#FAF8F4]/70",
     src: "/images/projects/civora/student-dark.png",
     alt: "Civora Dark appearance profile screen on Android emulator",
   },
   {
     id: "vendor",
     label: "Vendor Order",
+    dot: "bg-[#E84A27]",
     src: "/images/projects/civora/vendor-order.png",
     alt: "Civora Canteen Vendor order workspace on Android emulator",
   },
 ] as const;
 
 function CivoraSpread({ project }: { project: PortfolioProject }) {
-  const [idx, setIdx] = useState(0);
-  const current = CIVORA_SCREENS[idx];
+  const [nav, setNav] = useState<{ idx: number; dir: 1 | -1 }>({
+    idx: 0,
+    dir: 1,
+  });
+  const prefersReduced = useReducedMotion();
+  const spreadRef = useRef<HTMLElement>(null);
+  const chassisRef = useRef<HTMLDivElement>(null);
+  const current = CIVORA_SCREENS[nav.idx];
+
+  const selectScreen = (nextIdx: number) => {
+    setNav((prev) => ({
+      idx: nextIdx,
+      dir: nextIdx >= prev.idx ? 1 : -1,
+    }));
+  };
+
+  useEffect(() => {
+    const spreadEl = spreadRef.current;
+    const chassisEl = chassisRef.current;
+    if (!spreadEl || !chassisEl || typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let entered = false;
+    let ctx: gsap.Context | null = null;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting) && !entered) {
+          entered = true;
+          ctx = gsap.context(() => {
+            gsap.fromTo(
+              chassisEl,
+              {
+                y: 26,
+                rotateY: -6,
+                scale: 0.96,
+                opacity: 0.45,
+                transformPerspective: 920,
+              },
+              {
+                y: 0,
+                rotateY: 0,
+                scale: 1,
+                opacity: 1,
+                duration: 0.72,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+              }
+            );
+          }, spreadEl);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.25 }
+    );
+    observer.observe(spreadEl);
+
+    return () => {
+      observer.disconnect();
+      ctx?.revert();
+    };
+  }, []);
 
   return (
     <article
+      ref={spreadRef}
       id="showcase-civora"
       className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l motion-safe:lg:border-[#FAF8F4]/15"
     >
       <div className="mx-auto grid w-full max-w-7xl items-center gap-8 px-5 py-12 sm:px-8 lg:grid-cols-12 lg:gap-10 lg:px-0 lg:py-8">
-        {/* Left: Phone Hardware Viewport Switcher */}
+        {/* Left: Sculpted Android Hardware Viewport Switcher */}
         <div className="order-2 flex flex-col items-center gap-4 lg:order-1 lg:col-span-6">
-          <div className="w-full max-w-[238px] rounded-[34px] border-[4px] border-[#383633] bg-[#0B0B0A] p-2.5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)]">
-            <div className="mx-auto mb-2 h-1.5 w-14 rounded-full bg-[#2A2927]" aria-hidden="true" />
-            <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[24px] bg-[#0B0B0A]">
-              <Image
-                src={current.src}
-                alt={current.alt}
-                fill
-                sizes="240px"
-                className="object-contain"
+          <div
+            ref={chassisRef}
+            className="w-full max-w-[238px] rounded-[34px] border-[4px] border-[#383633] bg-[#0B0B0A] p-2.5 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] will-change-transform"
+          >
+            <div className="mx-auto mb-2 flex items-center justify-center gap-1.5" aria-hidden="true">
+              <span className="h-1.5 w-12 rounded-full bg-[#2A2927]" />
+              <span
+                className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${current.dot}`}
               />
+            </div>
+            <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[24px] bg-[#0B0B0A]">
+              <AnimatePresence mode="sync" initial={false} custom={nav.dir}>
+                <motion.div
+                  key={current.id}
+                  custom={nav.dir}
+                  className="absolute inset-0 will-change-transform"
+                  initial={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : { y: nav.dir * 26, opacity: 0, scale: 0.985 }
+                  }
+                  animate={{ y: 0, opacity: 1, scale: 1 }}
+                  exit={
+                    prefersReduced
+                      ? { opacity: 0 }
+                      : { y: nav.dir * -18, opacity: 0, scale: 0.99 }
+                  }
+                  transition={{
+                    duration: prefersReduced ? 0.1 : 0.38,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
+                  <Image
+                    src={current.src}
+                    alt={current.alt}
+                    fill
+                    sizes="240px"
+                    className="object-contain"
+                  />
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Civora Android emulator screens">
-            {CIVORA_SCREENS.map((screen, screenIdx) => (
-              <button
-                key={screen.id}
-                type="button"
-                role="tab"
-                aria-selected={screenIdx === idx}
-                onClick={() => setIdx(screenIdx)}
-                className={`border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
-                  screenIdx === idx
-                    ? "border-[#C8F135] bg-[#C8F135] font-semibold text-[#141413]"
-                    : "border-[#FAF8F4]/25 text-[#FAF8F4]/75 hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
-                }`}
-              >
-                {screen.label}
-              </button>
-            ))}
+            {CIVORA_SCREENS.map((screen, screenIdx) => {
+              const selected = screenIdx === nav.idx;
+              return (
+                <button
+                  key={screen.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => selectScreen(screenIdx)}
+                  className={`relative border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                    selected
+                      ? "border-[#C8F135] font-semibold text-[#141413]"
+                      : "border-[#FAF8F4]/25 text-[#FAF8F4]/75 hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
+                  }`}
+                >
+                  {selected && (
+                    <motion.span
+                      layoutId="civora-active-tab"
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-[#C8F135]"
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 420, damping: 34 }
+                      }
+                    />
+                  )}
+                  <span className="relative z-10">{screen.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -679,34 +1197,77 @@ const VERDICTS = [
   {
     id: "allow",
     decision: "ALLOW",
+    shortLabel: "ALLOW",
     payload: "GET /api/docs/architecture?limit=5",
     rule: "PolicyVersion.allowRead == true",
     outcome: "Permitted to safe local mock handler; audit record appended.",
     style: "border-[#141413] bg-[#C8F135] text-[#141413]",
+    strokeColor: "#141413",
+    accentStroke: "#C8F135",
+    nodeFill: "#C8F135",
+    nodeText: "#141413",
+    nodeBorder: "#141413",
+    branchPath: "M 320 66 C 385 66, 392 22, 460 22",
+    termY: 22,
     icon: ShieldCheck,
+    auditLines: [
+      { key: "stage", value: "04_policy_eval -> ALLOW (deterministic)" },
+      { key: "rule_ref", value: "PolicyVersion.allowRead == true" },
+      { key: "payload", value: "GET /api/docs/architecture?limit=5" },
+      { key: "audit", value: "append_only=true · handler=mock.docs_list" },
+    ],
   },
   {
     id: "approval",
     decision: "APPROVAL_REQUIRED",
+    shortLabel: "APPROVAL",
     payload: "POST /api/db/archive_old_orders",
     rule: "Write scope OR elevated risk score",
     outcome: "Paused for 300s single-use human approval token with 409 anti-replay.",
     style: "border-[#B45309]/50 bg-[#FEF3C7] text-[#78350F]",
+    strokeColor: "#B45309",
+    accentStroke: "#F59E0B",
+    nodeFill: "#FEF3C7",
+    nodeText: "#78350F",
+    nodeBorder: "#B45309",
+    branchPath: "M 320 66 L 460 66",
+    termY: 66,
     icon: Clock3,
+    auditLines: [
+      { key: "stage", value: "04_policy_eval -> APPROVAL_REQUIRED (paused)" },
+      { key: "rule_ref", value: "write_scope=true · risk_tier=elevated" },
+      { key: "payload", value: "POST /api/db/archive_old_orders" },
+      { key: "token", value: "ttl=300s · single_use=true · replay_status=409" },
+    ],
   },
   {
     id: "block",
     decision: "BLOCK",
+    shortLabel: "BLOCK",
     payload: "exec('env | grep sk_live_994')",
     rule: "Deterministic deny overrules advisory LLM",
     outcome: "Fail-closed rejection; credential shape redacted before audit write.",
     style: "border-[#E84A27] bg-[#E84A27] text-[#FAF8F4]",
+    strokeColor: "#E84A27",
+    accentStroke: "#FAF8F4",
+    nodeFill: "#E84A27",
+    nodeText: "#FAF8F4",
+    nodeBorder: "#E84A27",
+    branchPath: "M 320 66 C 385 66, 392 110, 460 110",
+    termY: 110,
     icon: ShieldOff,
+    auditLines: [
+      { key: "stage", value: "04_policy_eval -> BLOCK (fail-closed halt)" },
+      { key: "rule_ref", value: "deny.exec_secret_exfil > advisory_llm" },
+      { key: "redacted", value: "exec('env | grep [REDACTED_SECRET_SHAPE]')" },
+      { key: "audit", value: "secret_persisted=false · raw_dropped=true" },
+    ],
   },
 ] as const;
 
 function AgentShieldSpread({ project }: { project: PortfolioProject }) {
   const [selectedId, setSelectedId] = useState<string>("allow");
+  const prefersReduced = useReducedMotion();
   const active = VERDICTS.find((v) => v.id === selectedId) ?? VERDICTS[0];
 
   return (
@@ -746,7 +1307,7 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
           <SpreadActions project={project} />
         </div>
 
-        {/* Interactive Verdict Blueprint */}
+        {/* Interactive Branching Policy Evaluator & Audit Log Blueprint */}
         <div className="min-w-0 lg:col-span-7">
           <div className="border border-[#141413] bg-[#F6F3EC] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-3">
@@ -758,7 +1319,146 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
               </span>
             </div>
 
-            <div className="mt-4 space-y-2.5">
+            {/* Branching SVG Signal Routing */}
+            <div className="mt-4 border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2.5">
+              <svg
+                viewBox="0 0 600 132"
+                className="h-auto w-full"
+                aria-hidden="true"
+              >
+                {/* Incoming call path */}
+                <line
+                  x1={116}
+                  y1={66}
+                  x2={176}
+                  y2={66}
+                  stroke="#141413"
+                  strokeWidth={2}
+                  className="svg-flow-line"
+                />
+
+                {/* Branching policy routes */}
+                {VERDICTS.map((v) => {
+                  const isActive = v.id === active.id;
+                  return (
+                    <g key={v.id}>
+                      <path
+                        d={v.branchPath}
+                        fill="none"
+                        stroke={isActive ? v.strokeColor : "#C4BEB2"}
+                        strokeWidth={isActive ? 2.8 : 1.3}
+                        strokeOpacity={isActive ? 1 : 0.45}
+                        className="transition-all duration-300"
+                      />
+                      {isActive && (
+                        <path
+                          d={v.branchPath}
+                          fill="none"
+                          stroke={v.accentStroke}
+                          strokeWidth={1.6}
+                          className="svg-flow-line"
+                        />
+                      )}
+                      <circle
+                        cx={460}
+                        cy={v.termY}
+                        r={isActive ? 4 : 2.5}
+                        fill={isActive ? v.strokeColor : "#C4BEB2"}
+                        className="transition-all duration-300"
+                      />
+                    </g>
+                  );
+                })}
+
+                {/* Tool Call source box */}
+                <rect
+                  x={10}
+                  y={44}
+                  width={106}
+                  height={44}
+                  fill="#FAF8F4"
+                  stroke="#141413"
+                  strokeWidth={1.5}
+                />
+                <text
+                  x={63}
+                  y={63}
+                  textAnchor="middle"
+                  className="fill-[#5E5C57] font-mono text-[9px] font-semibold"
+                >
+                  AGENT
+                </text>
+                <text
+                  x={63}
+                  y={77}
+                  textAnchor="middle"
+                  className="fill-[#141413] font-mono text-[10px] font-semibold"
+                >
+                  TOOL CALL
+                </text>
+
+                {/* Policy Engine hub */}
+                <rect
+                  x={176}
+                  y={40}
+                  width={144}
+                  height={52}
+                  fill="#141413"
+                  stroke="#141413"
+                  strokeWidth={1.5}
+                />
+                <text
+                  x={248}
+                  y={63}
+                  textAnchor="middle"
+                  className="fill-[#C8F135] font-mono text-[9px] font-semibold"
+                >
+                  DETERMINISTIC
+                </text>
+                <text
+                  x={248}
+                  y={78}
+                  textAnchor="middle"
+                  className="fill-[#FAF8F4] font-mono text-[10.5px] font-semibold"
+                >
+                  POLICY ENGINE
+                </text>
+
+                {/* 3 Verdict terminal nodes */}
+                {VERDICTS.map((v) => {
+                  const isActive = v.id === active.id;
+                  return (
+                    <g
+                      key={`node-${v.id}`}
+                      style={{ opacity: isActive ? 1 : 0.45 }}
+                      className="transition-opacity duration-300"
+                    >
+                      <rect
+                        x={468}
+                        y={v.termY - 15}
+                        width={122}
+                        height={30}
+                        fill={isActive ? v.nodeFill : "#EFECE3"}
+                        stroke={isActive ? v.nodeBorder : "#C4BEB2"}
+                        strokeWidth={isActive ? 1.8 : 1.1}
+                      />
+                      <text
+                        x={529}
+                        y={v.termY + 4}
+                        textAnchor="middle"
+                        fill={isActive ? v.nodeText : "#5E5C57"}
+                        className="font-mono text-[10px] font-semibold"
+                      >
+                        {v.shortLabel}
+                      </text>
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+
+            {/* Interactive Verdict Selector Cards */}
+            <div className="mt-3 space-y-2">
               {VERDICTS.map((v) => {
                 const Icon = v.icon;
                 const isSelected = v.id === active.id;
@@ -766,8 +1466,9 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
                   <button
                     key={v.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedId(v.id)}
-                    className={`w-full border p-4 text-left transition-all ${
+                    className={`w-full border p-3.5 text-left transition-all ${
                       isSelected
                         ? "border-[#141413] bg-[#FAF8F4] shadow-[4px_4px_0_0_#141413]"
                         : "border-[#DAD6CC] bg-[#FAF8F4]/60 opacity-75 hover:opacity-100"
@@ -784,13 +1485,62 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
                         {v.rule}
                       </span>
                     </div>
-                    <div className="mt-2 font-mono text-xs text-[#141413]">
+                    <div className="mt-1.5 font-mono text-xs text-[#141413]">
                       {v.payload}
                     </div>
                     <p className="mt-1 text-xs text-[#5E5C57]">{v.outcome}</p>
                   </button>
                 );
               })}
+            </div>
+
+            {/* Line-by-Line Redacted Audit Log Reveal */}
+            <div className="mt-3.5 border border-[#141413] bg-[#141413] p-3.5 font-mono text-[10.5px] text-[#FAF8F4]">
+              <div className="mb-2 flex items-center justify-between border-b border-[#FAF8F4]/15 pb-1.5 text-[9.5px] uppercase tracking-[0.14em] text-[#FAF8F4]/65">
+                <span>Simulated Audit Record · Append-Only Trace</span>
+                <span
+                  className={
+                    active.id === "allow"
+                      ? "font-semibold text-[#C8F135]"
+                      : active.id === "approval"
+                        ? "font-semibold text-[#FEF3C7]"
+                        : "font-semibold text-[#E84A27]"
+                  }
+                >
+                  {active.shortLabel}
+                </span>
+              </div>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={active.id} className="space-y-1">
+                  {active.auditLines.map((line, lineIdx) => (
+                    <motion.div
+                      key={line.key}
+                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, x: -6 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
+                      transition={{
+                        duration: prefersReduced ? 0 : 0.22,
+                        delay: prefersReduced ? 0 : lineIdx * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className="flex gap-2"
+                    >
+                      <span className="w-[70px] shrink-0 text-[#C8F135]">
+                        {line.key}:
+                      </span>
+                      <span
+                        className={`break-all ${
+                          line.key === "redacted"
+                            ? "text-[#E84A27]"
+                            : "text-[#FAF8F4]/90"
+                        }`}
+                      >
+                        {line.value}
+                      </span>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
         </div>
