@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { ArrowUpRight, FolderGit2, Lock } from "lucide-react";
 import { archiveProjects, type PortfolioProject } from "@/data/projects";
+import {
+  SectionHeadingReveal,
+  TextHoverLink,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 function ArchiveStatusPill({ project }: { project: PortfolioProject }) {
   if (project.deploymentVisibility === "sso-protected") {
@@ -44,32 +49,28 @@ export function EngineeringArchive() {
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
-          <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-              04 · ENGINEERING LEDGER · 06 — 11
-            </p>
-            <h2
-              id="engineering-archive-heading"
-              className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#141413] sm:text-4xl"
-            >
-              Archive &amp;{" "}
-              <span className="font-serif font-normal italic">
-                earlier builds.
-              </span>
-            </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#595751]">
-              Six foundational prototypes and academic systems spanning campus
-              tooling, computer vision, scheduling, and web platforms.
-            </p>
-          </div>
+          <SectionHeadingReveal
+            eyebrow="04 · ENGINEERING LEDGER · 06 — 11"
+            headingId="engineering-archive-heading"
+            showRule
+            title={
+              <>
+                Archive &amp;{" "}
+                <span className="font-serif font-normal italic">
+                  earlier builds.
+                </span>
+              </>
+            }
+            subtitle="Six foundational prototypes and academic systems spanning campus tooling, computer vision, scheduling, and web platforms."
+          />
 
-          <Link
+          <TextHoverLink
             href="/projects?tier=archive"
-            className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#A82E12] hover:text-[#A82E12]"
+            className="min-h-[40px] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] hover:text-[#A82E12]"
           >
-            <span>Open Full Explorer</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </Link>
+            <VariableText>Open Full Explorer</VariableText>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+          </TextHoverLink>
         </div>
 
         {/* Column Header (Desktop) */}
@@ -96,12 +97,12 @@ export function EngineeringArchive() {
                   {project.index}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <Link
+                  <TextHoverLink
                     href={`/projects/${project.slug}`}
-                    className="font-display text-lg font-bold tracking-tight text-[#141413] transition-colors duration-150 hover:text-[#A82E12]"
+                    className="font-display text-lg font-bold tracking-tight text-[#141413] hover:text-[#A82E12]"
                   >
-                    {project.name}
-                  </Link>
+                    <VariableText>{project.name}</VariableText>
+                  </TextHoverLink>
                   <p className="mt-1 text-xs leading-relaxed text-[#595751]">
                     {project.summary}
                   </p>

@@ -1,10 +1,13 @@
 import os
+import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 from pypdf import PdfReader
 
-EDGE_EXE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-OUT_DIR = r"C:\Users\Sachin Kanna M\.gemini\antigravity\scratch\sachin-os\public\documents"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+EDGE_EXE = os.environ.get("EDGE_EXE") or shutil.which("msedge") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+OUT_DIR = Path(os.environ.get("RESUME_OUT_DIR") or (REPO_ROOT / "public" / "documents"))
 os.makedirs(OUT_DIR, exist_ok=True)
 
 COMMON_CSS = """

@@ -36,30 +36,30 @@ export function Footer() {
             </p>
             <nav
               aria-label="Footer navigation"
-              className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-[#5E5C57]"
+              className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-[#5E5C57]"
             >
-              <Link href="/projects" className="transition-colors hover:text-[#141413]">
+              <Link href="/projects" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Work
               </Link>
-              <Link href="/systems" className="transition-colors hover:text-[#141413]">
+              <Link href="/systems" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Systems
               </Link>
-              <Link href="/about" className="transition-colors hover:text-[#141413]">
+              <Link href="/about" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 About
               </Link>
-              <Link href="/experience" className="transition-colors hover:text-[#141413]">
+              <Link href="/experience" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Experience
               </Link>
-              <Link href="/credentials" className="transition-colors hover:text-[#141413]">
+              <Link href="/credentials" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Credentials
               </Link>
-              <Link href="/journal" className="transition-colors hover:text-[#141413]">
+              <Link href="/journal" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Journal
               </Link>
-              <Link href="/resume" className="transition-colors hover:text-[#141413]">
+              <Link href="/resume" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Résumé
               </Link>
-              <Link href="/contact" className="transition-colors hover:text-[#141413]">
+              <Link href="/contact" className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]">
                 Contact
               </Link>
             </nav>
@@ -70,12 +70,12 @@ export function Footer() {
             <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               Profiles &amp; Feeds
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-[#5E5C57] md:grid-cols-1">
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1 text-sm text-[#5E5C57] md:grid-cols-1">
               <a
                 href={profile.contact.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-[#141413]"
+                className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]"
               >
                 GitHub ↗
               </a>
@@ -83,7 +83,7 @@ export function Footer() {
                 href={profile.contact.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-[#141413]"
+                className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]"
               >
                 LinkedIn ↗
               </a>
@@ -91,28 +91,28 @@ export function Footer() {
                 href={profile.contact.leetcode}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-colors hover:text-[#141413]"
+                className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]"
               >
                 LeetCode ↗
               </a>
               <Link
                 href="/contact"
-                className="transition-colors hover:text-[#141413]"
+                className="inline-flex min-h-[28px] items-center transition-colors hover:text-[#141413]"
               >
                 Email / Contact Form
               </Link>
             </div>
             <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] text-[#595751]">
-              <Link href="/profile.json" className="transition-colors hover:text-[#A82E12]">
+              <Link href="/profile.json" className="inline-flex min-h-[28px] items-center px-1 py-1 transition-colors hover:text-[#A82E12]">
                 /profile.json
               </Link>
-              <Link href="/llms.txt" className="transition-colors hover:text-[#A82E12]">
+              <Link href="/llms.txt" className="inline-flex min-h-[28px] items-center px-1 py-1 transition-colors hover:text-[#A82E12]">
                 /llms.txt
               </Link>
-              <Link href="/sitemap.xml" className="transition-colors hover:text-[#A82E12]">
+              <Link href="/sitemap.xml" className="inline-flex min-h-[28px] items-center px-1 py-1 transition-colors hover:text-[#A82E12]">
                 /sitemap.xml
               </Link>
-              <Link href="/robots.txt" className="transition-colors hover:text-[#A82E12]">
+              <Link href="/robots.txt" className="inline-flex min-h-[28px] items-center px-1 py-1 transition-colors hover:text-[#A82E12]">
                 /robots.txt
               </Link>
             </div>

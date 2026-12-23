@@ -21,6 +21,10 @@ import {
   computeRrfPipeline,
   type RrfRetrievalMode,
 } from "@/lib/rrf";
+import {
+  SectionHeadingReveal,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 type LabTabId = "contextos" | "agentshield" | "kish" | "giggle-gallery";
 
@@ -761,36 +765,33 @@ export function HomepagePlaygroundPreview() {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
-          <div>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-                03 · INTERACTIVE ENGINEERING ATELIER
-              </p>
+          <div className="min-w-0">
+            <div className="mb-1 flex flex-wrap items-center gap-2.5">
               <span className="border border-[#141413]/25 bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#141413]">
                 Client-Side Simulation
               </span>
             </div>
-            <h2
-              id="atelier-lab-heading"
-              className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#141413] sm:text-4xl"
-            >
-              Inspect the systems{" "}
-              <span className="font-serif font-normal italic">live.</span>
-            </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#5E5C57]">
-              Compact browser-side demonstrations modeling how each architecture
-              behaves. No live external databases, credentials, or payments run
-              on this page.
-            </p>
+            <SectionHeadingReveal
+              eyebrow="03 · INTERACTIVE ENGINEERING ATELIER"
+              headingId="atelier-lab-heading"
+              showRule
+              title={
+                <>
+                  Inspect the systems{" "}
+                  <span className="font-serif font-normal italic">live.</span>
+                </>
+              }
+              subtitle="Compact browser-side demonstrations modeling how each architecture behaves. No live external databases, credentials, or payments run on this page."
+            />
           </div>
 
           <Link
             href="/systems"
-            className="inline-flex min-h-[44px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214]"
+            className="group inline-flex min-h-[44px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214]"
           >
             <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Open Full /systems Lab</span>
-            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <VariableText>Open Full /systems Lab</VariableText>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </Link>
         </div>
 
@@ -813,7 +814,7 @@ export function HomepagePlaygroundPreview() {
                 className={`flex min-h-[46px] items-center justify-between gap-2 border px-3.5 py-2 text-left font-mono text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors ${
                   active
                     ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                    : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                    : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413]/80 hover:border-[#141413] hover:text-[#141413]"
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-2 truncate">

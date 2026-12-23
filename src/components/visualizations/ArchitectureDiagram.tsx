@@ -598,7 +598,7 @@ export function ArchitectureDiagram({
 
       {/* Desktop Interactive SVG Schematic (purely visual; HTML stage strip above owns keyboard/AT focus) */}
       {viewMode === "diagram" && (
-        <div className="mt-3.5 hidden md:block">
+        <div className="mt-3.5 block">
           <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-[#595751]">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block h-[2px] w-4 bg-[#E84A27]" aria-hidden="true" />
@@ -617,7 +617,7 @@ export function ArchitectureDiagram({
           <div className="overflow-x-auto rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-2">
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
-              className="h-auto w-full min-w-[600px]"
+              className="h-auto w-full"
               aria-hidden="true"
             >
               <defs>
@@ -947,10 +947,10 @@ export function ArchitectureDiagram({
         </div>
       )}
 
-      {/* Accessible Accordion View (Primary on mobile, toggleable on desktop) */}
+      {/* Accessible Accordion View */}
       <div
         className={`mt-3.5 space-y-2 ${
-          viewMode === "diagram" ? "md:hidden" : "block"
+          viewMode === "diagram" ? "hidden" : "block"
         }`}
       >
         {nodes.map((node, idx) => {

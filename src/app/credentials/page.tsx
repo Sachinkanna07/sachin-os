@@ -6,6 +6,12 @@ import {
   publishedPatent,
   type CredentialItem,
 } from "@/data/credentials";
+import {
+  KineticHeadline,
+  MaskedTextReveal,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 export const metadata = buildMetadata({
   title: "Credentials & Patent Record",
@@ -194,7 +200,7 @@ function CatalogLedgerRow({ item }: { item: CredentialItem }) {
             className="inline-flex items-center gap-1 text-[#141413] hover:text-[#A82E12] hover:underline"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            <span>Verify</span>
+            <VariableText>Verify</VariableText>
           </a>
         )}
         {!item.certificateFile && !item.credentialUrl && (
@@ -215,30 +221,48 @@ export default function CredentialsPage() {
       {/* Masthead */}
       <header className="border-b border-[#DAD6CC] pb-10">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
-          004 / CREDENTIALS EXHIBITION &amp; IP RECORD
+          <TextScramble
+            text="004 / CREDENTIALS EXHIBITION & IP RECORD"
+            trigger="mount"
+            durationMs={320}
+          />
         </p>
-        <h1 className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl">
-          Verified Courses, <span className="italic">Badges, Simulations</span>{" "}
-          &amp; Patent Filing
-        </h1>
-        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
-          Curated museum catalog of {credentials.length} verified records,
-          published Indian patent application{" "}
-          <span className="font-mono text-[13px] text-[#141413]">
-            {publishedPatent.applicationNumber}
-          </span>
-          , and ongoing GATE 2027 preparation. Private university documents
-          containing internal identifiers are excluded from public hosting.
-        </p>
+        <KineticHeadline
+          as="h1"
+          ariaLabel="Verified Courses, Badges, Simulations & Patent Filing"
+          trigger="mount"
+          wordStaggerMs={28}
+          className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl"
+          segments={[
+            { text: "Verified Courses," },
+            { text: "Badges, Simulations", className: "italic" },
+            { text: "& Patent Filing" },
+          ]}
+        />
+        <MaskedTextReveal trigger="mount" delayMs={90} yPx={8}>
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
+            Curated museum catalog of {credentials.length} verified records,
+            published Indian patent application{" "}
+            <span className="font-mono text-[13px] text-[#141413]">
+              {publishedPatent.applicationNumber}
+            </span>
+            , and ongoing GATE 2027 preparation. Private university documents
+            containing internal identifiers are excluded from public hosting.
+          </p>
+        </MaskedTextReveal>
 
         {/* Jump Index */}
         <nav
           aria-label="Credentials section index"
-          className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[#DAD6CC] pt-4 font-mono text-[11px] uppercase tracking-[0.14em]"
+          className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#DAD6CC] pt-4 font-mono text-[11px] uppercase tracking-[0.14em]"
         >
-          <a href="#patent-record" className="text-[#A82E12] hover:underline">
-            Patent Application
+          <a
+            href="#patent-record"
+            className="inline-flex min-h-[34px] items-center border border-[#141413] bg-[#141413] px-3 py-1 font-semibold text-[#C8F135] transition-colors hover:border-[#B83214] hover:bg-[#B83214] hover:text-[#FAF8F4]"
+          >
+            Patent Filing · 202541107144 A
           </a>
+          <span aria-hidden="true" className="hidden h-4 w-px bg-[#DAD6CC] sm:inline-block" />
           {sections.map((s) => (
             <a
               key={s.id}
@@ -274,12 +298,14 @@ export default function CredentialsPage() {
                 Application No. {publishedPatent.applicationNumber}
               </span>
             </div>
-            <h2
-              id="patent-exhibition-title"
-              className="max-w-3xl font-serif text-3xl leading-[1.08] text-[#FAF8F4] sm:text-4xl"
-            >
-              {publishedPatent.title}
-            </h2>
+            <MaskedTextReveal trigger="inView" durationMs={380} yPx={8}>
+              <h2
+                id="patent-exhibition-title"
+                className="max-w-3xl font-serif text-3xl leading-[1.08] text-[#FAF8F4] sm:text-4xl"
+              >
+                {publishedPatent.title}
+              </h2>
+            </MaskedTextReveal>
           </div>
 
           <a

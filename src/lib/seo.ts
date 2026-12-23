@@ -17,7 +17,7 @@ export function buildMetadata({
   const canonical = `${SITE_URL}${path === "/" ? "" : path}`;
 
   return {
-    title: fullTitle,
+    title: title ?? { absolute: fullTitle },
     description: desc,
     alternates: {
       canonical,

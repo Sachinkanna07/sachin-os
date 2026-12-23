@@ -2,10 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ViewTransition, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -26,6 +24,11 @@ import {
 } from "lucide-react";
 import { flagshipProjects, type PortfolioProject } from "@/data/projects";
 import { getFilmBySlug, type ProjectFilm } from "@/data/films";
+import {
+  SectionHeadingReveal,
+  TextHoverLink,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 let gsapRegistered = false;
 
@@ -163,7 +166,6 @@ function FlagshipFilmVideo({
   return (
     <video
       ref={videoRef}
-      src={film.videoSrc}
       poster={film.posterSrc}
       autoPlay
       muted
@@ -172,7 +174,16 @@ function FlagshipFilmVideo({
       preload="none"
       aria-label={`${film.title} muted preview clip`}
       className={`h-full w-full ${objectFit === "contain" ? "object-contain bg-[#0B0B0A]" : "object-cover object-top"}`}
-    />
+    >
+      <source src={film.videoSrc} type="video/webm" />
+      <track
+        kind="captions"
+        src={film.captionsSrc}
+        srcLang="en"
+        label="English captions"
+        default
+      />
+    </video>
   );
 }
 
@@ -203,7 +214,9 @@ function SpreadTitle({
           dark ? "hover:text-[#C8F135]" : "hover:text-[#A82E12]"
         }`}
       >
-        {name}
+        <VariableText active={active} weightShift>
+          {name}
+        </VariableText>
       </Link>
       <motion.span
         aria-hidden="true"
@@ -469,7 +482,17 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
                 <span>giggle-gallery-pi.vercel.app</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
-              <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Giggle Gallery views">
+              <div
+                className="flex flex-wrap gap-1.5"
+                role="tablist"
+                aria-label="Giggle Gallery views"
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  e.preventDefault();
+                  const delta = e.key === "ArrowRight" ? 1 : -1;
+                  setViewIdx((prev) => (prev + delta + GIGGLE_VIEWS.length) % GIGGLE_VIEWS.length);
+                }}
+              >
                 {GIGGLE_VIEWS.map((view, idx) => {
                   const selected = idx === viewIdx;
                   return (
@@ -504,108 +527,110 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
               </div>
             </div>
 
-            <div
-              role={prefersReduced ? undefined : "button"}
-              tabIndex={prefersReduced ? undefined : 0}
-              aria-pressed={prefersReduced ? undefined : preview.pinned}
-              aria-label={
-                prefersReduced
-                  ? undefined
-                  : preview.pinned
-                    ? "Stop preview clip — Giggle Gallery"
-                    : "Case Study holds full film — Tap or press Enter to preview Giggle Gallery clip"
-              }
-              onClick={prefersReduced ? undefined : preview.togglePinned}
-              onKeyDown={(e) => {
-                if (prefersReduced) return;
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  preview.togglePinned();
+            <ViewTransition name="project-hero-giggle-gallery">
+              <div
+                role={prefersReduced ? undefined : "button"}
+                tabIndex={prefersReduced ? undefined : 0}
+                aria-pressed={prefersReduced ? undefined : preview.pinned}
+                aria-label={
+                  prefersReduced
+                    ? undefined
+                    : preview.isActive
+                      ? "Live preview · Muted loop — stop inline Giggle Gallery preview"
+                      : "Hover / Tap to Preview Film — toggle inline Giggle Gallery preview"
                 }
-              }}
-              {...preview.hoverHandlers}
-              className={`group relative block aspect-[16/10] w-full overflow-hidden bg-[#141413] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8F135] ${
-                prefersReduced ? "" : "cursor-pointer"
-              }`}
-            >
-              <AnimatePresence mode="sync" initial={false}>
-                <motion.div
-                  key={current.id}
-                  className="absolute inset-0 will-change-transform"
-                  initial={
-                    prefersReduced
-                      ? { opacity: 0 }
-                      : {
-                          clipPath: "inset(100% 0% 0% 0%)",
-                          scale: 1.03,
-                          opacity: 0.94,
-                        }
+                onClick={prefersReduced ? undefined : preview.togglePinned}
+                onKeyDown={(e) => {
+                  if (prefersReduced) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    preview.togglePinned();
                   }
-                  animate={
-                    prefersReduced
-                      ? { opacity: 1 }
-                      : {
-                          clipPath: "inset(0% 0% 0% 0%)",
-                          scale: 1,
-                          opacity: 1,
-                        }
-                  }
-                  exit={
-                    prefersReduced
-                      ? { opacity: 0 }
-                      : {
-                          opacity: 0.35,
-                          scale: 0.99,
-                        }
-                  }
-                  transition={{
-                    duration: prefersReduced ? 0.1 : 0.56,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
-                >
-                  <Image
-                    src={current.src}
-                    alt={current.alt}
-                    fill
-                    sizes="(max-width: 1024px) 92vw, 680px"
-                    className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
-                  />
-                </motion.div>
-              </AnimatePresence>
-
-              <AnimatePresence>
-                {preview.isActive && preview.film && (
+                }}
+                {...preview.hoverHandlers}
+                className={`group relative block aspect-[16/10] w-full overflow-hidden bg-[#141413] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8F135] ${
+                  prefersReduced ? "" : "cursor-pointer"
+                }`}
+              >
+                <AnimatePresence mode="sync" initial={false}>
                   <motion.div
-                    key="giggle-film-preview"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-none absolute inset-0 z-10 bg-[#0D0D0C]"
+                    key={current.id}
+                    className="absolute inset-0 will-change-transform"
+                    initial={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : {
+                            clipPath: "inset(100% 0% 0% 0%)",
+                            scale: 1.03,
+                            opacity: 0.94,
+                          }
+                    }
+                    animate={
+                      prefersReduced
+                        ? { opacity: 1 }
+                        : {
+                            clipPath: "inset(0% 0% 0% 0%)",
+                            scale: 1,
+                            opacity: 1,
+                          }
+                    }
+                    exit={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0.35,
+                            scale: 0.99,
+                          }
+                    }
+                    transition={{
+                      duration: prefersReduced ? 0.1 : 0.56,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                   >
-                    <FlagshipFilmVideo film={preview.film} />
+                    <Image
+                      src={current.src}
+                      alt={current.alt}
+                      fill
+                      sizes="(max-width: 1024px) 92vw, 680px"
+                      className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
                   </motion.div>
-                )}
-              </AnimatePresence>
+                </AnimatePresence>
 
-              {preview.film && (
-                <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#FAF8F4] backdrop-blur-sm">
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      preview.isActive ? "bg-[#C8F135]" : "bg-[#E84A27]"
-                    }`}
-                  />
-                  <span>
-                    {prefersReduced
-                      ? "Case study holds full film"
-                      : preview.isActive
-                        ? "Live preview · Muted loop"
-                        : "Hover / Tap to Preview Film"}
-                  </span>
-                </div>
-              )}
-            </div>
+                <AnimatePresence>
+                  {preview.isActive && preview.film && (
+                    <motion.div
+                      key="giggle-film-preview"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="pointer-events-none absolute inset-0 z-10 bg-[#0D0D0C]"
+                    >
+                      <FlagshipFilmVideo film={preview.film} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {preview.film && (
+                  <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#FAF8F4] backdrop-blur-sm">
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        preview.isActive ? "bg-[#C8F135]" : "bg-[#E84A27]"
+                      }`}
+                    />
+                    <span>
+                      {prefersReduced
+                        ? "Case study holds full film"
+                        : preview.isActive
+                          ? "Live preview · Muted loop"
+                          : "Hover / Tap to Preview Film"}
+                    </span>
+                  </div>
+                )}
+              </div>
+            </ViewTransition>
 
             {/* Small Curator Print Inset (Desktop) */}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#FAF8F4]/15 pt-2.5">
@@ -745,15 +770,17 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
                 className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 transition-colors hover:border-[#141413]"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="relative h-7 w-12 shrink-0 overflow-hidden border border-[#141413]/20 bg-[#EFECE3]">
-                    <Image
-                      src={preview.film.posterSrc}
-                      alt={preview.film.posterAlt}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  </div>
+                  <ViewTransition name="project-hero-contextos">
+                    <div className="relative h-7 w-12 shrink-0 overflow-hidden border border-[#141413]/20 bg-[#EFECE3]">
+                      <Image
+                        src={preview.film.posterSrc}
+                        alt={preview.film.posterAlt}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+                  </ViewTransition>
                   <div className="min-w-0 font-mono text-[9.5px] uppercase tracking-[0.1em]">
                     <span className="block truncate font-semibold text-[#141413]">
                       {prefersReduced
@@ -923,26 +950,30 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
                       <span className="truncate font-medium text-[#141413]">
                         {cand.label}
                       </span>
-                      <div className="flex h-2.5 w-full overflow-hidden bg-[#EFECE3]">
-                        <motion.div
-                          className="h-full origin-left bg-[#141413]"
-                          initial={false}
-                          animate={{ width: `${Math.round(lexicalRatio * 100)}%` }}
-                          transition={{
-                            duration: prefersReduced ? 0 : 0.42,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                        />
-                        <motion.div
-                          className="h-full origin-left bg-[#E84A27]"
-                          initial={false}
-                          animate={{ width: `${Math.round(vectorRatio * 100)}%` }}
-                          transition={{
-                            duration: prefersReduced ? 0 : 0.42,
-                            delay: prefersReduced ? 0 : 0.06,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                        />
+                      <div className="relative h-2.5 w-full overflow-hidden bg-[#EFECE3]">
+                        <div className="flex h-full w-full">
+                          <motion.div
+                            className="h-full origin-left bg-[#141413]"
+                            style={{ width: "50%" }}
+                            initial={false}
+                            animate={{ scaleX: Math.max(0.08, Math.min(1, lexicalRatio * 2)) }}
+                            transition={{
+                              duration: prefersReduced ? 0 : 0.38,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                          />
+                          <motion.div
+                            className="h-full origin-left bg-[#E84A27]"
+                            style={{ width: "50%" }}
+                            initial={false}
+                            animate={{ scaleX: Math.max(0.08, Math.min(1, vectorRatio * 2)) }}
+                            transition={{
+                              duration: prefersReduced ? 0 : 0.38,
+                              delay: prefersReduced ? 0 : 0.05,
+                              ease: [0.22, 1, 0.36, 1],
+                            }}
+                          />
+                        </div>
                       </div>
                       <span className="text-right tabular-nums text-[#5E5C57]">
                         {activeIdx >= 3 ? cand.total.toFixed(4) : "pending"}
@@ -1106,7 +1137,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
             <span className="font-semibold text-[#A82E12]">{project.index}</span>
             <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
             <span className="text-[#5E5C57]">Bilingual Studio · EN / தமிழ்</span>
-            <span className="border border-[#141413] bg-[#C8F135] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+            <span className="border border-[#141413]/25 bg-[#EFECE3] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
               DEMO
             </span>
           </div>
@@ -1211,7 +1242,16 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
 
-              <div className="inline-flex border border-[#141413]" role="tablist" aria-label="KISH screenshot language">
+              <div
+                className="inline-flex border border-[#141413]"
+                role="tablist"
+                aria-label="KISH screenshot language"
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                  e.preventDefault();
+                  setLang((prev) => (prev === "en" ? "ta" : "en"));
+                }}
+              >
                 <button
                   type="button"
                   role="tab"
@@ -1265,30 +1305,31 @@ function KishSpread({ project }: { project: PortfolioProject }) {
               </div>
             </div>
 
-            <div
-              role={prefersReduced ? undefined : "button"}
-              tabIndex={prefersReduced ? undefined : 0}
-              aria-pressed={prefersReduced ? undefined : preview.pinned}
-              aria-label={
-                prefersReduced
-                  ? undefined
-                  : preview.pinned
-                    ? "Stop preview clip — KISH"
-                    : "Case Study holds full film — Tap or press Enter to preview KISH clip"
-              }
-              onClick={prefersReduced ? undefined : preview.togglePinned}
-              onKeyDown={(e) => {
-                if (prefersReduced) return;
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  preview.togglePinned();
+            <ViewTransition name="project-hero-kish">
+              <div
+                role={prefersReduced ? undefined : "button"}
+                tabIndex={prefersReduced ? undefined : 0}
+                aria-pressed={prefersReduced ? undefined : preview.pinned}
+                aria-label={
+                  prefersReduced
+                    ? undefined
+                    : preview.isActive
+                      ? "Live preview · Muted loop — stop inline KISH preview"
+                      : "Hover / Tap to Preview Film — toggle inline KISH preview"
                 }
-              }}
-              {...preview.hoverHandlers}
-              className={`group relative block aspect-[16/10] w-full overflow-hidden border border-[#DAD6CC] bg-[#F6F3EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A82E12] ${
-                prefersReduced ? "" : "cursor-pointer"
-              }`}
-            >
+                onClick={prefersReduced ? undefined : preview.togglePinned}
+                onKeyDown={(e) => {
+                  if (prefersReduced) return;
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    preview.togglePinned();
+                  }
+                }}
+                {...preview.hoverHandlers}
+                className={`group relative block aspect-[16/10] w-full overflow-hidden border border-[#DAD6CC] bg-[#F6F3EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A82E12] ${
+                  prefersReduced ? "" : "cursor-pointer"
+                }`}
+              >
               <AnimatePresence mode="sync" initial={false}>
                 <motion.div
                   key={lang}
@@ -1365,6 +1406,7 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                 </div>
               )}
             </div>
+            </ViewTransition>
 
             <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5">
               <p className="min-w-0 flex-1 font-mono text-[10px] text-[#5E5C57]">
@@ -1440,33 +1482,42 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let entered = false;
-    let ctx: gsap.Context | null = null;
+    let cancelled = false;
+    let revertCtx: (() => void) | null = null;
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting) && !entered) {
           entered = true;
-          ctx = gsap.context(() => {
-            gsap.fromTo(
-              chassisEl,
-              {
-                y: 26,
-                rotateY: -6,
-                scale: 0.96,
-                opacity: 0.45,
-                transformPerspective: 920,
-              },
-              {
-                y: 0,
-                rotateY: 0,
-                scale: 1,
-                opacity: 1,
-                duration: 0.72,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              }
-            );
-          }, spreadEl);
           observer.disconnect();
+          void import("gsap")
+            .then(({ default: gsap }) => {
+              if (cancelled || !chassisRef.current || !spreadRef.current) return;
+              const ctx = gsap.context(() => {
+                gsap.fromTo(
+                  chassisEl,
+                  {
+                    y: 26,
+                    rotateY: -6,
+                    scale: 0.96,
+                    opacity: 0.45,
+                    transformPerspective: 920,
+                  },
+                  {
+                    y: 0,
+                    rotateY: 0,
+                    scale: 1,
+                    opacity: 1,
+                    duration: 0.72,
+                    ease: "power3.out",
+                    clearProps: "transform,opacity",
+                  }
+                );
+              }, spreadEl);
+              revertCtx = () => ctx.revert();
+            })
+            .catch(() => {
+              // Ignore dynamic import cancellation
+            });
         }
       },
       { threshold: 0.25 }
@@ -1474,8 +1525,9 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
     observer.observe(spreadEl);
 
     return () => {
+      cancelled = true;
       observer.disconnect();
-      ctx?.revert();
+      revertCtx?.();
     };
   }, []);
 
@@ -1502,6 +1554,7 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
                   className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${current.dot}`}
                 />
               </div>
+              <ViewTransition name="project-hero-civora">
               <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[24px] bg-[#0B0B0A]">
                 <AnimatePresence mode="sync" initial={false} custom={nav.dir}>
                   <motion.div
@@ -1524,16 +1577,17 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
                       ease: [0.22, 1, 0.36, 1],
                     }}
                   >
-                    <Image
-                      src={current.src}
-                      alt={current.alt}
-                      fill
-                      sizes="(max-width: 1024px) 216px, 208px"
-                      className="object-contain"
-                    />
+                  <Image
+                    src={current.src}
+                    alt={current.alt}
+                    fill
+                    sizes="(max-width: 1024px) 216px, 208px"
+                    className="object-contain"
+                  />
                   </motion.div>
                 </AnimatePresence>
               </div>
+              </ViewTransition>
             </div>
 
             <AnimatePresence>
@@ -1572,7 +1626,17 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Civora Android emulator screens">
+            <div
+              className="flex flex-wrap justify-center gap-2"
+              role="tablist"
+              aria-label="Civora Android emulator screens"
+              onKeyDown={(e) => {
+                if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+                e.preventDefault();
+                const delta = e.key === "ArrowRight" ? 1 : -1;
+                selectScreen((nav.idx + delta + CIVORA_SCREENS.length) % CIVORA_SCREENS.length);
+              }}
+            >
               {CIVORA_SCREENS.map((screen, screenIdx) => {
                 const selected = screenIdx === nav.idx;
                 return (
@@ -1807,15 +1871,17 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
                 className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 transition-colors hover:border-[#141413]"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="relative h-7 w-12 shrink-0 overflow-hidden border border-[#141413]/20 bg-[#EFECE3]">
-                    <Image
-                      src={preview.film.posterSrc}
-                      alt={preview.film.posterAlt}
-                      fill
-                      sizes="48px"
-                      className="object-cover"
-                    />
-                  </div>
+                  <ViewTransition name="project-hero-agentshield">
+                    <div className="relative h-7 w-12 shrink-0 overflow-hidden border border-[#141413]/20 bg-[#EFECE3]">
+                      <Image
+                        src={preview.film.posterSrc}
+                        alt={preview.film.posterAlt}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    </div>
+                  </ViewTransition>
                   <div className="min-w-0 font-mono text-[9.5px] uppercase tracking-[0.1em]">
                     <span className="block truncate font-semibold text-[#141413]">
                       {prefersReduced
@@ -2111,11 +2177,20 @@ export function EditorialFlagshipShowcases() {
   const trackRef = useRef<HTMLDivElement>(null);
   const chapterTablistRef = useRef<HTMLDivElement>(null);
   const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const triggerRef = useRef<ScrollTrigger | null>(null);
-  const mmRef = useRef<gsap.MatchMedia | null>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<{ start: number; end: number } | null>(null);
+  const mmRef = useRef<{ revert: () => void } | null>(null);
+  const pinLoadingRef = useRef(false);
+  const unmountedRef = useRef(false);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [progress, setProgress] = useState(0);
   const prefersReduced = useReducedMotion();
+
+  useEffect(() => {
+    unmountedRef.current = false;
+    return () => {
+      unmountedRef.current = true;
+    };
+  }, []);
 
   const bySlug = new Map(flagshipProjects.map((p) => [p.slug, p]));
   const giggleGallery = bySlug.get("giggle-gallery");
@@ -2124,68 +2199,89 @@ export function EditorialFlagshipShowcases() {
   const civora = bySlug.get("civora");
   const agentshield = bySlug.get("agentshield");
 
-  const setupDesktopPin = useCallback(() => {
+  const setupDesktopPin = useCallback(async () => {
     const wrapper = wrapperRef.current;
     const track = trackRef.current;
     if (!wrapper || !track || typeof window === "undefined") return;
-    if (mmRef.current) return;
+    if (mmRef.current || pinLoadingRef.current || unmountedRef.current) return;
 
     const desktopMedia = window.matchMedia(
       "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
     );
     if (!desktopMedia.matches) return;
 
-    if (!gsapRegistered) {
-      gsap.registerPlugin(ScrollTrigger);
-      gsapRegistered = true;
-    }
-
-    const mm = gsap.matchMedia();
-    mmRef.current = mm;
-
-    mm.add(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const ctx = gsap.context(() => {
-          const getDistance = () =>
-            Math.max(0, track.scrollWidth - wrapper.clientWidth);
-
-          const tween = gsap.to(track, {
-            x: () => -getDistance(),
-            ease: "none",
-            scrollTrigger: {
-              trigger: wrapper,
-              pin: true,
-              scrub: 0.65,
-              start: "top 68px",
-              end: () => `+=${Math.max(getDistance(), 1200)}`,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                wrapper.scrollLeft = 0;
-                setProgress(self.progress);
-                const idx = Math.min(
-                  CHAPTERS.length - 1,
-                  Math.max(0, Math.round(self.progress * (CHAPTERS.length - 1)))
-                );
-                setActiveIdx(idx);
-              },
-              onRefresh: () => {
-                wrapper.scrollLeft = 0;
-              },
-            },
-          });
-
-          triggerRef.current = tween.scrollTrigger ?? null;
-        }, wrapper);
-
-        ScrollTrigger.refresh();
-
-        return () => {
-          triggerRef.current = null;
-          ctx.revert();
-        };
+    pinLoadingRef.current = true;
+    try {
+      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+        import("gsap"),
+        import("gsap/ScrollTrigger"),
+      ]);
+      if (
+        unmountedRef.current ||
+        !wrapperRef.current ||
+        !trackRef.current ||
+        mmRef.current
+      ) {
+        return;
       }
-    );
+      if (!desktopMedia.matches) return;
+
+      if (!gsapRegistered) {
+        gsap.registerPlugin(ScrollTrigger);
+        gsapRegistered = true;
+      }
+
+      const mm = gsap.matchMedia();
+      mmRef.current = mm;
+
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const ctx = gsap.context(() => {
+            const getDistance = () =>
+              Math.max(0, track.scrollWidth - wrapper.clientWidth);
+
+            const tween = gsap.to(track, {
+              x: () => -getDistance(),
+              ease: "none",
+              scrollTrigger: {
+                trigger: wrapper,
+                pin: true,
+                scrub: 0.65,
+                start: "top 68px",
+                end: () => `+=${Math.max(getDistance(), 1200)}`,
+                invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  wrapper.scrollLeft = 0;
+                  if (progressBarRef.current) {
+                    progressBarRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
+                  }
+                  const idx = Math.min(
+                    CHAPTERS.length - 1,
+                    Math.max(0, Math.round(self.progress * (CHAPTERS.length - 1)))
+                  );
+                  setActiveIdx((prev) => (prev === idx ? prev : idx));
+                },
+                onRefresh: () => {
+                  wrapper.scrollLeft = 0;
+                },
+              },
+            });
+
+            triggerRef.current = tween.scrollTrigger ?? null;
+          }, wrapper);
+
+          ScrollTrigger.refresh();
+
+          return () => {
+            triggerRef.current = null;
+            ctx.revert();
+          };
+        }
+      );
+    } finally {
+      pinLoadingRef.current = false;
+    }
   }, []);
 
   useEffect(() => {
@@ -2219,7 +2315,7 @@ export function EditorialFlagshipShowcases() {
         } else {
           timerId = setTimeout(() => {
             if (!cancelled) setupDesktopPin();
-          }, 120);
+          }, 280);
         }
       });
     };
@@ -2236,6 +2332,10 @@ export function EditorialFlagshipShowcases() {
         mmRef.current.revert();
         mmRef.current = null;
         triggerRef.current = null;
+        setActiveIdx(0);
+        if (progressBarRef.current) {
+          progressBarRef.current.style.transform = "scaleX(0.06)";
+        }
       }
     };
     desktopQuery.addEventListener("change", onMediaChange);
@@ -2263,13 +2363,18 @@ export function EditorialFlagshipShowcases() {
     (idx: number, slug: string, options?: { instant?: boolean }) => {
       const safeIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
       setActiveIdx(safeIdx);
-      setProgress(safeIdx / Math.max(1, CHAPTERS.length - 1));
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${Math.max(
+          0.06,
+          safeIdx / Math.max(1, CHAPTERS.length - 1)
+        ).toFixed(4)})`;
+      }
       if (wrapperRef.current) {
         wrapperRef.current.scrollLeft = 0;
       }
 
       if (!triggerRef.current && !prefersReduced && window.innerWidth >= 1024) {
-        setupDesktopPin();
+        void setupDesktopPin();
       }
 
       const st = triggerRef.current;
@@ -2280,14 +2385,14 @@ export function EditorialFlagshipShowcases() {
           (st.end - st.start) * (safeIdx / Math.max(1, CHAPTERS.length - 1));
         window.scrollTo({
           top: targetY,
-          behavior: instant ? "auto" : "smooth",
+          behavior: instant ? ("instant" as ScrollBehavior) : "smooth",
         });
         return;
       }
 
       const el = document.getElementById(`showcase-${slug}`);
       el?.scrollIntoView({
-        behavior: instant ? "auto" : "smooth",
+        behavior: instant ? ("instant" as ScrollBehavior) : "smooth",
         block: "start",
       });
     },
@@ -2370,34 +2475,31 @@ export function EditorialFlagshipShowcases() {
     >
       {/* Section Header */}
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5 pb-8 pt-14 sm:px-8">
-        <div>
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-            02 · SELECTED FLAGSHIP WORK · 01 — 05
-          </p>
-          <h2
-            id="flagship-showcases-heading"
-            className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#141413] sm:text-4xl"
-          >
-            Five bespoke{" "}
-            <span className="font-serif font-normal italic">case spreads.</span>
-          </h2>
-        </div>
+        <SectionHeadingReveal
+          eyebrow="02 · SELECTED FLAGSHIP WORK · 01 — 05"
+          headingId="flagship-showcases-heading"
+          showRule
+          title={
+            <>
+              Five bespoke{" "}
+              <span className="font-serif font-normal italic">case spreads.</span>
+            </>
+          }
+        />
 
-        <Link
+        <TextHoverLink
           href="/projects"
-          className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors hover:border-[#A82E12] hover:text-[#A82E12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+          className="min-h-[40px] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] hover:text-[#A82E12]"
         >
-          <span>View All 11 Projects</span>
-          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </Link>
+          <VariableText>View All 11 Projects</VariableText>
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+        </TextHoverLink>
       </div>
 
       {/* Pinned Desktop Stage / Stacked Mobile Container */}
       <div
         ref={wrapperRef}
-        tabIndex={-1}
-        onKeyDown={(e) => handleCarouselKeyDown(e, false)}
-        className="relative overflow-hidden border-y border-[#141413] focus:outline-none"
+        className="relative overflow-hidden border-y border-[#141413]"
       >
         {/* Persistent Chapter Jump Bar & Progress Hairline */}
         <div className="relative z-20 border-b border-[#DAD6CC] bg-[#FAF8F4]/95 backdrop-blur-sm">
@@ -2422,18 +2524,19 @@ export function EditorialFlagshipShowcases() {
                     }}
                     type="button"
                     role="tab"
+                    tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
                     onClick={() => jumpToChapter(idx, ch.slug)}
-                    className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
+                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] sm:min-h-[36px] ${
                       isActive
                         ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                        : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                        : "border-[#DAD6CC] bg-[#F6F3EC] text-[#141413]/80 hover:border-[#141413] hover:text-[#141413]"
                     }`}
                   >
                     <span className={isActive ? "text-[#C8F135]" : "text-[#A82E12]"}>
-                      {ch.index}
+                      {ch.index}{" "}
                     </span>
-                    <span className="hidden sm:inline">{ch.shortName}</span>
+                    <span className="sr-only sm:not-sr-only">{ch.shortName}</span>
                   </button>
                 );
               })}
@@ -2449,7 +2552,7 @@ export function EditorialFlagshipShowcases() {
                   }}
                   disabled={activeIdx === 0}
                   aria-label="Prev flagship chapter"
-                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-[40px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[36px]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -2462,7 +2565,7 @@ export function EditorialFlagshipShowcases() {
                   }}
                   disabled={activeIdx === CHAPTERS.length - 1}
                   aria-label="Next flagship chapter"
-                  className="inline-flex min-h-[34px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex min-h-[40px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[36px]"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -2480,8 +2583,9 @@ export function EditorialFlagshipShowcases() {
             className="h-[2px] w-full bg-[#DAD6CC]"
           >
             <div
+              ref={progressBarRef}
               className="h-full origin-left bg-[#E84A27] transition-transform duration-150"
-              style={{ transform: `scaleX(${Math.max(0.06, progress)})` }}
+              style={{ transform: "scaleX(0.06)" }}
             />
           </div>
         </div>
@@ -2489,6 +2593,18 @@ export function EditorialFlagshipShowcases() {
         {/* 5-Spread Track: Horizontal Flex on >=lg with motion-safe, Vertical Stack on <lg or reduced-motion */}
         <div
           ref={trackRef}
+          onFocusCapture={(e) => {
+            if (typeof window === "undefined" || window.innerWidth < 1024) return;
+            const spread = (e.target as HTMLElement | null)?.closest<HTMLElement>(
+              'article[id^="showcase-"]'
+            );
+            const slug = spread?.id.replace(/^showcase-/, "");
+            if (!slug) return;
+            const idx = CHAPTERS.findIndex((c) => c.slug === slug);
+            if (idx >= 0 && idx !== activeIdx) {
+              jumpToChapter(idx, slug, { instant: true });
+            }
+          }}
           className="flex flex-col motion-safe:lg:min-h-[calc(100vh-118px)] motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:items-stretch"
         >
           {giggleGallery && <GiggleGallerySpread project={giggleGallery} />}

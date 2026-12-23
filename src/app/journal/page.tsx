@@ -2,6 +2,14 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Clock } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { journalArticles } from "@/data/journal";
+import { SectionReveal } from "@/components/motion/MotionPrimitives";
+import {
+  KineticHeadline,
+  MaskedTextReveal,
+  TextHoverLink,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 export const metadata = buildMetadata({
   title: "Engineering Journal",
@@ -20,21 +28,37 @@ export default function JournalPage() {
       {/* Editorial Masthead */}
       <header className="border-b-2 border-[#141413] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-[0.2em]">
-          <span className="text-[#A82E12]">005 / The Engineering Journal</span>
+          <span className="text-[#A82E12]">
+            <TextScramble
+              text="005 / THE ENGINEERING JOURNAL"
+              trigger="mount"
+              durationMs={320}
+            />
+          </span>
           <span className="text-[#5E5C57]">
             {published.length} Published · {planned.length} Planned
           </span>
         </div>
-        <h1 className="mt-4 font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl">
-          Architecture Notes, <span className="italic">Diagrams</span> &amp;
-          Trade-Offs
-        </h1>
-        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
-          Grounded write-ups covering local-first AI memory, hybrid retrieval,
-          policy gateways, marketplace checkout idempotency, Android custom
-          claims, and cybersecurity monitoring—paired with flow diagrams and
-          representative repository code.
-        </p>
+        <KineticHeadline
+          as="h1"
+          ariaLabel="Architecture Notes, Diagrams & Trade-Offs"
+          trigger="mount"
+          wordStaggerMs={28}
+          className="mt-4 font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl"
+          segments={[
+            { text: "Architecture Notes," },
+            { text: "Diagrams", className: "italic" },
+            { text: "& Trade-Offs" },
+          ]}
+        />
+        <MaskedTextReveal trigger="mount" delayMs={90} yPx={8}>
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
+            Grounded write-ups covering local-first AI memory, hybrid retrieval,
+            policy gateways, marketplace checkout idempotency, Android custom
+            claims, and cybersecurity monitoring—paired with flow diagrams and
+            representative repository code.
+          </p>
+        </MaskedTextReveal>
       </header>
 
       {/* Published Articles */}
@@ -126,7 +150,7 @@ export default function JournalPage() {
               <div className="space-y-3 md:col-span-9">
                 <Link href={`/journal/${article.slug}`} className="group block">
                   <h3 className="font-serif text-2xl leading-[1.15] text-[#141413] transition-colors group-hover:text-[#A82E12] sm:text-3xl">
-                    {article.title}
+                    <VariableText>{article.title}</VariableText>
                   </h3>
                 </Link>
                 <p className="text-[15px] leading-[1.68] text-[#5E5C57]">
@@ -146,21 +170,21 @@ export default function JournalPage() {
                   <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
                     {article.relatedProjectSlug &&
                       article.relatedProjectName && (
-                        <Link
+                        <TextHoverLink
                           href={`/projects/${article.relatedProjectSlug}`}
-                          className="inline-flex items-center gap-1 text-[#5E5C57] hover:text-[#141413] hover:underline"
+                          className="text-[#5E5C57] hover:text-[#141413]"
                         >
                           <span>{article.relatedProjectName}</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
-                        </Link>
+                        </TextHoverLink>
                       )}
-                    <Link
+                    <TextHoverLink
                       href={`/journal/${article.slug}`}
-                      className="inline-flex items-center gap-1.5 text-[#A82E12] hover:underline"
+                      className="text-[#A82E12]"
                     >
                       <BookOpen className="h-3.5 w-3.5" />
-                      <span>Read Article</span>
-                    </Link>
+                      <VariableText>Read Article</VariableText>
+                    </TextHoverLink>
                   </div>
                 </div>
               </div>
@@ -170,7 +194,8 @@ export default function JournalPage() {
       </section>
 
       {/* Planned / Upcoming Topics */}
-      <section aria-labelledby="planned-heading" className="space-y-5">
+      <SectionReveal>
+        <section aria-labelledby="planned-heading" className="space-y-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DAD6CC] pb-3">
           <h2
             id="planned-heading"
@@ -203,6 +228,7 @@ export default function JournalPage() {
           ))}
         </div>
       </section>
+      </SectionReveal>
     </div>
   );
 }

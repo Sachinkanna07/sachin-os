@@ -1,9 +1,16 @@
-import Link from "next/link";
 import { ArrowRight, FileText, ShieldCheck } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { publishedPatent } from "@/data/credentials";
 import { ExperienceSection } from "@/components/experience/ExperienceSection";
 import { ExperienceTimeline } from "@/components/experience/ExperienceTimeline";
+import { SectionReveal } from "@/components/motion/MotionPrimitives";
+import {
+  KineticHeadline,
+  MaskedTextReveal,
+  TextHoverLink,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 export const metadata = buildMetadata({
   title: "Experience & Engineering Journey",
@@ -18,40 +25,57 @@ export default function ExperiencePage() {
       {/* Masthead */}
       <header className="border-b border-[#DAD6CC] pb-10">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
-          002 / EXPERIENCE &amp; CHRONOLOGY
+          <TextScramble
+            text="002 / EXPERIENCE & CHRONOLOGY"
+            trigger="mount"
+            durationMs={320}
+          />
         </p>
-        <h1 className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl">
-          Education, <span className="italic">Internship Training</span> &amp;
-          Engineering Milestones
-        </h1>
-        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
-          An accurate chronological record of B.E. Computer Science coursework at
-          KPRIET, guided cybersecurity internship training at VSecure Networks,
-          verified credentials, and published patent documentation.
-        </p>
+        <KineticHeadline
+          as="h1"
+          ariaLabel="Education, Internship Training & Engineering Milestones"
+          trigger="mount"
+          wordStaggerMs={28}
+          className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl"
+          segments={[
+            { text: "Education," },
+            { text: "Internship Training", className: "italic" },
+            { text: "& Engineering Milestones" },
+          ]}
+        />
+        <MaskedTextReveal trigger="mount" delayMs={90} yPx={8}>
+          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
+            An accurate chronological record of B.E. Computer Science coursework at
+            KPRIET, guided cybersecurity internship training at VSecure Networks,
+            verified credentials, and published patent documentation.
+          </p>
+        </MaskedTextReveal>
       </header>
 
       {/* Detailed VSecure Networks Internship Monograph */}
       <section aria-labelledby="internship-heading" className="space-y-5">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DAD6CC] pb-3">
-          <h2
-            id="internship-heading"
-            className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]"
-          >
-            Section 01 — Featured Internship Training
-          </h2>
-          <span className="font-mono text-[11px] text-[#595751]">
-            26 Dec 2025 – 25 Jan 2026
-          </span>
-        </div>
+        <MaskedTextReveal trigger="inView" durationMs={320} yPx={6}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DAD6CC] pb-3">
+            <h2
+              id="internship-heading"
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]"
+            >
+              Section 01 — Featured Internship Training
+            </h2>
+            <span className="font-mono text-[11px] text-[#595751]">
+              26 Dec 2025 – 25 Jan 2026
+            </span>
+          </div>
+        </MaskedTextReveal>
         <ExperienceSection />
       </section>
 
       {/* Published Patent Application Exhibition Strip */}
-      <section
-        aria-labelledby="patent-heading"
-        className="border border-[#141413] bg-[#141413] p-6 text-[#F6F3EC] sm:p-8 lg:p-10"
-      >
+      <SectionReveal variant="clip">
+        <section
+          aria-labelledby="patent-heading"
+          className="border border-[#141413] bg-[#141413] p-6 text-[#F6F3EC] sm:p-8 lg:p-10"
+        >
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-start">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
@@ -84,13 +108,13 @@ export default function ExperiencePage() {
               <FileText className="h-3.5 w-3.5" />
               <span>IPO Journal PDF</span>
             </a>
-            <Link
+            <TextHoverLink
               href="/credentials"
-              className="inline-flex min-h-[42px] items-center gap-2 border border-[#5E5C57] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:border-[#FAF8F4]"
+              className="min-h-[42px] border border-[#5E5C57] px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] hover:border-[#FAF8F4]"
             >
-              <span>Full Record</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+              <VariableText>Full Record</VariableText>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </TextHoverLink>
           </div>
         </div>
 
@@ -122,20 +146,23 @@ export default function ExperiencePage() {
           </div>
         </div>
       </section>
+      </SectionReveal>
 
       {/* Full Career Chronicle Timeline */}
       <section aria-labelledby="timeline-heading" className="space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DAD6CC] pb-3">
-          <h2
-            id="timeline-heading"
-            className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]"
-          >
-            Section 02 — Complete Engineering Chronicle
-          </h2>
-          <span className="font-mono text-[11px] text-[#595751]">
-            2024 – 2028
-          </span>
-        </div>
+        <MaskedTextReveal trigger="inView" durationMs={320} yPx={6}>
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#DAD6CC] pb-3">
+            <h2
+              id="timeline-heading"
+              className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#5E5C57]"
+            >
+              Section 02 — Complete Engineering Chronicle
+            </h2>
+            <span className="font-mono text-[11px] text-[#595751]">
+              2024 – 2028
+            </span>
+          </div>
+        </MaskedTextReveal>
 
         <ExperienceTimeline compact={false} />
       </section>

@@ -335,3 +335,37 @@ export const publishedPatent: PatentRecord = {
   disclaimer:
     "Published patent application in the Official Journal of the Patent Office (India); patent publication is not a granted patent.",
 };
+
+export interface PublicCredentialHighlight {
+  id: string;
+  name: string;
+  issuer: string;
+  date: string;
+}
+
+export const TOTAL_CREDENTIALS_COUNT = credentials.length;
+
+export const PROOF_STRIP_HIGHLIGHTS: readonly PublicCredentialHighlight[] = [
+  "mongodb-ai-powered-search",
+  "meta-backend-dev",
+  "samsung-sic-ai",
+]
+  .map((id) => credentials.find((c) => c.id === id))
+  .filter((c): c is CredentialItem => Boolean(c))
+  .map(({ id, name, issuer, date }) => ({ id, name, issuer, date }));
+
+export interface PublicPatentSummary {
+  applicationNumber: string;
+  title: string;
+  publicationDate: string;
+  journalRef: string;
+  disclaimer: string;
+}
+
+export const PUBLIC_PATENT_SUMMARY: PublicPatentSummary = {
+  applicationNumber: publishedPatent.applicationNumber,
+  title: publishedPatent.title,
+  publicationDate: publishedPatent.publicationDate,
+  journalRef: publishedPatent.journalRef,
+  disclaimer: publishedPatent.disclaimer,
+};

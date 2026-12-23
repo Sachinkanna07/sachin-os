@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { ViewTransition, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
@@ -24,6 +24,12 @@ import {
 } from "@/data/projects";
 import { getFilmBySlug, type ProjectFilm } from "@/data/films";
 import { StatusBadge } from "@/components/projects/StatusBadge";
+import {
+  KineticHeadline,
+  MaskedTextReveal,
+  SectionHeadingReveal,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 const FILTER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -61,7 +67,6 @@ function CardFilmVideo({
   return (
     <video
       ref={videoRef}
-      src={film.videoSrc}
       poster={film.posterSrc}
       autoPlay
       muted
@@ -72,7 +77,16 @@ function CardFilmVideo({
       className={`h-full w-full ${
         objectFit === "contain" ? "bg-[#0F0F0E] object-contain" : "object-cover object-top"
       }`}
-    />
+    >
+      <source src={film.videoSrc} type="video/webm" />
+      <track
+        kind="captions"
+        src={film.captionsSrc}
+        srcLang="en"
+        label="English captions"
+        default
+      />
+    </video>
   );
 }
 
@@ -90,28 +104,17 @@ export function CaseStudyTitleReveal({
   const prefersReduced = useReducedMotion();
 
   return (
-    <span className="block overflow-hidden">
-      <motion.span
-        layoutId={`project-title-${slug}`}
-        className="inline-block will-change-transform"
-        initial={
-          prefersReduced
-            ? { opacity: 1 }
-            : { y: "100%", opacity: 0, filter: "blur(4px)" }
-        }
-        animate={{
-          y: "0%",
-          opacity: 1,
-          filter: "blur(0px)",
-          transitionEnd: { filter: "none", transform: "none" },
-        }}
-        transition={{
-          duration: prefersReduced ? 0 : 0.48,
-          ease: FILTER_EASE,
-        }}
-      >
-        {name}
-      </motion.span>
+    <span className="block">
+      <ViewTransition name={`project-title-${slug}`}>
+        <KineticHeadline
+          as="h1"
+          ariaLabel={name}
+          trigger="mount"
+          wordStaggerMs={prefersReduced ? 0 : 28}
+          className="inline-block"
+          segments={[{ text: name }]}
+        />
+      </ViewTransition>
     </span>
   );
 }
@@ -325,19 +328,21 @@ function FlagshipExhibitionCard({
               aria-label={`Open ${project.name} case study`}
               className="relative block h-full w-full"
             >
-              <Image
-                src={previewShot.src}
-                alt={previewShot.alt}
-                fill
-                sizes={
-                  isWide
-                    ? "(max-width: 768px) 94vw, 1100px"
-                    : "(max-width: 768px) 94vw, 540px"
-                }
-                className={`transition-transform duration-500 group-hover:scale-[1.02] ${
-                  project.slug === "civora" ? "object-contain p-3" : "object-cover object-top"
-                }`}
-              />
+              <ViewTransition name={`project-hero-${project.slug}`}>
+                <Image
+                  src={previewShot.src}
+                  alt={previewShot.alt}
+                  fill
+                  sizes={
+                    isWide
+                      ? "(max-width: 768px) 94vw, 1100px"
+                      : "(max-width: 768px) 94vw, 540px"
+                  }
+                  className={`transition-transform duration-500 group-hover:scale-[1.02] ${
+                    project.slug === "civora" ? "object-contain p-3" : "object-cover object-top"
+                  }`}
+                />
+              </ViewTransition>
 
               <AnimatePresence>
                 {isPreviewActive && film && (
@@ -389,7 +394,7 @@ function FlagshipExhibitionCard({
                         setHovered(false);
                       }
                     }}
-                    className={`absolute right-2.5 top-2.5 z-20 inline-flex min-h-[30px] items-center gap-1.5 border px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] backdrop-blur-sm transition-colors ${
+                    className={`absolute right-2.5 top-2.5 z-20 inline-flex min-h-[36px] items-center gap-1.5 border px-2.5 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] backdrop-blur-sm transition-colors ${
                       pinned || isPreviewActive
                         ? "border-[#C8F135] bg-[#C8F135] text-[#141413]"
                         : "border-[#FAF8F4]/30 bg-[#141413]/80 text-[#FAF8F4] hover:border-[#C8F135] hover:text-[#C8F135]"
@@ -418,16 +423,18 @@ function FlagshipExhibitionCard({
         )}
 
         <div className="p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-            <span className={isDarkPlate ? "text-[#E84A27]" : "text-[#A82E12]"}>
-              {project.index} · {project.systemBadge}
-            </span>
-            <StatusBadge
-              kind={project.statusKind}
-              label={project.slug === "kish" ? "DEMO" : undefined}
-              size="xs"
-            />
-          </div>
+          <MaskedTextReveal trigger="inView" durationMs={320} yPx={6}>
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+              <span className={isDarkPlate ? "text-[#E84A27]" : "text-[#A82E12]"}>
+                {project.index} · {project.systemBadge}
+              </span>
+              <StatusBadge
+                kind={project.statusKind}
+                label={project.slug === "kish" ? "DEMO" : undefined}
+                size="xs"
+              />
+            </div>
+          </MaskedTextReveal>
 
           <motion.h3
             className="mt-3 font-sans text-2xl font-bold tracking-tight"
@@ -446,7 +453,9 @@ function FlagshipExhibitionCard({
                 layoutId={`project-title-${project.slug}`}
                 className="inline-block"
               >
-                {project.name}
+                <VariableText active={isPreviewActive} weightShift>
+                  {project.name}
+                </VariableText>
               </motion.span>
               <ArrowRight
                 aria-hidden="true"
@@ -457,13 +466,15 @@ function FlagshipExhibitionCard({
             </Link>
           </motion.h3>
 
-          <p
-            className={`mt-1 font-mono text-[11px] uppercase tracking-wider ${
-              isDarkPlate ? "text-[#B5B2AA]" : "text-[#5E5C57]"
-            }`}
-          >
-            {project.category} · {project.period}
-          </p>
+          <MaskedTextReveal trigger="inView" delayMs={60} durationMs={320} yPx={6}>
+            <p
+              className={`mt-1 font-mono text-[11px] uppercase tracking-wider ${
+                isDarkPlate ? "text-[#B5B2AA]" : "text-[#5E5C57]"
+              }`}
+            >
+              {project.category} · {project.period}
+            </p>
+          </MaskedTextReveal>
 
           <p
             className={`mt-3 text-sm leading-relaxed ${
@@ -566,16 +577,16 @@ function ArchiveLedgerRow({ project }: { project: PortfolioProject }) {
           <span className="text-[#5E5C57]">{project.period}</span>
           <StatusBadge kind={project.statusKind} size="xs" />
         </div>
-        <h3 className="mt-1.5 font-sans text-lg font-bold text-[#141413]">
+        <h3 className="mt-1.5 font-sans text-lg font-medium text-[#141413]">
           <Link
             href={`/projects/${project.slug}`}
-            className="group/rowlink inline-flex items-center gap-1.5 transition-colors hover:text-[#A82E12]"
+            className="group group/rowlink inline-flex items-center gap-1.5 transition-colors hover:text-[#A82E12]"
           >
             <motion.span
               layoutId={`project-title-${project.slug}`}
               className="inline-block"
             >
-              {project.name}
+              <VariableText weightShift>{project.name}</VariableText>
             </motion.span>
             <ArrowRight
               aria-hidden="true"
@@ -691,28 +702,29 @@ export function ProjectShowcase() {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={selected}
                   onClick={() =>
                     setGroupFilter(tab.id as "all" | "flagship" | "archive")
                   }
-                  className={`relative min-h-[36px] rounded-sm border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                  className={`relative min-h-[38px] overflow-hidden rounded-sm border px-3 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                     selected
-                      ? "border-[#141413] text-[#FAF8F4]"
-                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                      ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
+                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#141413]/80 hover:border-[#141413] hover:text-[#141413]"
                   }`}
                 >
+                  <span className="relative z-10">{tab.label}</span>
                   {selected && (
                     <motion.span
-                      layoutId="projects-tier-pill"
+                      layoutId="projects-tier-underline"
                       aria-hidden="true"
-                      className="absolute inset-0 bg-[#141413]"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2.5px] bg-[#E84A27]"
                       transition={
                         prefersReduced
                           ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 34 }
+                          : { duration: 0.2, ease: FILTER_EASE }
                       }
                     />
                   )}
-                  <span className="relative z-10">{tab.label}</span>
                 </button>
               );
             })}
@@ -759,7 +771,7 @@ export function ProjectShowcase() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search build or stack..."
                 aria-label="Search projects"
-                className="min-h-[38px] w-full rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] pl-9 pr-3 font-mono text-xs text-[#141413] placeholder:text-[#595751] focus:border-[#141413] focus:outline-none"
+                className="min-h-[38px] w-full rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] pl-9 pr-3 font-mono text-xs text-[#141413] placeholder:text-[#595751] focus-visible:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]/40"
               />
             </div>
           </div>
@@ -771,8 +783,9 @@ export function ProjectShowcase() {
               <button
                 key={tech}
                 type="button"
+                aria-pressed={techFilter === tech}
                 onClick={() => setTechFilter(tech)}
-                className={`rounded-sm border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                className={`min-h-[34px] rounded-sm border px-2.5 py-1 font-mono text-[11px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
                   techFilter === tech
                     ? "border-[#A82E12] bg-[#E84A27]/10 font-semibold text-[#A82E12]"
                     : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
@@ -822,82 +835,73 @@ export function ProjectShowcase() {
             </motion.div>
           ) : (
             <motion.div
-              key="filtered-results"
-              layout={!prefersReduced}
+              key={`filtered-${filtered.map((p) => p.slug).join("-")}`}
+              initial={prefersReduced ? false : { opacity: 0.72, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: prefersReduced ? 0 : 0.22, ease: FILTER_EASE }}
               className="grid gap-6 md:grid-cols-2"
             >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {filtered.map((project) =>
-                  project.isFlagship ? (
-                    <motion.div
-                      key={project.slug}
-                      layout={!prefersReduced ? "position" : false}
-                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
-                      transition={{ duration: prefersReduced ? 0 : 0.28, ease: FILTER_EASE }}
-                      className="h-full"
-                    >
-                      <FlagshipExhibitionCard project={project} />
-                    </motion.div>
-                  ) : (
-                    <motion.article
-                      key={project.slug}
-                      layout={!prefersReduced ? "position" : false}
-                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.97, y: 8 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -6 }}
-                      transition={{ duration: prefersReduced ? 0 : 0.28, ease: FILTER_EASE }}
-                      className="group flex flex-col justify-between rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6 transition-colors hover:border-[#141413]"
-                    >
-                      <div>
-                        <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
-                          <span className="font-semibold text-[#A82E12]">
-                            {project.index} · {project.period}
-                          </span>
-                          <StatusBadge kind={project.statusKind} size="xs" />
-                        </div>
-                        <h3 className="mt-2.5 font-sans text-xl font-bold text-[#141413]">
-                          <Link
-                            href={`/projects/${project.slug}`}
-                            className="inline-flex items-center gap-1.5 transition-colors hover:text-[#A82E12]"
+              {filtered.map((project) =>
+                project.isFlagship ? (
+                  <div key={project.slug} className="h-full">
+                    <FlagshipExhibitionCard project={project} />
+                  </div>
+                ) : (
+                  <article
+                    key={project.slug}
+                    className="group flex flex-col justify-between rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6 transition-colors hover:border-[#141413]"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                        <span className="font-semibold text-[#A82E12]">
+                          {project.index} · {project.period}
+                        </span>
+                        <StatusBadge kind={project.statusKind} size="xs" />
+                      </div>
+                      <h3 className="mt-2.5 font-sans text-xl font-bold text-[#141413]">
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          className="inline-flex items-center gap-1.5 transition-colors hover:text-[#A82E12]"
+                        >
+                          <span
+                            className="inline-block"
+                            style={{
+                              viewTransitionName: prefersReduced
+                                ? undefined
+                                : `project-title-${project.slug}`,
+                            }}
                           >
-                            <motion.span
-                              layoutId={`project-title-${project.slug}`}
-                              className="inline-block"
-                            >
-                              {project.name}
-                            </motion.span>
-                            <ArrowRight
-                              aria-hidden="true"
-                              className="h-4 w-4 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                            />
-                          </Link>
-                        </h3>
-                        <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#5E5C57]">
-                          {project.category}
-                        </p>
-                        <p className="mt-2.5 text-sm leading-relaxed text-[#5E5C57]">
-                          {project.summary}
-                        </p>
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {project.stack.map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] text-[#141413]"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
+                            {project.name}
+                          </span>
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="h-4 w-4 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
+                          />
+                        </Link>
+                      </h3>
+                      <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-[#5E5C57]">
+                        {project.category}
+                      </p>
+                      <p className="mt-2.5 text-sm leading-relaxed text-[#5E5C57]">
+                        {project.summary}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {project.stack.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 font-mono text-[10px] text-[#141413]"
+                          >
+                            {t}
+                          </span>
+                        ))}
                       </div>
-                      <div className="mt-5 border-t border-[#DAD6CC] pt-4">
-                        <CardActionHierarchy project={project} variant="compact" />
-                      </div>
-                    </motion.article>
-                  )
-                )}
-              </AnimatePresence>
+                    </div>
+                    <div className="mt-5 border-t border-[#DAD6CC] pt-4">
+                      <CardActionHierarchy project={project} variant="compact" />
+                    </div>
+                  </article>
+                )
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -906,19 +910,19 @@ export function ProjectShowcase() {
           {/* Flagship Exhibition Grid 01-05 */}
           <section aria-labelledby="flagship-exhibition-heading">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-[#DAD6CC] pb-3">
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
-                  EXHIBITION · 01 — 05
-                </p>
-                <h2
-                  id="flagship-exhibition-heading"
-                  className="mt-1 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
-                >
-                  Flagship{" "}
-                  <span className="font-serif font-normal italic">Systems</span>{" "}
-                  &amp; Products
-                </h2>
-              </div>
+              <SectionHeadingReveal
+                eyebrow="EXHIBITION · 01 — 05"
+                headingId="flagship-exhibition-heading"
+                showRule
+                titleClassName="mt-1 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
+                title={
+                  <>
+                    Flagship{" "}
+                    <span className="font-serif font-normal italic">Systems</span>{" "}
+                    &amp; Products
+                  </>
+                }
+              />
               <p className="font-mono text-[11px] text-[#5E5C57]">
                 Dark plates denote visual UI &amp; mobile exhibition builds
               </p>
@@ -939,18 +943,18 @@ export function ProjectShowcase() {
           {/* Archive Ledger 06-11 */}
           <section aria-labelledby="archive-ledger-heading">
             <div className="mb-2 flex flex-wrap items-end justify-between gap-3 border-b border-[#141413] pb-3">
-              <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
-                  LEDGER · 06 — 11
-                </p>
-                <h2
-                  id="archive-ledger-heading"
-                  className="mt-1 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
-                >
-                  Engineering{" "}
-                  <span className="font-serif font-normal italic">Archive</span>
-                </h2>
-              </div>
+              <SectionHeadingReveal
+                eyebrow="LEDGER · 06 — 11"
+                headingId="archive-ledger-heading"
+                showRule
+                titleClassName="mt-1 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
+                title={
+                  <>
+                    Engineering{" "}
+                    <span className="font-serif font-normal italic">Archive</span>
+                  </>
+                }
+              />
               <p className="font-mono text-[11px] uppercase tracking-wider text-[#5E5C57]">
                 Experiments, Prototypes &amp; Earlier Builds
               </p>

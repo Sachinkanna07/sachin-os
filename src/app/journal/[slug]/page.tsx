@@ -3,6 +3,13 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { journalArticles } from "@/data/journal";
+import {
+  KineticHeadline,
+  MaskedTextReveal,
+  TextHoverLink,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 const publishedArticles = journalArticles.filter(
   (a) => a.status === "published"
@@ -59,19 +66,23 @@ export default async function JournalArticlePage({
     <article className="mx-auto max-w-3xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
       {/* Top Return Navigation */}
       <div>
-        <Link
+        <TextHoverLink
           href="/journal"
-          className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57] transition-colors hover:text-[#A82E12]"
+          className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57] hover:text-[#A82E12]"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Back to Engineering Journal</span>
-        </Link>
+          <VariableText>Back to Engineering Journal</VariableText>
+        </TextHoverLink>
 
         {/* Article Masthead */}
         <header className="mt-6 border-b-2 border-[#141413] pb-8">
           <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
             <div className="flex items-center gap-3 text-[#A82E12]">
-              <span>Essay 0{index + 1}</span>
+              <TextScramble
+                text={`Essay 0${index + 1}`}
+                trigger="mount"
+                durationMs={260}
+              />
               <span aria-hidden="true" className="text-[#595751]">·</span>
               <span className="text-[#5E5C57]">{article.date}</span>
               <span aria-hidden="true" className="text-[#595751]">·</span>
@@ -89,12 +100,19 @@ export default async function JournalArticlePage({
             )}
           </div>
 
-          <h1 className="mt-4 font-serif text-4xl leading-[1.06] tracking-tight text-[#141413] sm:text-5xl">
-            {article.title}
-          </h1>
-          <p className="mt-5 font-serif text-xl italic leading-[1.45] text-[#5E5C57] sm:text-[22px]">
-            {article.summary}
-          </p>
+          <KineticHeadline
+            as="h1"
+            ariaLabel={article.title}
+            trigger="mount"
+            wordStaggerMs={26}
+            className="mt-4 font-serif text-4xl leading-[1.06] tracking-tight text-[#141413] sm:text-5xl"
+            segments={[{ text: article.title }]}
+          />
+          <MaskedTextReveal trigger="mount" delayMs={80} yPx={8}>
+            <p className="mt-5 font-serif text-xl italic leading-[1.45] text-[#5E5C57] sm:text-[22px]">
+              {article.summary}
+            </p>
+          </MaskedTextReveal>
 
           <div className="mt-6 flex flex-wrap gap-1.5">
             {article.tags.map((t) => (

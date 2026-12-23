@@ -6,6 +6,11 @@ import {
   SystemsWorkbench,
 } from "@/components/playgrounds/SystemsWorkbench";
 import { engineeringActivity } from "@/data/activity";
+import {
+  KineticHeadline,
+  MaskedTextReveal,
+  TextScramble,
+} from "@/components/motion/TypographyPrimitives";
 
 export const metadata = buildMetadata({
   title: "Engineering Control Centre & Interactive Architectures",
@@ -21,24 +26,40 @@ export default function SystemsPage() {
         <div className="border-b border-[#141413] pb-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#A82E12]">
-              003 / SACHIN.OS · INTERACTIVE SYSTEMS LABORATORY
+              <TextScramble
+                text="003 / SACHIN.OS · INTERACTIVE SYSTEMS LABORATORY"
+                trigger="mount"
+                durationMs={340}
+              />
             </p>
             <p className="rounded-sm border border-[#141413] bg-[#141413] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#C8F135]">
               Source-Verified Graphs &amp; Client-Side Labs
             </p>
           </div>
-          <h1 className="mt-3 font-sans text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl">
-            Engineering Control Centre &amp; Five{" "}
-            <span className="font-serif font-normal italic">
-              Interactive Labs
-            </span>
-          </h1>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#5E5C57] sm:text-base">
-            Inspect source-verified architecture schematics with inbound/outbound
-            edge tracing and step-through data flows, run five client-side
-            engineering labs, and compare exact persistence engines and trust
-            boundaries across all 11 documented builds.
-          </p>
+          <KineticHeadline
+            as="h1"
+            ariaLabel="Engineering Control Centre & Five Interactive Labs"
+            trigger="mount"
+            wordStaggerMs={38}
+            charStaggerMs={18}
+            className="mt-3 font-sans text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl"
+            segments={[
+              { text: "Engineering Control Centre & Five", by: "word" },
+              {
+                text: "Interactive Labs",
+                by: "char",
+                className: "font-serif font-normal italic",
+              },
+            ]}
+          />
+          <MaskedTextReveal trigger="mount" delayMs={90} yPx={8}>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#5E5C57] sm:text-base">
+              Inspect source-verified architecture schematics with inbound/outbound
+              edge tracing and step-through data flows, run five client-side
+              engineering labs, and compare exact persistence engines and trust
+              boundaries across all 11 documented builds.
+            </p>
+          </MaskedTextReveal>
         </div>
       </header>
 

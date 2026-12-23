@@ -4,6 +4,13 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import { profile, SITE_URL } from "@/data/profile";
 import { domainEvidence, skillInventory } from "@/data/skills";
+import { SectionReveal } from "@/components/motion/MotionPrimitives";
+import {
+  MaskedTextReveal,
+  SectionHeadingReveal,
+  SplitTextReveal,
+  TextScramble,
+} from "@/components/motion/TypographyPrimitives";
 
 export const metadata = buildMetadata({
   title: "About & Education",
@@ -53,14 +60,25 @@ export default function AboutPage() {
       <header className="grid gap-10 border-b border-[#DAD6CC] pb-14 lg:grid-cols-12 lg:items-start lg:gap-14">
         <div className="space-y-6 lg:col-span-7">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
-            003 / ABOUT &amp; ENGINEERING PHILOSOPHY
+            <TextScramble
+              text="003 / ABOUT & ENGINEERING PHILOSOPHY"
+              trigger="mount"
+              durationMs={320}
+            />
           </p>
-          <h1 className="font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl lg:text-[68px]">
-            {profile.name}
-          </h1>
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#595751]">
-            {profile.headline}
-          </p>
+          <SplitTextReveal
+            as="h1"
+            text={profile.name}
+            by="char"
+            staggerMs={18}
+            trigger="mount"
+            className="font-serif text-5xl leading-[1.02] tracking-tight text-[#141413] sm:text-6xl lg:text-[68px]"
+          />
+          <MaskedTextReveal trigger="mount" delayMs={80} yPx={8}>
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#595751]">
+              {profile.headline}
+            </p>
+          </MaskedTextReveal>
 
           <div className="space-y-5 pt-2 text-[16px] leading-[1.78] text-[#2A2927]">
             <p className="font-serif text-2xl leading-[1.35] text-[#141413] sm:text-[26px]">
@@ -134,9 +152,11 @@ export default function AboutPage() {
             >
               Academic Foundation · {profile.education.period}
             </p>
-            <h2 className="font-serif text-3xl leading-[1.1] text-[#141413] sm:text-4xl">
-              {profile.education.institution}
-            </h2>
+            <MaskedTextReveal trigger="inView" durationMs={380} yPx={8}>
+              <h2 className="font-serif text-3xl leading-[1.1] text-[#141413] sm:text-4xl">
+                {profile.education.institution}
+              </h2>
+            </MaskedTextReveal>
             <p className="text-[15px] text-[#2A2927]">
               {profile.education.degree} · {profile.education.shortInstitution} ·{" "}
               {profile.education.location}
@@ -228,20 +248,21 @@ export default function AboutPage() {
       </section>
 
       {/* Project-Backed Skills Ledger (ZERO percentage bars!) */}
-      <section id="skills" aria-labelledby="skills-heading" className="space-y-8">
+      <SectionReveal>
+        <section id="skills" aria-labelledby="skills-heading" className="space-y-8">
         <div className="flex flex-col justify-between gap-4 border-b border-[#DAD6CC] pb-5 md:flex-row md:items-end">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#A82E12]">
-              Evidence Ledger · Zero Self-Rated Bars
-            </p>
-            <h2
-              id="skills-heading"
-              className="mt-2 font-serif text-3xl leading-tight text-[#141413] sm:text-4xl"
-            >
-              Project-Backed Skills vs.{" "}
-              <span className="italic">Studied &amp; Lab Exposure</span>
-            </h2>
-          </div>
+          <SectionHeadingReveal
+            eyebrow="Evidence Ledger · Zero Self-Rated Bars"
+            headingId="skills-heading"
+            showRule
+            titleClassName="mt-2 font-serif text-3xl leading-tight text-[#141413] sm:text-4xl"
+            title={
+              <>
+                Project-Backed Skills vs.{" "}
+                <span className="italic">Studied &amp; Lab Exposure</span>
+              </>
+            }
+          />
           <p className="max-w-sm text-xs leading-relaxed text-[#595751]">
             Technologies applied directly inside shipped or prototyped
             repositories are separated strictly from coursework and lab tools.
@@ -348,6 +369,7 @@ export default function AboutPage() {
           </Link>
         </div>
       </section>
+      </SectionReveal>
     </div>
   );
 }

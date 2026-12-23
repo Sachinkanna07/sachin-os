@@ -125,10 +125,9 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
         ? watchedInquiryType.trim().slice(0, 48)
         : "SWE Internship";
   const terminalFrom = watchedEmail?.trim() ? watchedEmail.trim().slice(0, 42) : "";
-  const terminalDestination = clientEmail ?? "client-assembled-recipient";
   const terminalCommand = terminalFrom
-    ? `POST /api/contact --topic "${terminalTopic}" --from "${terminalFrom}" --fallback-to "${terminalDestination}"`
-    : `POST /api/contact --topic "${terminalTopic}" --fallback-to "${terminalDestination}"`;
+    ? `POST /api/contact --topic "${terminalTopic}" --from "${terminalFrom}"`
+    : `POST /api/contact --topic "${terminalTopic}" --fallback mailto`;
 
   const copyEmail = async () => {
     try {
@@ -395,18 +394,21 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
           {/* Intent Presets */}
           <div className="flex flex-wrap gap-2">
             {INQUIRY_PRESETS.map((preset) => {
-              const active = activePreset === preset.id;
+              const active =
+                activePreset === preset.id &&
+                watchedInquiryType === preset.inquiryType;
               return (
                 <button
                   key={preset.id}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     setActivePreset(preset.id);
                     setValue("inquiryType", preset.inquiryType, {
                       shouldValidate: true,
                     });
                   }}
-                  className={`min-h-[32px] border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors ${
+                  className={`min-h-[36px] border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
                     active
                       ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
                       : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
@@ -442,12 +444,21 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
                 id={`contact-name-${variant}`}
                 type="text"
                 maxLength={120}
+                aria-required="true"
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={
+                  errors.name ? `contact-name-err-${variant}` : undefined
+                }
                 {...register("name")}
                 placeholder="Recruiter or Engineer Name"
-                className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus:border-[#E84A27] focus:outline-none"
+                className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus-visible:border-[#E84A27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]/35"
               />
               {errors.name && (
-                <p className="mt-1 text-xs font-medium text-[#A82E12]">
+                <p
+                  id={`contact-name-err-${variant}`}
+                  role="alert"
+                  className="mt-1 text-xs font-medium text-[#A82E12]"
+                >
                   {errors.name.message}
                 </p>
               )}
@@ -464,12 +475,21 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
                 id={`contact-email-${variant}`}
                 type="email"
                 maxLength={254}
+                aria-required="true"
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={
+                  errors.email ? `contact-email-err-${variant}` : undefined
+                }
                 {...register("email")}
                 placeholder="you@company.com"
-                className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus:border-[#E84A27] focus:outline-none"
+                className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus-visible:border-[#E84A27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]/35"
               />
               {errors.email && (
-                <p className="mt-1 text-xs font-medium text-[#A82E12]">
+                <p
+                  id={`contact-email-err-${variant}`}
+                  role="alert"
+                  className="mt-1 text-xs font-medium text-[#A82E12]"
+                >
                   {errors.email.message}
                 </p>
               )}
@@ -487,12 +507,21 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
               id={`contact-inquiry-${variant}`}
               type="text"
               maxLength={100}
+              aria-required="true"
+              aria-invalid={Boolean(errors.inquiryType)}
+              aria-describedby={
+                errors.inquiryType ? `contact-inquiry-err-${variant}` : undefined
+              }
               {...register("inquiryType")}
               placeholder="Internship Opportunity / Technical Discussion"
-              className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus:border-[#E84A27] focus:outline-none"
+              className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus-visible:border-[#E84A27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]/35"
             />
             {errors.inquiryType && (
-              <p className="mt-1 text-xs font-medium text-[#A82E12]">
+              <p
+                id={`contact-inquiry-err-${variant}`}
+                role="alert"
+                className="mt-1 text-xs font-medium text-[#A82E12]"
+              >
                 {errors.inquiryType.message}
               </p>
             )}
@@ -509,12 +538,21 @@ export function ContactPanel({ variant = "closing" }: ContactPanelProps) {
               id={`contact-message-${variant}`}
               rows={4}
               maxLength={2000}
+              aria-required="true"
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={
+                errors.message ? `contact-message-err-${variant}` : undefined
+              }
               {...register("message")}
               placeholder="Share role details, project questions, or collaboration ideas..."
-              className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus:border-[#E84A27] focus:outline-none"
+              className="mt-1.5 w-full border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#595751] focus-visible:border-[#E84A27] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]/35"
             />
             {errors.message && (
-              <p className="mt-1 text-xs font-medium text-[#A82E12]">
+              <p
+                id={`contact-message-err-${variant}`}
+                role="alert"
+                className="mt-1 text-xs font-medium text-[#A82E12]"
+              >
                 {errors.message.message}
               </p>
             )}

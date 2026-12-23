@@ -52,7 +52,7 @@ const DynamicSystemsComparisonAndGraph = dynamic(
     loading: () => (
       <LabSkeleton
         title="Loading 3D Systems Topology & Architecture Matrix..."
-        minHeightClass="min-h-[380px]"
+        minHeightClass="min-h-[1450px]"
       />
     ),
   }
@@ -60,7 +60,7 @@ const DynamicSystemsComparisonAndGraph = dynamic(
 
 function LabSkeleton({
   title,
-  minHeightClass = "min-h-[260px]",
+  minHeightClass = "min-h-[540px]",
 }: {
   title: string;
   minHeightClass?: string;

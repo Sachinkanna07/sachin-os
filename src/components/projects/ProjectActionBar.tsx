@@ -69,11 +69,17 @@ export function ProjectActionBar({
           href={project.demoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          data-cursor="LIVE ↗"
-          className={`inline-flex items-center gap-1.5 rounded-sm border border-[#141413] bg-[#C8F135] font-mono font-semibold uppercase tracking-wider text-[#141413] transition-colors hover:bg-[#b8e222] ${sizing.button}`}
+          data-cursor={project.statusKind === "DEMO" ? "DEMO ↗" : "LIVE ↗"}
+          className={`inline-flex items-center gap-1.5 rounded-sm border font-mono font-semibold uppercase tracking-wider transition-colors ${
+            project.statusKind === "DEMO"
+              ? "border-[#141413] bg-[#EFECE3] text-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
+              : "border-[#141413] bg-[#C8F135] text-[#141413] hover:bg-[#b8e222]"
+          } ${sizing.button}`}
         >
           <ExternalLink className={sizing.icon} aria-hidden="true" />
-          <span>Live Demo</span>
+          <span>
+            {project.statusKind === "DEMO" ? "Interactive Demo" : "Live Demo"}
+          </span>
         </a>
       )}
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useState } from "react";
+import { ViewTransition, useEffect, useId, useState } from "react";
 import {
   Play,
   FileText,
@@ -132,7 +132,7 @@ export function ProjectFilmPlayer({
               autoPlay
               muted
               playsInline
-              preload="metadata"
+              preload="auto"
               poster={film.posterSrc}
               aria-label={`${film.title} — ${film.sourceBadge}`}
               onTimeUpdate={(e) => handleTimeUpdate(e.currentTarget.currentTime)}
@@ -153,19 +153,21 @@ export function ProjectFilmPlayer({
             </video>
           ) : (
             <div className="group relative h-full w-full">
-              <Image
-                src={film.posterSrc}
-                alt={film.posterAlt}
-                fill
-                sizes="(max-width: 640px) 94vw, (max-width: 1024px) 92vw, 920px"
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
-                priority={false}
-              />
+              <ViewTransition name={`project-hero-${film.slug}`}>
+                <Image
+                  src={film.posterSrc}
+                  alt={film.posterAlt}
+                  fill
+                  sizes="(max-width: 640px) 94vw, (max-width: 1024px) 92vw, 920px"
+                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                  priority={false}
+                />
+              </ViewTransition>
 
-              {/* Subtle bottom gradient for crisp contrast on controls */}
+              {/* Bottom scrim preserving artwork highlights while keeping captions crisp */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141413]/85 via-[#141413]/20 to-[#141413]/30"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141413]/65 via-transparent to-transparent"
               />
 
               {/* Top-right metadata strip */}
@@ -182,7 +184,7 @@ export function ProjectFilmPlayer({
               <button
                 type="button"
                 onClick={() => setIsPlaying(true)}
-                aria-label={`Play ${film.title} (${formatDuration(film.durationSec)}, ${film.sourceBadge}). Loads ${film.fileSizeLabel} WebM video on demand.`}
+                aria-label={`Play Film · ${formatDuration(film.durationSec)} — ${film.title} (${film.sourceBadge}). Loads ${film.fileSizeLabel} WebM video on demand.`}
                 className="absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#C8F135]"
               >
                 <span className="inline-flex items-center gap-3 rounded-sm border border-[#C8F135] bg-[#141413]/92 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF8F4] shadow-lg transition-all duration-200 group-hover:bg-[#C8F135] group-hover:text-[#141413]">

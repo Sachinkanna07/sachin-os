@@ -14,16 +14,6 @@ import {
   useScroll,
   useSpring,
 } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-let scrollTriggerRegistered = false;
-function ensureScrollTrigger() {
-  if (typeof window !== "undefined" && !scrollTriggerRegistered) {
-    gsap.registerPlugin(ScrollTrigger);
-    scrollTriggerRegistered = true;
-  }
-}
 
 export const MOTION_TOKENS = {
   hover: 0.15,
@@ -183,50 +173,38 @@ export function SectionReveal({
     if (!el || typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    ensureScrollTrigger();
+    const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const durationMs = variant === "clip" ? 460 : 380;
+    const delayMs = Math.round(Math.max(0, delay) * 1000);
 
-    const ctx = gsap.context(() => {
-      if (variant === "clip") {
-        gsap.fromTo(
-          el,
-          { clipPath: "inset(6% 0% 4% 0%)", opacity: 0.2, y: 18 },
-          {
-            clipPath: "inset(0% 0% 0% 0%)",
-            opacity: 1,
-            y: 0,
-            duration: 0.65,
-            delay,
-            ease: "power3.out",
-            clearProps: "clipPath,transform,opacity",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
-      } else {
-        gsap.fromTo(
-          el,
-          { y: 16, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: MOTION_TOKENS.entrance,
-            delay,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 89%",
-              once: true,
-            },
-          }
-        );
-      }
-    }, el);
+    el.style.transform = "translate3d(0, 10px, 0)";
+    el.style.transition = `transform ${durationMs}ms ${ease} ${delayMs}ms`;
 
-    return () => ctx.revert();
+    const reveal = () => {
+      el.style.transform = "translate3d(0, 0, 0)";
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      const raf = window.requestAnimationFrame(reveal);
+      return () => window.cancelAnimationFrame(raf);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          window.requestAnimationFrame(reveal);
+        }
+      },
+      { rootMargin: "120px 0px", threshold: 0.02 }
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      el.style.transform = "";
+      el.style.transition = "";
+    };
   }, [variant, delay]);
 
   return (

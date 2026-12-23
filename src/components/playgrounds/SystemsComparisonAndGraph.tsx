@@ -21,7 +21,7 @@ const SpatialSystemsCanvas = dynamic(
 
 function SpatialCanvasSkeleton() {
   return (
-    <div className="flex min-h-[420px] items-center justify-center rounded-sm border border-[#141413] bg-[#FAF8F4] p-6 font-mono text-xs text-[#5E5C57]">
+    <div className="flex min-h-[620px] items-center justify-center rounded-sm border border-[#141413] bg-[#FAF8F4] p-6 font-mono text-xs text-[#5E5C57]">
       Loading Interactive 3D Systems Topology...
     </div>
   );

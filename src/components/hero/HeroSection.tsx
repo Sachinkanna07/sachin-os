@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
@@ -14,8 +15,23 @@ import {
 } from "lucide-react";
 import { profile } from "@/data/profile";
 import { flagshipProjects } from "@/data/projects";
-import { HeroParticleCanvas } from "@/components/hero/HeroParticleCanvas";
 import { CountUpMetric } from "@/components/motion/CountUpMetric";
+import {
+  KineticHeadline,
+  SplitLineReveal,
+  SplitTextReveal,
+  TextHoverLink,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
+
+const HeroParticleCanvas = dynamic(
+  () =>
+    import("@/components/hero/HeroParticleCanvas").then(
+      (m) => m.HeroParticleCanvas
+    ),
+  { ssr: false }
+);
 
 const EASE_EXPO = [0.22, 1, 0.36, 1] as const;
 
@@ -80,10 +96,10 @@ const FLAGSHIP_CELL_BORDERS = [
 ] as const;
 
 const DIAGRAM_NODES = [
-  { id: "ai", label: "AI MEMORY", x: 54, y: 66, accent: true },
-  { id: "sec", label: "POLICY GATE", x: 406, y: 92, accent: false },
-  { id: "web", label: "FULL-STACK", x: 46, y: 392, accent: false },
-  { id: "app", label: "ANDROID", x: 408, y: 424, accent: true },
+  { id: "ai", label: "AI MEMORY", x: 34, y: 16, accent: true },
+  { id: "sec", label: "POLICY GATE", x: 426, y: 16, accent: false },
+  { id: "web", label: "FULL-STACK", x: 34, y: 486, accent: false },
+  { id: "app", label: "ANDROID", x: 426, y: 486, accent: true },
 ] as const;
 
 export function HeroSection() {
@@ -173,30 +189,17 @@ export function HeroSection() {
     window.dispatchEvent(new CustomEvent("sachin:jump-chapter", { detail: slug }));
   };
 
-  const entrance = (delay: number, duration = 0.4) =>
+  const entrance = (delay: number, duration = 0.36) =>
     prefersReduced
       ? {
-          initial: { opacity: 0 },
+          initial: false as const,
           animate: { y: 0, opacity: 1 },
-          transition: { duration: 0.15 },
+          transition: { duration: 0.1 },
         }
       : {
-          initial: { opacity: 0, y: 12 },
+          initial: false as const,
           animate: { y: 0, opacity: 1 },
           transition: { duration, delay, ease: EASE_EXPO },
-        };
-
-  const maskLine = (delay: number) =>
-    prefersReduced
-      ? {
-          initial: { opacity: 0 },
-          animate: { y: "0%", opacity: 1 },
-          transition: { duration: 0.15 },
-        }
-      : {
-          initial: { y: "108%" },
-          animate: { y: "0%" },
-          transition: { duration: 0.52, delay, ease: EASE_EXPO },
         };
 
   return (
@@ -211,7 +214,7 @@ export function HeroSection() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Left Column — Editorial Split Copy with Masked Cinematic Entrance */}
           <div className="min-w-0 lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 overflow-hidden font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
               <div className="flex items-center gap-3">
                 <motion.span
                   aria-hidden="true"
@@ -220,17 +223,11 @@ export function HeroSection() {
                   transition={{ duration: 0.4, delay: 0.02, ease: EASE_EXPO }}
                   className="inline-block h-[2px] w-7 origin-left bg-[#E84A27]"
                 />
-                <motion.span
-                  initial={prefersReduced ? { opacity: 0 } : { y: "110%", opacity: 0 }}
-                  animate={prefersReduced ? { y: "0%", opacity: 1 } : { y: "0%", opacity: 1 }}
-                  transition={
-                    prefersReduced
-                      ? { duration: 0.15 }
-                      : { duration: 0.4, delay: 0.06, ease: EASE_EXPO }
-                  }
-                >
-                  001 / PRODUCT ENGINEER · COIMBATORE
-                </motion.span>
+                <TextScramble
+                  text="001 / PRODUCT ENGINEER · COIMBATORE"
+                  trigger="mount"
+                  durationMs={200}
+                />
               </div>
 
               {!availabilityDismissed && (
@@ -247,81 +244,83 @@ export function HeroSection() {
                     type="button"
                     onClick={dismissAvailability}
                     aria-label="Dismiss availability notice"
-                    className="-mr-1 inline-flex h-5 w-5 shrink-0 items-center justify-center text-[#595751] transition-colors duration-150 hover:text-[#141413]"
+                    className="-my-3 -mr-3 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center text-[#595751] transition-colors duration-150 hover:text-[#141413]"
                   >
-                    <X className="h-3 w-3" aria-hidden="true" />
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>
               )}
             </div>
 
-            <h1
-              aria-label="I turn complex ideas into working products."
+            <KineticHeadline
+              as="h1"
+              ariaLabel="I turn complex ideas into working products."
+              trigger="mount"
+              wordStaggerMs={38}
+              charStaggerMs={14}
               className="mt-6 font-display text-[clamp(2.55rem,5.7vw,4.95rem)] font-bold uppercase leading-[0.98] tracking-[-0.03em] text-[#141413]"
-            >
-              <span aria-hidden="true" className="block overflow-hidden pb-[0.04em]">
-                <motion.span {...maskLine(0.06)} className="block">
-                  I turn
-                </motion.span>
-              </span>
-              <span aria-hidden="true" className="block overflow-hidden pb-[0.07em]">
-                <motion.span
-                  {...maskLine(0.13)}
-                  className="block font-serif font-normal italic tracking-[-0.01em] text-[#141413]"
-                >
-                  complex ideas
-                </motion.span>
-              </span>
-              <span aria-hidden="true" className="block overflow-hidden pb-[0.04em]">
-                <motion.span {...maskLine(0.2)} className="block">
-                  into
-                </motion.span>
-              </span>
-              <span aria-hidden="true" className="block overflow-hidden pb-[0.12em]">
-                <motion.span
-                  {...maskLine(0.27)}
-                  className="relative inline-block font-serif font-normal italic tracking-[-0.01em] text-[#141413]"
-                >
-                  working products.
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 360 18"
-                    preserveAspectRatio="none"
-                    className="pointer-events-none mt-1 block h-3 w-full text-[#E84A27]"
-                  >
-                    <motion.path
-                      d="M2 11 C74 4, 148 15, 224 8 C278 3, 326 11, 358 6"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.8"
-                      strokeLinecap="round"
-                      initial={prefersReduced ? false : { pathLength: 0, opacity: 0.4 }}
-                      animate={{ pathLength: 1, opacity: 1 }}
-                      transition={{ duration: 0.45, delay: 0.5, ease: EASE_EXPO }}
-                    />
-                  </svg>
-                </motion.span>
-              </span>
-            </h1>
+              segments={[
+                { text: "I turn", by: "word", lineBreak: true },
+                {
+                  text: "complex ideas",
+                  by: "char",
+                  lineBreak: true,
+                  className: "font-serif font-normal italic tracking-[-0.01em] text-[#141413]",
+                },
+                { text: "into", by: "word", lineBreak: true },
+                {
+                  text: "working products.",
+                  by: "char",
+                  lineBreak: true,
+                  className: "font-serif font-normal italic tracking-[-0.01em] text-[#141413] pb-[0.12em]",
+                  afterSlot: (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 360 18"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none mt-1 block h-3 w-full text-[#E84A27]"
+                    >
+                      <motion.path
+                        d="M2 11 C74 4, 148 15, 224 8 C278 3, 326 11, 358 6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        initial={prefersReduced ? false : { pathLength: 0, opacity: 0.4 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.34, delay: 0.36, ease: EASE_EXPO }}
+                      />
+                    </svg>
+                  ),
+                },
+              ]}
+            />
 
-            <motion.p
-              {...entrance(0.32, 0.4)}
-              className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#595751]"
-            >
-              {profile.headline}
-            </motion.p>
-
-            <motion.p
-              {...entrance(0.38, 0.4)}
-              className="mt-3 max-w-xl font-sans text-base leading-relaxed text-[#595751] sm:text-[17px]"
-            >
-              <strong className="font-medium text-[#141413]">
-                {profile.education.degree} · {profile.education.shortInstitution}
-              </strong>{" "}
-              ({profile.education.cgpa} CGPA, {profile.education.period}). Building
-              reliable AI memory systems, security gateways, Android applications,
-              and full-stack web products.
-            </motion.p>
+            <SplitLineReveal
+              trigger="mount"
+              staggerMs={65}
+              durationMs={360}
+              delayMs={120}
+              lines={[
+                <p
+                  key="headline-role"
+                  className="mt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#595751]"
+                >
+                  {profile.headline}
+                </p>,
+                <p
+                  key="headline-edu"
+                  className="mt-3 max-w-xl font-sans text-base leading-relaxed text-[#595751] sm:text-[17px]"
+                >
+                  <strong className="font-medium text-[#141413]">
+                    {profile.education.degree} · {profile.education.shortInstitution}
+                  </strong>{" "}
+                  ({profile.education.cgpa} CGPA, {profile.education.period}). Building
+                  reliable AI memory systems, security gateways, Android applications,
+                  and full-stack web products.
+                </p>,
+              ]}
+            />
 
             {/* Primary CTAs */}
             <motion.div
@@ -332,59 +331,55 @@ export function HeroSection() {
                 href="#flagship-showcases"
                 className="group inline-flex min-h-[46px] items-center gap-2 border border-[#141413] bg-[#141413] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FAF8F4] transition-colors duration-150 hover:border-[#E84A27] hover:bg-[#B83214]"
               >
-                <span>Explore Projects</span>
+                <VariableText>Explore Projects</VariableText>
                 <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" aria-hidden="true" />
               </a>
 
               <Link
                 href="/resume"
-                className="inline-flex min-h-[46px] items-center gap-2 border border-[#141413]/30 bg-[#FAF8F4] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#141413] hover:bg-[#EFECE3]"
+                className="group inline-flex min-h-[46px] items-center gap-2 border border-[#141413]/30 bg-[#FAF8F4] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#141413] hover:bg-[#EFECE3]"
               >
                 <FileText className="h-3.5 w-3.5 text-[#A82E12]" aria-hidden="true" />
-                <span>View Resume</span>
+                <VariableText>View Résumé</VariableText>
               </Link>
 
               <Link
                 href="/contact"
-                className="inline-flex min-h-[46px] items-center gap-2 border border-[#A82E12]/45 bg-transparent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#A82E12] transition-colors duration-150 hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
+                className="group inline-flex min-h-[46px] items-center gap-2 border border-[#A82E12]/45 bg-transparent px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#A82E12] transition-colors duration-150 hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
               >
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Let&apos;s Connect</span>
+                <VariableText>Let&apos;s Connect</VariableText>
               </Link>
             </motion.div>
 
             {/* Social Links */}
             <motion.div
               {...entrance(0.54, 0.4)}
-              className="mt-5 flex flex-wrap items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#595751]"
+              className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.14em] text-[#595751]"
             >
-              <a
+              <TextHoverLink
                 href={profile.contact.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-[#A82E12]"
+                external
+                className="min-h-[44px] py-1 hover:text-[#A82E12]"
               >
-                <span>GitHub</span>
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </a>
-              <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
-              <a
+                <VariableText>GitHub</VariableText>
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </TextHoverLink>
+              <TextHoverLink
                 href={profile.contact.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-[#A82E12]"
+                external
+                className="min-h-[44px] py-1 hover:text-[#A82E12]"
               >
-                <span>LinkedIn</span>
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </a>
-              <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
-              <Link
+                <VariableText>LinkedIn</VariableText>
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </TextHoverLink>
+              <TextHoverLink
                 href="/projects"
-                className="inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-[#A82E12]"
+                className="min-h-[44px] py-1 hover:text-[#A82E12]"
               >
-                <span>Full Archive (11)</span>
-                <ArrowRight className="h-3 w-3" aria-hidden="true" />
-              </Link>
+                <VariableText>Full Archive (11)</VariableText>
+                <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </TextHoverLink>
             </motion.div>
 
             {/* Hairline Editorial Metrics with Viewport Count-Up */}
@@ -423,18 +418,13 @@ export function HeroSection() {
 
           {/* Right Column — Asymmetrical Editorial Portrait & Hand-Drawn Engineering Diagram */}
           <motion.div
-            initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
-            transition={
-              prefersReduced
-                ? { duration: 0.15 }
-                : { duration: 0.4, delay: 0.12, ease: EASE_EXPO }
-            }
             className="min-w-0 lg:col-span-5"
           >
             <div
               ref={stageRef}
-              className="relative mx-auto max-w-[460px] py-6 sm:px-5 lg:max-w-none"
+              className="relative mx-auto max-w-[460px] py-10 sm:px-6 lg:max-w-none"
             >
               {/* Hand-drawn SVG interconnected engineering diagram */}
               <svg
@@ -455,16 +445,16 @@ export function HeroSection() {
                   strokeDasharray="6 6"
                 />
 
-                {/* Bezier hand-drawn hairlines linking engineering domains */}
+                {/* Bezier hand-drawn hairlines linking outer engineering nodes */}
                 <path
-                  d="M 54 66 C 122 52, 134 118, 178 130"
+                  d="M 34 16 C 34 46, 56 58, 76 68"
                   fill="none"
                   stroke="#141413"
                   strokeOpacity="0.45"
                   strokeWidth="1.2"
                 />
                 <path
-                  d="M 406 92 C 350 76, 338 148, 294 156"
+                  d="M 426 16 C 426 48, 404 60, 384 72"
                   fill="none"
                   stroke="#E84A27"
                   strokeOpacity="0.72"
@@ -472,14 +462,14 @@ export function HeroSection() {
                   strokeDasharray="4 4"
                 />
                 <path
-                  d="M 46 392 C 110 404, 130 342, 162 328"
+                  d="M 34 486 C 34 458, 54 446, 76 436"
                   fill="none"
                   stroke="#141413"
                   strokeOpacity="0.4"
                   strokeWidth="1.2"
                 />
                 <path
-                  d="M 408 424 C 344 432, 326 362, 296 346"
+                  d="M 426 486 C 426 456, 404 444, 384 432"
                   fill="none"
                   stroke="#E84A27"
                   strokeOpacity="0.75"
@@ -488,7 +478,7 @@ export function HeroSection() {
 
                 {/* Subtle outer arc */}
                 <path
-                  d="M 24 220 C 4 290, 26 446, 128 476"
+                  d="M 18 190 C 4 270, 14 380, 30 444"
                   fill="none"
                   stroke="#DAD6CC"
                   strokeWidth="1.1"
@@ -496,31 +486,31 @@ export function HeroSection() {
 
                 {/* Corner crop crosshairs */}
                 <g stroke="#141413" strokeWidth="1.1" strokeOpacity="0.55">
-                  <path d="M14 20 H28 M21 13 V27" />
-                  <path d="M432 20 H446 M439 13 V27" />
-                  <path d="M14 472 H28 M21 465 V479" />
-                  <path d="M432 472 H446 M439 465 V479" />
+                  <path d="M12 34 H26 M19 27 V41" />
+                  <path d="M434 34 H448 M441 27 V41" />
+                  <path d="M12 456 H26 M19 449 V463" />
+                  <path d="M434 456 H448 M441 449 V463" />
                 </g>
 
-                {/* Diagram Nodes */}
+                {/* Diagram Nodes (positioned in dedicated outer margin clear of portrait plate) */}
                 {DIAGRAM_NODES.map((node) => (
                   <g key={node.id} transform={`translate(${node.x}, ${node.y})`}>
                     {node.accent && (
                       <circle
-                        r="11"
+                        r="10"
                         fill="#E84A27"
                         fillOpacity="0.16"
                         className="beacon-ring"
                       />
                     )}
                     <circle
-                      r="4.5"
+                      r="4"
                       fill={node.accent ? "#E84A27" : "#141413"}
                       stroke="#F6F3EC"
                       strokeWidth="1.5"
                     />
                     <text
-                      x={node.x < 200 ? 11 : -11}
+                      x={node.x < 200 ? 10 : -10}
                       y="3"
                       textAnchor={node.x < 200 ? "start" : "end"}
                       fill="#5E5C57"
@@ -538,7 +528,7 @@ export function HeroSection() {
               {/* Asymmetrical Editorial Portrait Plate (NOT circular) */}
               <div
                 ref={frameLayerRef}
-                className="relative mx-auto w-[86%] sm:w-[82%] transition-transform duration-150 ease-out will-change-transform"
+                className="relative mx-auto w-[84%] sm:w-[78%] transition-transform duration-150 ease-out will-change-transform"
               >
                 {/* Offset Paper Stone shadow sheet */}
                 <div
@@ -589,7 +579,13 @@ export function HeroSection() {
 
                   <figcaption className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#DAD6CC] pt-2.5">
                     <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#141413]">
-                      FIG. 01 — {profile.name}
+                      <SplitTextReveal
+                        text={`FIG. 01 — ${profile.name}`}
+                        by="char"
+                        staggerMs={12}
+                        durationMs={320}
+                        trigger="mount"
+                      />
                     </span>
                     <span className="font-serif text-sm italic text-[#5E5C57]">
                       Coimbatore, IN

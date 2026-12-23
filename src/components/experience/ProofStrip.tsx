@@ -4,15 +4,12 @@ import Link from "next/link";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, ChevronDown, FlaskConical } from "lucide-react";
-import { credentials, publishedPatent } from "@/data/credentials";
+import type {
+  PublicCredentialHighlight,
+  PublicPatentSummary,
+} from "@/data/credentials";
 import { getProjectBySlug } from "@/data/projects";
 import { StatusBadge } from "@/components/projects/StatusBadge";
-
-const SELECTED_CREDENTIAL_IDS = [
-  "mongodb-ai-powered-search",
-  "meta-backend-dev",
-  "samsung-sic-ai",
-] as const;
 
 interface CapabilityEntry {
   id: string;
@@ -97,12 +94,19 @@ const CAPABILITY_MATRIX: readonly CapabilityEntry[] = [
   },
 ];
 
-export function ProofStrip() {
-  const [expandedId, setExpandedId] = useState<string>("ai-systems");
+export interface ProofStripProps {
+  highlights: readonly PublicCredentialHighlight[];
+  patentSummary: PublicPatentSummary;
+  totalCredentialsCount: number;
+}
 
-  const selectedCourses = SELECTED_CREDENTIAL_IDS.map((id) =>
-    credentials.find((item) => item.id === id)
-  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
+export function ProofStrip({
+  highlights,
+  patentSummary,
+  totalCredentialsCount,
+}: ProofStripProps) {
+  const [expandedId, setExpandedId] = useState<string>("ai-systems");
+  const selectedCourses = highlights;
 
   return (
     <div className="grid gap-10 border-t border-[#DAD6CC] pt-10 lg:grid-cols-12 lg:gap-12">
@@ -118,14 +122,14 @@ export function ProofStrip() {
             </span>
           </div>
           <h3 className="mt-3 font-display text-xl font-bold text-[#141413]">
-            Application No. {publishedPatent.applicationNumber}
+            Application No. {patentSummary.applicationNumber}
           </h3>
           <p className="mt-1.5 font-serif text-base italic text-[#141413]">
-            &ldquo;{publishedPatent.title}&rdquo;
+            &ldquo;{patentSummary.title}&rdquo;
           </p>
           <p className="mt-2 text-xs leading-relaxed text-[#5E5C57]">
-            Published {publishedPatent.publicationDate} in{" "}
-            {publishedPatent.journalRef}. {publishedPatent.disclaimer}
+            Published {patentSummary.publicationDate} in{" "}
+            {patentSummary.journalRef}. {patentSummary.disclaimer}
           </p>
         </div>
 
@@ -138,7 +142,7 @@ export function ProofStrip() {
               href="/credentials"
               className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#A82E12] hover:underline"
             >
-              <span>View all {credentials.length}</span>
+              <span>View all {totalCredentialsCount}</span>
               <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
             </Link>
           </div>

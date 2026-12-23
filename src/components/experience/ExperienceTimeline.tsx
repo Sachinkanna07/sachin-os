@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, GraduationCap, Shield } from "lucide-react";
 import { profile } from "@/data/profile";
 import { internshipExperience } from "@/data/experience";
@@ -71,46 +69,83 @@ export function ExperienceTimeline({ compact = false }: { compact?: boolean }) {
     if (!listEl || !spineEl || typeof window === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    if (!scrollTriggerReady) {
-      gsap.registerPlugin(ScrollTrigger);
-      scrollTriggerReady = true;
+    let cancelled = false;
+    let revertCtx: (() => void) | null = null;
+
+    const initTimeline = async () => {
+      try {
+        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+        ]);
+        if (cancelled || !listRef.current || !spineRef.current) return;
+        if (!scrollTriggerReady) {
+          gsap.registerPlugin(ScrollTrigger);
+          scrollTriggerReady = true;
+        }
+        const ctx = gsap.context(() => {
+          gsap.fromTo(
+            spineEl,
+            { scaleY: 0 },
+            {
+              scaleY: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: listEl,
+                start: "top 82%",
+                end: "bottom 72%",
+                scrub: 0.45,
+              },
+            }
+          );
+
+          gsap.fromTo(
+            listEl.querySelectorAll("[data-timeline-item]"),
+            { y: 12 },
+            {
+              y: 0,
+              duration: 0.4,
+              stagger: 0.06,
+              ease: "power2.out",
+              clearProps: "transform",
+              scrollTrigger: {
+                trigger: listEl,
+                start: "top 86%",
+                once: true,
+              },
+            }
+          );
+        }, listEl);
+        revertCtx = () => ctx.revert();
+      } catch {
+        // Ignore dynamic import cleanup on route change
+      }
+    };
+
+    if (typeof IntersectionObserver === "undefined") {
+      void initTimeline();
+      return () => {
+        cancelled = true;
+        revertCtx?.();
+      };
     }
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        spineEl,
-        { scaleY: 0 },
-        {
-          scaleY: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: listEl,
-            start: "top 82%",
-            end: "bottom 72%",
-            scrub: 0.45,
-          },
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          void initTimeline();
         }
-      );
+      },
+      { rootMargin: "180px 0px", threshold: 0.01 }
+    );
+    observer.observe(listEl);
 
-      gsap.fromTo(
-        listEl.querySelectorAll("[data-timeline-item]"),
-        { y: 12 },
-        {
-          y: 0,
-          duration: 0.4,
-          stagger: 0.06,
-          ease: "power2.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: listEl,
-            start: "top 86%",
-            once: true,
-          },
-        }
-      );
-    }, listEl);
-
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+      revertCtx?.();
+    };
   }, []);
 
   return (

@@ -7,6 +7,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/data/profile";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
+import {
+  TextMorph,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -82,9 +87,20 @@ export function Navbar() {
 
     if (observed.length === 0) return;
 
-    const idByElement = new Map<Element, ScrollSpyId>(
-      observed.map(({ id, el }) => [el, id])
-    );
+    const idByElement = new Map<Element, ScrollSpyId>();
+    const bindObservers = () => {
+      observed.length = 0;
+      idByElement.clear();
+      for (const section of scrollSpySections) {
+        const el = document.querySelector(section.selector);
+        if (el) {
+          observed.push({ id: section.id, el });
+          idByElement.set(el, section.id);
+        }
+      }
+    };
+
+    bindObservers();
 
     const resolveActive = () => {
       if (contactInView) {
@@ -116,32 +132,58 @@ export function Navbar() {
       { rootMargin: "-18% 0px -55% 0px", threshold: 0 }
     );
 
-    for (const { id, el } of observed) {
-      if (id !== "contact") {
-        bandObserver.observe(el);
-      }
-    }
-
-    const contactEl = observed.find((entry) => entry.id === "contact")?.el;
     let contactObserver: IntersectionObserver | null = null;
+    const attachAll = () => {
+      bandObserver.disconnect();
+      contactObserver?.disconnect();
+      visibleIds.clear();
+      contactInView = false;
+      bindObservers();
+      for (const { id, el } of observed) {
+        if (id !== "contact") {
+          bandObserver.observe(el);
+        }
+      }
+      const contactEl = observed.find((entry) => entry.id === "contact")?.el;
+      if (contactEl) {
+        contactObserver = new IntersectionObserver(
+          (entries) => {
+            contactInView = entries.some((entry) => entry.isIntersecting);
+            if (contactInView) {
+              visibleIds.add("contact");
+            } else {
+              visibleIds.delete("contact");
+            }
+            resolveActive();
+          },
+          { threshold: 0.2 }
+        );
+        contactObserver.observe(contactEl);
+      }
+    };
 
-    if (contactEl) {
-      contactObserver = new IntersectionObserver(
-        (entries) => {
-          contactInView = entries.some((entry) => entry.isIntersecting);
-          if (contactInView) {
-            visibleIds.add("contact");
-          } else {
-            visibleIds.delete("contact");
-          }
-          resolveActive();
-        },
-        { threshold: 0.2 }
-      );
-      contactObserver.observe(contactEl);
+    attachAll();
+
+    // Re-bind whenever ViewportDefer swaps SSR fallbacks for live sections on /
+    let mutationRaf = 0;
+    const mainEl = document.querySelector("main");
+    const mo =
+      mainEl && typeof MutationObserver !== "undefined"
+        ? new MutationObserver(() => {
+            if (mutationRaf) return;
+            mutationRaf = window.requestAnimationFrame(() => {
+              mutationRaf = 0;
+              attachAll();
+            });
+          })
+        : null;
+    if (mainEl && mo) {
+      mo.observe(mainEl, { childList: true, subtree: true });
     }
 
     return () => {
+      if (mutationRaf) window.cancelAnimationFrame(mutationRaf);
+      mo?.disconnect();
       bandObserver.disconnect();
       contactObserver?.disconnect();
     };
@@ -211,7 +253,12 @@ export function Navbar() {
                   <rect x="13" y="5" width="6" height="6" fill="#E84A27" />
                   <rect x="5" y="13" width="6" height="6" fill="#141413" />
                 </svg>
-                <span className="whitespace-nowrap">{profile.brand}</span>
+                <TextScramble
+                  text={profile.brand}
+                  trigger="hover"
+                  durationMs={260}
+                  className="whitespace-nowrap"
+                />
               </Link>
             </motion.div>
 
@@ -225,18 +272,10 @@ export function Navbar() {
                   aria-hidden="true"
                 />
                 <span className="relative block h-3.5 overflow-hidden">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.span
-                      key={activeSection.id}
-                      initial={{ y: 6, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -6, opacity: 0 }}
-                      transition={{ duration: 0.18, ease: EDITORIAL_EASE }}
-                      className="block whitespace-nowrap leading-[14px] text-[#141413]"
-                    >
-                      {activeSection.label}
-                    </motion.span>
-                  </AnimatePresence>
+                  <TextMorph
+                    text={activeSection.label}
+                    className="whitespace-nowrap leading-[14px] text-[#141413]"
+                  />
                 </span>
               </div>
             )}
@@ -255,13 +294,14 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative inline-flex min-h-[40px] items-center whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors duration-150 lg:px-3 ${
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative inline-flex min-h-[40px] items-center whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors duration-150 lg:px-3 ${
                     active
                       ? "text-[#141413]"
                       : "text-[#5E5C57] hover:text-[#141413]"
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <VariableText active={active}>{item.label}</VariableText>
                   {active && (
                     <motion.span
                       layoutId="nav-active-rule"

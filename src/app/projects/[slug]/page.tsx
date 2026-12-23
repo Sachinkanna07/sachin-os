@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
@@ -12,6 +13,10 @@ import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
 import { ProjectFilmPlayer } from "@/components/projects/ProjectFilmPlayer";
 import { CaseStudyTitleReveal } from "@/components/projects/ProjectShowcase";
 import { SectionReveal } from "@/components/motion/MotionPrimitives";
+import {
+  MaskedTextReveal,
+  TextScramble,
+} from "@/components/motion/TypographyPrimitives";
 import { getFilmBySlug } from "@/data/films";
 
 export function generateStaticParams() {
@@ -97,7 +102,11 @@ export default async function ProjectCaseStudyPage({
           <header className="mt-6 border-b border-[#141413] pb-8">
             <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
               <span className="font-semibold text-[#A82E12]">
-                SYSTEM {project.index} · {project.category}
+                <TextScramble
+                  text={`SYSTEM ${project.index} · ${project.category}`}
+                  trigger="mount"
+                  durationMs={340}
+                />
               </span>
               <StatusBadge
                 kind={project.statusKind}
@@ -109,9 +118,9 @@ export default async function ProjectCaseStudyPage({
               </span>
             </div>
 
-            <h1 className="mt-3 font-serif text-5xl font-normal leading-[1.05] text-[#141413] sm:text-6xl">
+            <div className="mt-3 font-serif text-5xl font-normal leading-[1.05] text-[#141413] sm:text-6xl">
               <CaseStudyTitleReveal slug={project.slug} name={project.name} />
-            </h1>
+            </div>
 
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#5E5C57] sm:text-lg">
             {project.summary}
@@ -200,14 +209,14 @@ export default async function ProjectCaseStudyPage({
 
       {/* 04 Architecture & Data Flow */}
       <section className="space-y-5">
-        <div>
+        <MaskedTextReveal trigger="inView" durationMs={360} yPx={8}>
           <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
             04 — Architecture &amp; Data Flow
           </h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#5E5C57]">
             {cs.architectureSummary}
           </p>
-        </div>
+        </MaskedTextReveal>
 
         <ArchitectureDiagram
           title={`${project.name} System Architecture`}
@@ -242,26 +251,28 @@ export default async function ProjectCaseStudyPage({
               : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413]"
           }`}
         >
-          <div className="flex flex-wrap items-end justify-between gap-2 border-b pb-3 border-current/15">
-            <h2
-              className={`font-mono text-[11px] font-semibold uppercase tracking-[0.2em] ${
-                useDarkPlate ? "text-[#C8F135]" : "text-[#A82E12]"
-              }`}
-            >
-              Exhibition Plate — Verified Screenshots &amp; Assets
-            </h2>
-            <span
-              className={`font-mono text-[10px] uppercase tracking-wider ${
-                useDarkPlate ? "text-[#B5B2AA]" : "text-[#5E5C57]"
-              }`}
-            >
-              {project.screenshots.length}{" "}
-              {project.screenshots.length === 1 ? "Capture" : "Captures"}
-            </span>
-          </div>
+          <MaskedTextReveal trigger="inView" durationMs={340} yPx={6}>
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b pb-3 border-current/15">
+              <h2
+                className={`font-mono text-[11px] font-semibold uppercase tracking-[0.2em] ${
+                  useDarkPlate ? "text-[#C8F135]" : "text-[#A82E12]"
+                }`}
+              >
+                Exhibition Plate — Verified Screenshots &amp; Assets
+              </h2>
+              <span
+                className={`font-mono text-[10px] uppercase tracking-wider ${
+                  useDarkPlate ? "text-[#B5B2AA]" : "text-[#5E5C57]"
+                }`}
+              >
+                {project.screenshots.length}{" "}
+                {project.screenshots.length === 1 ? "Capture" : "Captures"}
+              </span>
+            </div>
+          </MaskedTextReveal>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            {project.screenshots.map((shot) => (
+            {project.screenshots.map((shot, idx) => (
               <figure
                 key={shot.src}
                 className={`overflow-hidden rounded-sm border p-3 ${
@@ -277,13 +288,25 @@ export default async function ProjectCaseStudyPage({
                       : "border-[#DAD6CC] bg-[#FAF8F4]"
                   }`}
                 >
-                  <Image
-                    src={shot.src}
-                    alt={shot.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 460px"
-                    className="object-contain"
-                  />
+                  {!film && idx === 0 ? (
+                    <ViewTransition name={`project-hero-${project.slug}`}>
+                      <Image
+                        src={shot.src}
+                        alt={shot.alt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 460px"
+                        className="object-contain"
+                      />
+                    </ViewTransition>
+                  ) : (
+                    <Image
+                      src={shot.src}
+                      alt={shot.alt}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 460px"
+                      className="object-contain"
+                    />
+                  )}
                 </div>
                 <figcaption
                   className={`mt-2.5 font-mono text-[11px] leading-relaxed ${

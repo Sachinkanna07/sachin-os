@@ -11,6 +11,11 @@ import {
 } from "@/components/visualizations/ArchitectureDiagram";
 import { StatusBadge } from "@/components/projects/StatusBadge";
 import { ProjectActionBar } from "@/components/projects/ProjectActionBar";
+import {
+  SectionHeadingReveal,
+  TextMorph,
+  TextScramble,
+} from "@/components/motion/TypographyPrimitives";
 
 interface VerifiedArchitectureSpec {
   title: string;
@@ -477,23 +482,19 @@ export function EngineeringControlCentre() {
     >
       <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-4 border-b border-[#141413] pb-5 md:flex-row md:items-end">
-          <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
-              ENGINEERING CONTROL CENTRE · VERIFIED ARCHITECTURE INDEX
-            </p>
-            <h2
-              id="control-centre-heading"
-              className="mt-1.5 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
-            >
-              Interactive Systems{" "}
-              <span className="font-serif font-normal italic">Inspector</span>
-            </h2>
-            <p className="mt-1.5 max-w-3xl text-sm text-[#5E5C57]">
-              Select any of the five flagship builds to inspect source-verified
-              component graphs, inbound/outbound edge tracing, real module paths,
-              and explicit prototype or test-mode boundaries.
-            </p>
-          </div>
+          <SectionHeadingReveal
+            eyebrow="ENGINEERING CONTROL CENTRE · VERIFIED ARCHITECTURE INDEX"
+            headingId="control-centre-heading"
+            showRule
+            titleClassName="mt-1.5 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
+            title={
+              <>
+                Interactive Systems{" "}
+                <span className="font-serif font-normal italic">Inspector</span>
+              </>
+            }
+            subtitle="Select any of the five flagship builds to inspect source-verified component graphs, inbound/outbound edge tracing, real module paths, and explicit prototype or test-mode boundaries."
+          />
           <div className="inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#141413] bg-[#141413] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#C8F135]">
             <ShieldCheck className="h-3.5 w-3.5" />
             <span>Zero Invented Capabilities</span>
@@ -559,23 +560,31 @@ export function EngineeringControlCentre() {
               <div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
                   <span className="font-semibold text-[#A82E12]">
-                    SYSTEM {active.index}
+                    <TextScramble
+                      text={`SYSTEM ${active.index}`}
+                      trigger="change"
+                      durationMs={240}
+                    />
                   </span>
                   <span className="text-[#DAD6CC]">/</span>
-                  <span className="text-[#5E5C57]">{active.category}</span>
+                  <span className="text-[#5E5C57]">
+                    <TextMorph text={active.category} />
+                  </span>
                 </div>
                 <h3 className="mt-1 font-serif text-3xl font-normal text-[#141413]">
-                  {active.name}
+                  <TextMorph text={active.name} />
                 </h3>
                 <p className="mt-0.5 font-mono text-[11px] text-[#5E5C57]">
-                  {verifiedSpec?.sourceLabel ?? active.statusLabel}
+                  <TextMorph
+                    text={verifiedSpec?.sourceLabel ?? active.statusLabel}
+                  />
                 </p>
               </div>
               <StatusBadge kind={active.statusKind} size="sm" />
             </div>
 
             <p className="text-sm leading-relaxed text-[#141413]/85">
-              {active.summary}
+              <TextMorph text={active.summary} />
             </p>
 
             <div className="grid gap-3 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-4 text-xs sm:grid-cols-2">

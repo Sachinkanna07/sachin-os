@@ -9,7 +9,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import {
   ArrowUpRight,
   Box,
@@ -21,6 +21,12 @@ import {
 } from "lucide-react";
 import { flagshipProjects, type PortfolioProject } from "@/data/projects";
 import { StatusBadge } from "@/components/projects/StatusBadge";
+import { SpatialSystemsCube3D } from "@/components/playgrounds/SpatialSystemsCube3D";
+import {
+  TextMorph,
+  TextScramble,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
 
 interface Vec3 {
   x: number;
@@ -192,6 +198,8 @@ export function SpatialSystemsCanvas({
   );
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
+  const [viewMode, setViewMode] = useState<"cube" | "polyhedron">("cube");
+  const [cubeResetSignal, setCubeResetSignal] = useState<number>(0);
   const prefersReduced = usePrefersReducedMotion();
   const [paused, setPaused] = useState<boolean>(prefersReduced);
   const [isDraggingUI, setIsDraggingUI] = useState<boolean>(false);
@@ -491,7 +499,7 @@ export function SpatialSystemsCanvas({
 
     // Minimal corner HUD orientation telemetry (real projection angles, zero fake metrics)
     ctx.save();
-    ctx.fillStyle = "rgba(250, 248, 244, 0.45)";
+    ctx.fillStyle = "rgba(250, 248, 244, 0.72)";
     ctx.font = '500 9.5px "JetBrains Mono", ui-monospace, monospace';
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
@@ -597,8 +605,12 @@ export function SpatialSystemsCanvas({
     }
   }, [prefersReduced, stopLoop, startLoop, drawScene]);
 
-  // Setup ResizeObserver, IntersectionObserver, and visibility handler
+  // Setup ResizeObserver, IntersectionObserver, and visibility handler whenever Polyhedron view mounts
   useEffect(() => {
+    if (viewMode !== "polyhedron") {
+      stopLoop();
+      return;
+    }
     const stageEl = stageRef.current;
     const canvas = canvasRef.current;
     if (!stageEl || !canvas) return;
@@ -661,7 +673,7 @@ export function SpatialSystemsCanvas({
       io?.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [drawScene, startLoop, stopLoop]);
+  }, [drawScene, startLoop, stopLoop, viewMode]);
 
   const selectNode = useCallback(
     (idx: number) => {
@@ -819,13 +831,40 @@ export function SpatialSystemsCanvas({
             <span className="font-serif font-normal italic">Topology</span>
           </h2>
           <p className="mt-1 max-w-2xl text-xs text-[#5E5C57]">
-            Canvas 2D triangular bipyramid projecting all five flagship builds
-            in 3D space. Drag to orbit, click any node, or use the keyboard
-            index below to inspect role, stack, and honest scope.
+            Interactive CSS 3D spatial cube and Canvas 2D polyhedron mapping all
+            five flagship builds. Drag or use Arrow keys to orbit, click any
+            face or node below to inspect role, stack, and honest scope.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]">
+            <button
+              type="button"
+              aria-pressed={viewMode === "cube"}
+              onClick={() => setViewMode("cube")}
+              className={`min-h-[38px] px-3 py-1.5 transition-colors ${
+                viewMode === "cube"
+                  ? "bg-[#141413] text-[#FAF8F4]"
+                  : "text-[#141413]/80 hover:text-[#141413]"
+              }`}
+            >
+              CSS 3D Cube
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "polyhedron"}
+              onClick={() => setViewMode("polyhedron")}
+              className={`min-h-[38px] px-3 py-1.5 transition-colors ${
+                viewMode === "polyhedron"
+                  ? "bg-[#141413] text-[#FAF8F4]"
+                  : "text-[#141413]/80 hover:text-[#141413]"
+              }`}
+            >
+              Polyhedron
+            </button>
+          </div>
+
           <button
             type="button"
             aria-pressed={isOrbitPaused}
@@ -849,12 +888,21 @@ export function SpatialSystemsCanvas({
 
           <button
             type="button"
-            onClick={resetView}
+            onClick={() => {
+              if (viewMode === "cube") setCubeResetSignal((n) => n + 1);
+              else resetView();
+            }}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5E5C57] transition-colors hover:border-[#141413] hover:text-[#141413]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
           </button>
+
+          {prefersReduced && (
+            <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#595751]">
+              Reduced-motion active · auto-orbit locked
+            </span>
+          )}
         </div>
       </div>
 
@@ -862,30 +910,65 @@ export function SpatialSystemsCanvas({
         {/* Left: Dark Charcoal 3D-Projected Canvas Exhibition Plate */}
         <div className="min-w-0 lg:col-span-7">
           <div className="overflow-hidden rounded-sm border border-[#141413] bg-[#141413]">
-            <div ref={stageRef} className="relative w-full">
-              <canvas
-                ref={canvasRef}
-                role="img"
-                aria-label={`Interactive 3D polyhedron mapping five flagship systems: ${nodes
-                  .map((n) => `${n.project.index} ${n.project.name}`)
-                  .join(", ")}. Active node: ${activeProject.index} ${activeProject.name}.`}
-                onPointerDown={onPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
-                onPointerLeave={onPointerLeave}
-                className={`block w-full touch-none select-none ${
-                  isDraggingUI
-                    ? "cursor-grabbing"
-                    : hoverIndexUI !== null
-                      ? "cursor-pointer"
-                      : "cursor-grab"
-                }`}
+            {viewMode === "cube" ? (
+              <SpatialSystemsCube3D
+                nodes={nodes}
+                activeIndex={activeIndex}
+                isOrbitPaused={isOrbitPaused}
+                prefersReduced={prefersReduced}
+                resetSignal={cubeResetSignal}
+                onSelect={selectNode}
               />
-              <div className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF8F4]/55">
-                Drag to orbit · Click node
+            ) : (
+              <div ref={stageRef} className="relative w-full">
+                <canvas
+                  ref={canvasRef}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={`Interactive 3D polyhedron mapping five flagship systems: ${nodes
+                    .map((n) => `${n.project.index} ${n.project.name}`)
+                    .join(", ")}. Active node: ${activeProject.index} ${activeProject.name}. Use arrow keys or drag to orbit.`}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      targetAnglesRef.current = null;
+                      yawRef.current -= 0.25;
+                      drawScene();
+                    } else if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      targetAnglesRef.current = null;
+                      yawRef.current += 0.25;
+                      drawScene();
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      targetAnglesRef.current = null;
+                      pitchRef.current = Math.min(1.05, pitchRef.current + 0.2);
+                      drawScene();
+                    } else if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      targetAnglesRef.current = null;
+                      pitchRef.current = Math.max(-1.05, pitchRef.current - 0.2);
+                      drawScene();
+                    }
+                  }}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={onPointerMove}
+                  onPointerUp={onPointerUp}
+                  onPointerCancel={onPointerUp}
+                  onPointerLeave={onPointerLeave}
+                  className={`block w-full touch-none select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8F135] ${
+                    isDraggingUI
+                      ? "cursor-grabbing"
+                      : hoverIndexUI !== null
+                        ? "cursor-pointer"
+                        : "cursor-grab"
+                  }`}
+                />
+                <div className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF8F4]/55">
+                  Drag to orbit · Click node
+                </div>
               </div>
-            </div>
+            )}
 
             {/* Accessible Keyboard & Touch Node Index */}
             <div
@@ -910,7 +993,9 @@ export function SpatialSystemsCanvas({
                     <span className={isSelected ? "text-[#141413]" : "text-[#C8F135]"}>
                       {entry.project.index}
                     </span>
-                    <span>{entry.meta.shortLabel}</span>
+                    <VariableText active={isSelected} weightShift>
+                      {entry.meta.shortLabel}
+                    </VariableText>
                   </button>
                 );
               })}
@@ -921,19 +1006,21 @@ export function SpatialSystemsCanvas({
         {/* Right: Synchronized System Metadata Card */}
         <div className="flex min-w-0 flex-col lg:col-span-5">
           <div className="flex h-full flex-col justify-between rounded-sm border border-[#141413] bg-[#F6F3EC] p-5">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={activeProject.slug}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                className="flex h-full flex-col justify-between gap-5"
-              >
+            <motion.div
+              key={activeProject.slug}
+              initial={prefersReduced ? false : { opacity: 0.75, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: prefersReduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="flex h-full flex-col justify-between gap-5"
+            >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-                      NODE {activeProject.index} / 05
+                      <TextScramble
+                        text={`NODE ${activeProject.index} / 05`}
+                        trigger="change"
+                        durationMs={180}
+                      />
                     </span>
                     <StatusBadge
                       kind={activeProject.statusKind}
@@ -942,11 +1029,13 @@ export function SpatialSystemsCanvas({
                     />
                   </div>
 
-                  <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#141413]">
-                    {activeProject.name}
+                  <h3 className="mt-2 font-display text-2xl font-medium tracking-tight text-[#141413]">
+                    <VariableText active weightShift>
+                      <TextMorph text={activeProject.name} />
+                    </VariableText>
                   </h3>
                   <p className="mt-1 text-xs font-medium text-[#141413]/85">
-                    {activeMeta.role}
+                    <TextMorph text={activeMeta.role} />
                   </p>
 
                   {/* Stack Tags */}
@@ -1007,13 +1096,16 @@ export function SpatialSystemsCanvas({
                       rel="noopener noreferrer"
                       className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:border-[#141413]"
                     >
-                      <span>Live</span>
+                      <span>
+                        {activeProject.statusKind === "DEMO"
+                          ? "Interactive Demo"
+                          : "Live"}
+                      </span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   )}
                 </div>
               </motion.div>
-            </AnimatePresence>
           </div>
         </div>
       </div>
