@@ -10,14 +10,22 @@ export function buildMetadata({
   description?: string;
   path?: string;
 }): Metadata {
-  const fullTitle = title
-    ? `${title} — ${profile.brand}`
+  const brandSuffix = ` — ${profile.brand}`;
+  const bareTitle = title
+    ? title.endsWith(brandSuffix)
+      ? title.slice(0, -brandSuffix.length).trim()
+      : title.trim()
+    : undefined;
+
+  const fullTitle = bareTitle
+    ? `${bareTitle} — ${profile.brand}`
     : `${profile.brand} — ${profile.name} | ${profile.shortRole}`;
   const desc = description ?? profile.heroSubtitle;
-  const canonical = `${SITE_URL}${path === "/" ? "" : path}`;
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const canonical = `${SITE_URL}${normalizedPath === "/" ? "" : normalizedPath}`;
 
   return {
-    title: title ?? { absolute: fullTitle },
+    title: bareTitle ?? { absolute: fullTitle },
     description: desc,
     alternates: {
       canonical,

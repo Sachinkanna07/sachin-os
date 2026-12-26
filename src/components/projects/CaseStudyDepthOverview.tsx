@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { TechnicalDepth } from "@/data/projects";
+import { useSafeReducedMotion } from "@/components/motion/MotionPrimitives";
 import { VariableText } from "@/components/motion/TypographyPrimitives";
 
 export function CaseStudyDepthOverview({
@@ -11,18 +12,18 @@ export function CaseStudyDepthOverview({
   depthDescriptions: Record<TechnicalDepth, string>;
 }) {
   const [depth, setDepth] = useState<TechnicalDepth>("systems");
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
 
   return (
-    <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DAD6CC] pb-3.5">
-        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+    <div className="swiss-surface-paper p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#CBD2DF] pb-3.5">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
           Technical Depth Summary
         </span>
         <div
           role="group"
           aria-label="Select technical explanation depth"
-          className="inline-flex rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-0.5 font-mono text-[11px]"
+          className="inline-flex rounded border border-[#CBD2DF] bg-[#E8ECF2] p-0.5 font-mono text-[11px]"
         >
           {(
             [
@@ -38,10 +39,10 @@ export function CaseStudyDepthOverview({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setDepth(id)}
-                className={`relative rounded-sm px-3 py-1.5 transition-colors ${
+                className={`relative min-h-[34px] rounded px-3 py-1.5 transition-colors ${
                   selected
-                    ? "text-[#FAF8F4]"
-                    : "text-[#5E5C57] hover:text-[#141413]"
+                    ? "text-[#FFFFFF]"
+                    : "text-[#46505E] hover:text-[#0F141C]"
                 }`}
               >
                 {selected && (
@@ -51,7 +52,7 @@ export function CaseStudyDepthOverview({
                       duration: prefersReduced ? 0 : 0.2,
                       ease: [0.22, 1, 0.36, 1],
                     }}
-                    className="absolute inset-0 rounded-sm bg-[#141413]"
+                    className="absolute inset-0 rounded bg-[#0F141C]"
                     aria-hidden="true"
                   />
                 )}
@@ -69,13 +70,13 @@ export function CaseStudyDepthOverview({
       </div>
       <motion.p
         key={depth}
-        initial={prefersReduced ? false : { opacity: 0.68, y: 4 }}
+        initial={prefersReduced ? false : { opacity: 0.72, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{
-          duration: prefersReduced ? 0 : 0.22,
+          duration: prefersReduced ? 0 : 0.2,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="mt-4 max-w-3xl text-sm leading-relaxed text-[#141413]/90"
+        className="mt-4 max-w-3xl text-sm leading-relaxed text-[#0F141C]"
       >
         {depthDescriptions[depth]}
       </motion.p>

@@ -34,7 +34,7 @@ export const resumeTracks: ResumeTrack[] = [
     keyFocus: [
       "Single-column ATS layout with clickable GitHub, LinkedIn, LeetCode & email links",
       "Full-stack architecture, SQL schema design, transactional checkout & testing",
-      "Includes verified KPRIET B.E. CSE (8.20 CGPA) and Cybersecurity Internship (Training), VSecure Networks, Dec 2025 – Jan 2026",
+      "Includes KPRIET B.E. CSE (8.12 Sem I–III verified; 8.20 self-reported Sem 6) and Cybersecurity Internship (Training), VSecure Networks, Dec 2025 – Jan 2026",
     ],
   },
   {
@@ -77,7 +77,7 @@ export const resumeTracks: ResumeTrack[] = [
     ],
     highlightedProjects: [
       "Cybersecurity Internship (Training), VSecure Networks, Dec 2025 – Jan 2026 (Zabbix NOC, Seceon SOC, Kali Linux, OSINT)",
-      "AgentShield (Zero-Trust AI Agent Gateway, Policy Engine, Redaction & Audit)",
+      "AgentShield (Zero-Trust AI Agent Gateway, Policy Engine, Single-Use Approval Window & Pattern-Based Redaction)",
       "ContextOS (PatternSecretScanner Privacy Boundary & Terminal Sanitization)",
       "Giggle Gallery (Server-Side Authz, Webhook Signature & Header Hardening)",
     ],

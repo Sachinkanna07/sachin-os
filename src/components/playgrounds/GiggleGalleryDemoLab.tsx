@@ -33,7 +33,9 @@ const SAMPLE_ARTWORKS = [
   },
 ];
 
-export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: string } = {}) {
+export function GiggleGalleryDemoLab({
+  id = "giggle-gallery-lab",
+}: { id?: string } = {}) {
   const [roleView, setRoleView] = useState<"buyer" | "seller">("buyer");
   const [selectedArtId, setSelectedArtId] = useState("art-1");
   const [stockMap, setStockMap] = useState<Record<string, number>>({
@@ -102,7 +104,9 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
   const resetAll = () => {
     setStockMap({ "art-1": 1, "art-2": 2 });
     setHighestBid(5000);
-    setBidLog(["Auction scheduled: single-edition artwork reserved under row lock."]);
+    setBidLog([
+      "Auction scheduled: single-edition artwork reserved under row lock.",
+    ]);
     setCheckoutSteps([]);
     setSellerSteps([
       "Seller approved by admin -> ready to request scoped Vercel Blob upload intent.",
@@ -111,31 +115,31 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
 
   return (
     <div
-      id={id}
-      className="scroll-mt-24 rounded-sm border border-[#141413] bg-[#141413] p-5 text-[#FAF8F4] sm:p-7"
+      id={id || undefined}
+      className="swiss-plate-dark scroll-mt-24 rounded p-5 sm:p-7"
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#2E2D2A] pb-4">
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#273142] pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-            <span className="rounded-sm bg-[#C8F135] px-2 py-0.5 font-semibold uppercase tracking-wider text-[#141413]">
+            <span className="rounded bg-[#0047FF] px-2 py-0.5 font-semibold uppercase tracking-wider text-[#FFFFFF]">
               04 · Exhibition Plate · No Real Transactions
             </span>
             <Link
               href="/projects/giggle-gallery"
-              className="inline-flex items-center gap-1 text-[#E84A27] hover:underline"
+              className="inline-flex items-center gap-1 text-[#7AA2FF] hover:underline"
             >
               <span>Read Giggle Gallery Case Study</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
-          <h2 className="mt-2 font-sans text-2xl font-bold text-[#FAF8F4] sm:text-3xl">
+          <h2 className="mt-2 font-display text-2xl font-bold text-[#F3F5F8] sm:text-3xl">
             Giggle Gallery{" "}
-            <span className="font-serif font-normal italic">
+            <span className="font-serif font-normal italic swiss-italic-buffer">
               Marketplace Workflow
             </span>{" "}
             Demo
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-[#C9C6BE]">
+          <p className="mt-1 max-w-3xl text-sm text-[#B3BDCC]">
             Simulate buyer checkout idempotency, single-edition auction locks,
             and seller upload-intent moderation. Clearly separate from live
             Razorpay test-mode processing.
@@ -143,25 +147,27 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <div className="inline-flex rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-0.5">
+          <div className="inline-flex rounded border border-[#273142] bg-[#161D28] p-0.5">
             <button
               type="button"
+              aria-pressed={roleView === "buyer"}
               onClick={() => setRoleView("buyer")}
-              className={`rounded-sm px-3 py-1 font-mono text-xs transition-colors ${
+              className={`min-h-[34px] rounded px-3 py-1 font-mono text-xs transition-colors ${
                 roleView === "buyer"
-                  ? "bg-[#C8F135] font-semibold text-[#141413]"
-                  : "text-[#B5B2AA] hover:text-[#FAF8F4]"
+                  ? "bg-[#0047FF] font-semibold text-[#FFFFFF]"
+                  : "text-[#B3BDCC] hover:text-[#F3F5F8]"
               }`}
             >
               Buyer &amp; Auction Flow
             </button>
             <button
               type="button"
+              aria-pressed={roleView === "seller"}
               onClick={() => setRoleView("seller")}
-              className={`rounded-sm px-3 py-1 font-mono text-xs transition-colors ${
+              className={`min-h-[34px] rounded px-3 py-1 font-mono text-xs transition-colors ${
                 roleView === "seller"
-                  ? "bg-[#C8F135] font-semibold text-[#141413]"
-                  : "text-[#B5B2AA] hover:text-[#FAF8F4]"
+                  ? "bg-[#0047FF] font-semibold text-[#FFFFFF]"
+                  : "text-[#B3BDCC] hover:text-[#F3F5F8]"
               }`}
             >
               Seller &amp; Admin Flow
@@ -170,9 +176,9 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
           <button
             type="button"
             onClick={resetAll}
-            className="inline-flex min-h-[34px] items-center gap-1.5 rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] px-3 py-1.5 font-mono text-xs text-[#C9C6BE] transition-colors hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-[#273142] bg-[#161D28] px-3 py-1.5 font-mono text-xs text-[#B3BDCC] transition-colors hover:border-[#7AA2FF] hover:text-[#F3F5F8]"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset</span>
           </button>
         </div>
@@ -180,7 +186,6 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
 
       {roleView === "buyer" ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          {/* Artwork selector + real seeded art preview */}
           <div className="min-w-0 space-y-3 lg:col-span-5">
             <div className="grid grid-cols-2 gap-3">
               {SAMPLE_ARTWORKS.map((art) => {
@@ -190,17 +195,18 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
                   <button
                     key={art.id}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => {
                       setSelectedArtId(art.id);
                       setCheckoutSteps([]);
                     }}
-                    className={`rounded-sm border p-2.5 text-left transition-colors ${
+                    className={`rounded border p-2.5 text-left transition-colors ${
                       selected
-                        ? "border-[#C8F135] bg-[#1E1D1B]"
-                        : "border-[#2E2D2A] bg-[#191816] hover:border-[#5E5C57]"
+                        ? "border-[#7AA2FF] bg-[#161D28]"
+                        : "border-[#273142] bg-[#0F141C] hover:border-[#7AA2FF]/60"
                     }`}
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-sm border border-[#2E2D2A] bg-[#0F0F0E]">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded border border-[#273142] bg-[#0F141C]">
                       <Image
                         src={art.image}
                         alt={art.title}
@@ -209,12 +215,16 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
                         className="object-cover"
                       />
                     </div>
-                    <div className="mt-2 font-serif text-lg leading-tight text-[#FAF8F4]">
+                    <div className="mt-2 font-display text-base font-bold leading-tight text-[#F3F5F8]">
                       {art.title}
                     </div>
-                    <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#B5B2AA]">
+                    <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#B3BDCC]">
                       <span>₹{art.priceInr}</span>
-                      <span className={stock > 0 ? "text-[#C8F135]" : "text-[#E84A27]"}>
+                      <span
+                        className={
+                          stock > 0 ? "text-[#7AA2FF]" : "text-[#FF7A59]"
+                        }
+                      >
                         Stock: {stock}
                       </span>
                     </div>
@@ -224,16 +234,16 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
             </div>
           </div>
 
-          {/* Checkout + Auction simulation */}
           <div className="min-w-0 space-y-4 lg:col-span-7">
-            <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-4">
+            <div className="rounded border border-[#273142] bg-[#161D28] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                <span className="flex items-center gap-1.5 text-[#C8F135]">
-                  <ShoppingBag className="h-3.5 w-3.5" />
+                <span className="flex items-center gap-1.5 text-[#7AA2FF]">
+                  <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Idempotent Checkout Simulation ({activeArt.title})</span>
                 </span>
-                <span className="text-[#B5B2AA]">
-                  Remaining Stock: <strong className="text-[#FAF8F4]">{currentStock}</strong>
+                <span className="text-[#B3BDCC]">
+                  Remaining Stock:{" "}
+                  <strong className="text-[#F3F5F8]">{currentStock}</strong>
                 </span>
               </div>
 
@@ -241,21 +251,21 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
                 <button
                   type="button"
                   onClick={() => simulateCheckout(false)}
-                  className="rounded-sm border border-[#C8F135] bg-[#C8F135] px-3.5 py-2 font-mono text-xs font-semibold text-[#141413] transition-colors hover:bg-[#b8e222]"
+                  className="min-h-[38px] rounded border border-[#0047FF] bg-[#0047FF] px-3.5 py-2 font-mono text-xs font-semibold text-[#FFFFFF] transition-colors hover:border-[#7AA2FF]"
                 >
                   Simulate Checkout
                 </button>
                 <button
                   type="button"
                   onClick={() => simulateCheckout(true)}
-                  className="rounded-sm border border-[#4A4843] bg-[#141413] px-3.5 py-2 font-mono text-xs font-medium text-[#FAF8F4] transition-colors hover:border-[#C8F135]"
+                  className="min-h-[38px] rounded border border-[#273142] bg-[#0F141C] px-3.5 py-2 font-mono text-xs font-medium text-[#F3F5F8] transition-colors hover:border-[#7AA2FF]"
                 >
                   Simulate Checkout + Duplicate Webhook
                 </button>
               </div>
 
               {checkoutSteps.length > 0 && (
-                <ul className="mt-3 space-y-1.5 rounded-sm border border-[#2E2D2A] bg-[#141413] p-3 font-mono text-[11px] text-[#E6E3DC]">
+                <ul className="mt-3 space-y-1.5 rounded border border-[#273142] bg-[#0F141C] p-3 font-mono text-[11px] text-[#F3F5F8]">
                   {checkoutSteps.map((s) => (
                     <li key={s}>{s}</li>
                   ))}
@@ -263,21 +273,23 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
               )}
             </div>
 
-            <div className="rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-4">
+            <div className="rounded border border-[#273142] bg-[#161D28] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 font-mono text-xs text-[#FF8566]">
-                  <Gavel className="h-3.5 w-3.5" />
-                  <span>Single-Edition Auction · Current Bid: ₹{highestBid}</span>
+                <span className="flex items-center gap-1.5 font-mono text-xs text-[#FF7A59]">
+                  <Gavel className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    Single-Edition Auction · Current Bid: ₹{highestBid}
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={placeSimulatedBid}
-                  className="rounded-sm border border-[#B83214] bg-[#B83214] px-3 py-1 font-mono text-xs font-semibold text-[#FAF8F4] transition-colors hover:bg-[#A82E12]"
+                  className="min-h-[36px] rounded border border-[#C8320F] bg-[#C8320F] px-3 py-1 font-mono text-xs font-semibold text-[#FFFFFF] transition-colors hover:border-[#FF7A59]"
                 >
                   Place +₹500 Bid
                 </button>
               </div>
-              <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#C9C6BE]">
+              <ul className="mt-2.5 space-y-1 font-mono text-[11px] text-[#B3BDCC]">
                 {bidLog.map((entry, idx) => (
                   <li key={idx}>• {entry}</li>
                 ))}
@@ -286,24 +298,27 @@ export function GiggleGalleryDemoLab({ id = "giggle-gallery-lab" }: { id?: strin
           </div>
         </div>
       ) : (
-        <div className="mt-6 rounded-sm border border-[#2E2D2A] bg-[#1E1D1B] p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2E2D2A] pb-3">
-            <span className="flex items-center gap-2 font-mono text-xs text-[#C8F135]">
-              <UploadCloud className="h-4 w-4" />
+        <div className="mt-6 rounded border border-[#273142] bg-[#161D28] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#273142] pb-3">
+            <span className="flex items-center gap-2 font-mono text-xs text-[#7AA2FF]">
+              <UploadCloud className="h-4 w-4" aria-hidden="true" />
               <span>Seller Upload-Intent &amp; Admin Moderation Pipeline</span>
             </span>
             <button
               type="button"
               onClick={runSellerStep}
-              className="rounded-sm border border-[#C8F135] bg-[#C8F135] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#141413]"
+              className="min-h-[36px] rounded border border-[#0047FF] bg-[#0047FF] px-3.5 py-1.5 font-mono text-xs font-semibold text-[#FFFFFF]"
             >
               Simulate Upload &amp; Moderation Flow
             </button>
           </div>
-          <ul className="mt-4 space-y-2.5 font-mono text-xs text-[#E6E3DC]">
+          <ul className="mt-4 space-y-2.5 font-mono text-xs text-[#F3F5F8]">
             {sellerSteps.map((s) => (
               <li key={s} className="flex items-start gap-2">
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C8F135]" />
+                <CheckCircle2
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7AA2FF]"
+                  aria-hidden="true"
+                />
                 <span>{s}</span>
               </li>
             ))}

@@ -78,7 +78,7 @@ export default async function ProjectCaseStudyPage({
     : null;
 
   return (
-    <article className="mx-auto max-w-5xl space-y-12 px-4 py-12 sm:px-6 sm:py-16">
+    <article className="mx-auto max-w-[1180px] space-y-12 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
       {softwareSchema && (
         <script
           type="application/ld+json"
@@ -92,18 +92,18 @@ export default async function ProjectCaseStudyPage({
       <div>
         <Link
           href="/projects"
-          className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-[#5E5C57] transition-colors hover:text-[#A82E12]"
+          className="inline-flex min-h-[36px] items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#0035C5] transition-colors hover:text-[#0F141C]"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Project Explorer (11)</span>
         </Link>
 
         <SectionReveal variant="clip">
-          <header className="mt-6 border-b border-[#141413] pb-8">
+          <header className="mt-5 border-b border-[#0F141C] pb-8">
             <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs">
-              <span className="font-semibold text-[#A82E12]">
+              <span className="font-semibold text-[#0035C5]">
                 <TextScramble
-                  text={`SYSTEM ${project.index} · ${project.category}`}
+                  text={`SYSTEM ${project.index} // ${project.category}`}
                   trigger="mount"
                   durationMs={340}
                 />
@@ -113,48 +113,48 @@ export default async function ProjectCaseStudyPage({
                 label={project.slug === "kish" ? "DEMO" : undefined}
                 size="sm"
               />
-              <span className="text-[#5E5C57]">
+              <span className="text-[#46505E]">
                 {project.statusLabel} · {project.period}
               </span>
             </div>
 
-            <div className="mt-3 font-serif text-5xl font-normal leading-[1.05] text-[#141413] sm:text-6xl">
+            <div className="mt-3 font-display text-4xl font-bold leading-[1.02] tracking-[-0.03em] text-[#0F141C] sm:text-5xl lg:text-6xl">
               <CaseStudyTitleReveal slug={project.slug} name={project.name} />
             </div>
 
-          <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#5E5C57] sm:text-lg">
-            {project.summary}
-          </p>
+            <p className="mt-4 max-w-3xl text-base leading-relaxed text-[#46505E] sm:text-lg">
+              {project.summary}
+            </p>
 
-          <div className="mt-6 grid gap-4 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 text-sm sm:grid-cols-2">
-            <div>
-              <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5E5C57]">
-                Problem
-              </span>
-              <p className="mt-1.5 leading-relaxed text-[#141413]/90">
-                {project.problemLine}
-              </p>
+            <div className="mt-6 grid gap-4 rounded border border-[#CBD2DF] bg-[#FFFFFF] p-5 text-sm sm:grid-cols-2">
+              <div>
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#46505E]">
+                  Problem
+                </span>
+                <p className="mt-1.5 leading-relaxed text-[#0F141C]">
+                  {project.problemLine}
+                </p>
+              </div>
+              <div className="border-t border-[#CBD2DF] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
+                  What Was Built
+                </span>
+                <p className="mt-1.5 leading-relaxed text-[#0F141C]">
+                  {project.builtLine}
+                </p>
+              </div>
             </div>
-            <div className="border-t border-[#DAD6CC] pt-4 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0">
-              <span className="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-                What Was Built
-              </span>
-              <p className="mt-1.5 leading-relaxed text-[#141413]/90">
-                {project.builtLine}
-              </p>
-            </div>
-          </div>
 
-          <div className="mt-5 flex flex-wrap gap-2">
-            {project.stack.map((tech) => (
-              <span
-                key={tech}
-                className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2.5 py-1 font-mono text-xs text-[#141413]"
-              >
-                {tech}
-              </span>
-            ))}
-          </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded border border-[#CBD2DF] bg-[#E8ECF2] px-2.5 py-1 font-mono text-xs font-medium text-[#0F141C]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
 
             <ProjectActionBar
               project={project}
@@ -178,30 +178,30 @@ export default async function ProjectCaseStudyPage({
       )}
 
       {/* 01 Overview, 02 Problem, 03 Solution */}
-      <div className="grid gap-px border border-[#DAD6CC] bg-[#DAD6CC] md:grid-cols-3">
-        <section className="bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+      <div className="grid gap-px overflow-hidden rounded border border-[#CBD2DF] bg-[#CBD2DF] md:grid-cols-3">
+        <section className="bg-[#FFFFFF] p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             01 — Introduction
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#141413]/85">
+          <p className="mt-3 text-sm leading-relaxed text-[#0F141C]">
             {cs.overview}
           </p>
         </section>
 
-        <section className="bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+        <section className="bg-[#FFFFFF] p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             02 — Problem
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#141413]/85">
+          <p className="mt-3 text-sm leading-relaxed text-[#0F141C]">
             {cs.problem}
           </p>
         </section>
 
-        <section className="bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+        <section className="bg-[#FFFFFF] p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             03 — Solution
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#141413]/85">
+          <p className="mt-3 text-sm leading-relaxed text-[#0F141C]">
             {cs.solution}
           </p>
         </section>
@@ -210,10 +210,10 @@ export default async function ProjectCaseStudyPage({
       {/* 04 Architecture & Data Flow */}
       <section className="space-y-5">
         <MaskedTextReveal trigger="inView" durationMs={360} yPx={8}>
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
-            04 — Architecture &amp; Data Flow
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0035C5]">
+            04 — Architecture &amp; Signal Flow
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#5E5C57]">
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#46505E]">
             {cs.architectureSummary}
           </p>
         </MaskedTextReveal>
@@ -225,15 +225,15 @@ export default async function ProjectCaseStudyPage({
           dataFlow={cs.dataFlow}
         />
 
-        <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-5">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#141413]">
+        <div className="swiss-surface-tray p-5">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0F141C]">
             End-to-End Data Movement
           </p>
-          <ol className="mt-3 grid gap-2 font-mono text-xs text-[#141413]/85 sm:grid-cols-2">
+          <ol className="mt-3 grid gap-2 font-mono text-xs text-[#0F141C] sm:grid-cols-2">
             {cs.dataFlow.map((step) => (
               <li
                 key={step}
-                className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2.5"
+                className="rounded border border-[#CBD2DF] bg-[#FFFFFF] px-3.5 py-2.5"
               >
                 {step}
               </li>
@@ -245,24 +245,24 @@ export default async function ProjectCaseStudyPage({
       {/* Dual-Mode Exhibition Plate Gallery */}
       {project.screenshots && project.screenshots.length > 0 && (
         <section
-          className={`space-y-5 rounded-sm border p-6 sm:p-8 ${
+          className={`space-y-5 rounded border p-6 sm:p-8 ${
             useDarkPlate
-              ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-              : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413]"
+              ? "border-[#273142] bg-[#0F141C] text-[#F3F5F8]"
+              : "border-[#CBD2DF] bg-[#FFFFFF] text-[#0F141C]"
           }`}
         >
           <MaskedTextReveal trigger="inView" durationMs={340} yPx={6}>
-            <div className="flex flex-wrap items-end justify-between gap-2 border-b pb-3 border-current/15">
+            <div className="flex flex-wrap items-end justify-between gap-2 border-b border-current/15 pb-3">
               <h2
                 className={`font-mono text-[11px] font-semibold uppercase tracking-[0.2em] ${
-                  useDarkPlate ? "text-[#C8F135]" : "text-[#A82E12]"
+                  useDarkPlate ? "text-[#7AA2FF]" : "text-[#0035C5]"
                 }`}
               >
                 Exhibition Plate — Verified Screenshots &amp; Assets
               </h2>
               <span
                 className={`font-mono text-[10px] uppercase tracking-wider ${
-                  useDarkPlate ? "text-[#B5B2AA]" : "text-[#5E5C57]"
+                  useDarkPlate ? "text-[#B3BDCC]" : "text-[#46505E]"
                 }`}
               >
                 {project.screenshots.length}{" "}
@@ -275,17 +275,17 @@ export default async function ProjectCaseStudyPage({
             {project.screenshots.map((shot, idx) => (
               <figure
                 key={shot.src}
-                className={`overflow-hidden rounded-sm border p-3 ${
+                className={`overflow-hidden rounded border p-3 ${
                   useDarkPlate
-                    ? "border-[#2E2D2A] bg-[#1E1D1B]"
-                    : "border-[#DAD6CC] bg-[#EFECE3]"
+                    ? "border-[#273142] bg-[#161D28]"
+                    : "border-[#CBD2DF] bg-[#E8ECF2]"
                 }`}
               >
                 <div
-                  className={`relative aspect-[4/3] w-full overflow-hidden rounded-sm border ${
+                  className={`relative aspect-[4/3] w-full overflow-hidden rounded border ${
                     useDarkPlate
-                      ? "border-[#2E2D2A] bg-[#0F0F0E]"
-                      : "border-[#DAD6CC] bg-[#FAF8F4]"
+                      ? "border-[#273142] bg-[#0F141C]"
+                      : "border-[#CBD2DF] bg-[#FFFFFF]"
                   }`}
                 >
                   {!film && idx === 0 ? (
@@ -310,7 +310,7 @@ export default async function ProjectCaseStudyPage({
                 </div>
                 <figcaption
                   className={`mt-2.5 font-mono text-[11px] leading-relaxed ${
-                    useDarkPlate ? "text-[#C9C6BE]" : "text-[#5E5C57]"
+                    useDarkPlate ? "text-[#B3BDCC]" : "text-[#46505E]"
                   }`}
                 >
                   {shot.caption}
@@ -323,22 +323,19 @@ export default async function ProjectCaseStudyPage({
 
       {/* 05 Technology */}
       <section className="space-y-4">
-        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0035C5]">
           05 — Technology Stack &amp; Rationale
         </h2>
         <div className="grid gap-4 md:grid-cols-2">
           {cs.technologyDetails.map((t) => (
-            <div
-              key={t.area}
-              className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5"
-            >
-              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#A82E12]">
+            <div key={t.area} className="swiss-surface-paper p-5">
+              <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0035C5]">
                 {t.area}
               </div>
-              <div className="mt-1 font-sans text-sm font-bold text-[#141413]">
+              <div className="mt-1 font-display text-sm font-bold text-[#0F141C]">
                 {t.stack}
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#5E5C57]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#46505E]">
                 {t.rationale}
               </p>
             </div>
@@ -348,28 +345,28 @@ export default async function ProjectCaseStudyPage({
 
       {/* 06 Implemented Features & 07 Engineering Decisions */}
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+        <section className="swiss-surface-paper p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             06 — Implemented Features
           </h2>
-          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#141413]/85">
+          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#0F141C]">
             {cs.keyFeatures.map((f) => (
               <li key={f} className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#E84A27]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#0047FF]" />
                 <span>{f}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+        <section className="swiss-surface-paper p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             07 — Engineering Decisions
           </h2>
-          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#141413]/85">
+          <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#0F141C]">
             {cs.myImplementation.map((m) => (
               <li key={m} className="flex items-start gap-2.5">
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#141413]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#0F141C]" />
                 <span>{m}</span>
               </li>
             ))}
@@ -379,20 +376,20 @@ export default async function ProjectCaseStudyPage({
 
       {/* 08 Technical Challenges & 09 Trade-Offs */}
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="space-y-3 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+        <section className="swiss-surface-paper space-y-3 p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             08 — Technical Challenges
           </h2>
           <div className="space-y-3">
             {cs.challenges.map((c) => (
               <div
                 key={c.challenge}
-                className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4"
+                className="rounded border border-[#CBD2DF] bg-[#E8ECF2] p-4"
               >
-                <h3 className="font-sans text-sm font-bold text-[#141413]">
+                <h3 className="font-display text-sm font-bold text-[#0F141C]">
                   {c.challenge}
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#5E5C57]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#46505E]">
                   {c.resolution}
                 </p>
               </div>
@@ -400,15 +397,15 @@ export default async function ProjectCaseStudyPage({
           </div>
         </section>
 
-        <section className="space-y-3 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#141413]">
+        <section className="swiss-surface-paper space-y-3 p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0F141C]">
             09 — Architectural Trade-Offs
           </h2>
-          <ul className="space-y-2.5 text-xs leading-relaxed text-[#141413]/85">
+          <ul className="space-y-2.5 text-xs leading-relaxed text-[#0F141C]">
             {cs.tradeOffs.map((t) => (
               <li
                 key={t}
-                className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-3.5"
+                className="rounded border border-[#CBD2DF] bg-[#E8ECF2] p-3.5"
               >
                 {t}
               </li>
@@ -419,28 +416,28 @@ export default async function ProjectCaseStudyPage({
 
       {/* 10 Testing & Results + 11 Limitations & Future Improvements */}
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="rounded-sm border border-[#141413] bg-[#141413] p-6 text-[#FAF8F4]">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C8F135]">
+        <section className="rounded border border-[#273142] bg-[#0F141C] p-6 text-[#F3F5F8]">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7AA2FF]">
             10 — Testing &amp; Verified Results
           </h2>
-          <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#E6E3DC]">
+          <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#F3F5F8]/90">
             {cs.testingAndResults.map((r) => (
               <li key={r} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#C8F135]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#7AA2FF]" />
                 <span>{r}</span>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-6">
-          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-            11 — Limitations &amp; Future Improvements
+        <section className="swiss-surface-paper p-6">
+          <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#C8320F]">
+            11 — Limitations &amp; Scope Boundaries
           </h2>
-          <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#5E5C57]">
+          <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#46505E]">
             {cs.limitationsAndNextSteps.map((l) => (
               <li key={l} className="flex items-start gap-2">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#E84A27]" />
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#C8320F]" />
                 <span>{l}</span>
               </li>
             ))}
@@ -449,11 +446,11 @@ export default async function ProjectCaseStudyPage({
       </div>
 
       {/* 12 Repository, Demo & Playground Lab Links */}
-      <section className="rounded-sm border border-[#141413] bg-[#EFECE3] p-6">
-        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#141413]">
+      <section className="swiss-surface-tray p-6">
+        <h2 className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0F141C]">
           12 — Repository, Demo &amp; Engineering Playground
         </h2>
-        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#5E5C57]">
+        <p className="mt-2 max-w-3xl text-xs leading-relaxed text-[#46505E]">
           {project.caveat}
         </p>
         <ProjectActionBar

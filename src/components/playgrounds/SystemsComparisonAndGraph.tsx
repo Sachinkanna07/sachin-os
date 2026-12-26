@@ -21,7 +21,7 @@ const SpatialSystemsCanvas = dynamic(
 
 function SpatialCanvasSkeleton() {
   return (
-    <div className="flex min-h-[620px] items-center justify-center rounded-sm border border-[#141413] bg-[#FAF8F4] p-6 font-mono text-xs text-[#5E5C57]">
+    <div className="flex min-h-[620px] items-center justify-center rounded border border-[#CBD2DF] bg-[#FFFFFF] p-6 font-mono text-xs text-[#46505E]">
       Loading Interactive 3D Systems Topology...
     </div>
   );
@@ -53,7 +53,11 @@ function ViewportSpatialCanvas() {
 
   return (
     <div ref={hostRef}>
-      {mounted ? <SpatialSystemsCanvas useHashAnchors /> : <SpatialCanvasSkeleton />}
+      {mounted ? (
+        <SpatialSystemsCanvas useHashAnchors />
+      ) : (
+        <SpatialCanvasSkeleton />
+      )}
     </div>
   );
 }
@@ -98,7 +102,7 @@ const SYSTEM_MATRIX_META: Record<string, SystemMatrixMeta> = {
   agentshield: {
     persistence: "PostgreSQL + Prisma audit trail (mock tool handlers)",
     boundary:
-      "Proxy interceptor + deterministic rules > Gemini advisory + single-use approval window + PII/secret redactor",
+      "Proxy interceptor + deterministic rules > Gemini advisory + single-use approval window + pattern-based redaction (known limits)",
     entrypoints:
       "Proxy interceptor, deterministic rule evaluator, advisory scan & audit redactor (private source)",
     runtimeScope: "Prototype · mock tools",
@@ -137,16 +141,18 @@ export function SystemsComparisonAndGraph() {
       <ViewportSpatialCanvas />
 
       {/* Flagship Comparison Matrix */}
-      <section className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
-          <Table2 className="h-4 w-4" />
+      <section className="swiss-surface-paper p-5 sm:p-7">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0035C5]">
+          <Table2 className="h-4 w-4" aria-hidden="true" />
           <span>FLAGSHIP SYSTEM COMPARISON</span>
         </div>
-        <h2 className="mt-1.5 font-sans text-2xl font-bold text-[#141413]">
+        <h2 className="mt-1.5 font-display text-2xl font-bold text-[#0F141C]">
           Architecture &amp; Scope{" "}
-          <span className="font-serif font-normal italic">Matrix</span>
+          <span className="font-serif font-normal italic swiss-italic-buffer">
+            Matrix
+          </span>
         </h2>
-        <p className="mt-1 max-w-3xl text-xs text-[#5E5C57]">
+        <p className="mt-1 max-w-3xl text-xs text-[#46505E]">
           Side-by-side breakdown of verified persistence engines, trust
           boundaries, key source entrypoints, and explicit runtime scope across
           all five flagship systems.
@@ -159,17 +165,17 @@ export function SystemsComparisonAndGraph() {
             return (
               <article
                 key={p.slug}
-                className="space-y-3 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4"
+                className="space-y-3 rounded border border-[#CBD2DF] bg-[#F3F5F8] p-4"
               >
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#DAD6CC] pb-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#CBD2DF] pb-2.5">
                   <div>
                     <Link
                       href={`/projects/${p.slug}`}
-                      className="font-sans text-base font-bold text-[#141413] transition-colors hover:text-[#A82E12]"
+                      className="font-display text-base font-bold text-[#0F141C] transition-colors hover:text-[#0035C5]"
                     >
                       {p.index} {p.name}
                     </Link>
-                    <p className="font-sans text-[11px] text-[#5E5C57]">
+                    <p className="font-sans text-[11px] text-[#46505E]">
                       {p.category}
                     </p>
                   </div>
@@ -179,7 +185,7 @@ export function SystemsComparisonAndGraph() {
                       label={p.slug === "kish" ? "DEMO" : undefined}
                       size="xs"
                     />
-                    <span className="font-mono text-[10px] font-medium text-[#A82E12]">
+                    <span className="font-mono text-[10px] font-medium text-[#0035C5]">
                       {meta?.runtimeScope ?? p.statusLabel}
                     </span>
                   </div>
@@ -187,32 +193,32 @@ export function SystemsComparisonAndGraph() {
 
                 <dl className="space-y-2 text-xs">
                   <div>
-                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#46505E]">
                       Persistence
                     </dt>
-                    <dd className="mt-0.5 font-mono text-[11px] text-[#141413]">
+                    <dd className="mt-0.5 font-mono text-[11px] text-[#0F141C]">
                       {meta?.persistence ?? "Browser Demo State"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#46505E]">
                       Trust / Security Boundary
                     </dt>
-                    <dd className="mt-0.5 leading-relaxed text-[#5E5C57]">
+                    <dd className="mt-0.5 leading-relaxed text-[#46505E]">
                       {meta?.boundary ?? "Scoped runtime boundary"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#46505E]">
                       Key Entrypoints
                     </dt>
-                    <dd className="mt-0.5 font-mono text-[10px] text-[#5E5C57]">
+                    <dd className="mt-0.5 font-mono text-[10px] text-[#46505E]">
                       {meta?.entrypoints ?? "—"}
                     </dd>
                   </div>
                 </dl>
 
-                <div className="border-t border-[#DAD6CC] pt-2.5">
+                <div className="border-t border-[#CBD2DF] pt-2.5">
                   <ProjectActionBar
                     project={p}
                     variant="compact"
@@ -230,11 +236,11 @@ export function SystemsComparisonAndGraph() {
           tabIndex={0}
           role="region"
           aria-label="Flagship system architecture and scope comparison table"
-          className="mt-5 hidden overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] md:block"
+          className="mt-5 hidden overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF] md:block"
         >
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#141413] font-mono text-[11px] uppercase tracking-wider text-[#141413]">
+              <tr className="border-b border-[#0F141C] font-mono text-[11px] uppercase tracking-wider text-[#0F141C]">
                 <th className="py-3 pr-4">System</th>
                 <th className="py-3 pr-4">Status &amp; Scope</th>
                 <th className="py-3 pr-4">Persistence</th>
@@ -243,19 +249,19 @@ export function SystemsComparisonAndGraph() {
                 <th className="py-3">Source &amp; Demo</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#DAD6CC] text-[#141413]/85">
+            <tbody className="divide-y divide-[#CBD2DF] text-[#0F141C]">
               {flagshipProjects.map((p) => {
                 const meta = SYSTEM_MATRIX_META[p.slug];
                 return (
-                  <tr key={p.slug} className="align-top hover:bg-[#EFECE3]/60">
-                    <td className="py-3.5 pr-4 font-sans text-sm font-bold text-[#141413]">
+                  <tr key={p.slug} className="align-top hover:bg-[#E8ECF2]/70">
+                    <td className="py-3.5 pr-4 font-display text-sm font-bold text-[#0F141C]">
                       <Link
                         href={`/projects/${p.slug}`}
-                        className="transition-colors hover:text-[#A82E12]"
+                        className="transition-colors hover:text-[#0035C5]"
                       >
                         {p.index} {p.name}
                       </Link>
-                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-[#5E5C57]">
+                      <span className="mt-0.5 block font-sans text-[11px] font-normal text-[#46505E]">
                         {p.category}
                       </span>
                     </td>
@@ -266,18 +272,18 @@ export function SystemsComparisonAndGraph() {
                           label={p.slug === "kish" ? "DEMO" : undefined}
                           size="xs"
                         />
-                        <span className="font-mono text-[10px] text-[#A82E12]">
+                        <span className="font-mono text-[10px] text-[#0035C5]">
                           {meta?.runtimeScope ?? p.statusLabel}
                         </span>
                       </div>
                     </td>
-                    <td className="max-w-[180px] py-3.5 pr-4 font-mono text-[11px] leading-relaxed text-[#141413]">
+                    <td className="max-w-[180px] py-3.5 pr-4 font-mono text-[11px] leading-relaxed text-[#0F141C]">
                       {meta?.persistence ?? "Browser Demo State"}
                     </td>
-                    <td className="max-w-[230px] py-3.5 pr-4 leading-relaxed text-[#5E5C57]">
+                    <td className="max-w-[230px] py-3.5 pr-4 leading-relaxed text-[#46505E]">
                       {meta?.boundary ?? "Scoped runtime boundary"}
                     </td>
-                    <td className="max-w-[190px] py-3.5 pr-4 font-mono text-[10px] leading-relaxed text-[#5E5C57]">
+                    <td className="max-w-[190px] py-3.5 pr-4 font-mono text-[10px] leading-relaxed text-[#46505E]">
                       {meta?.entrypoints ?? "—"}
                     </td>
                     <td className="py-3.5">
@@ -297,26 +303,28 @@ export function SystemsComparisonAndGraph() {
       </section>
 
       {/* Interactive Technology Dependency Constellation & Graph */}
-      <section className="rounded-sm border border-[#141413] bg-[#FAF8F4] p-5 sm:p-7">
-        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A82E12]">
-          <GitBranch className="h-4 w-4" />
+      <section className="swiss-surface-paper p-5 sm:p-7">
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#0035C5]">
+          <GitBranch className="h-4 w-4" aria-hidden="true" />
           <span>PROJECT DEPENDENCY &amp; STACK CONSTELLATION</span>
         </div>
-        <h2 className="mt-1.5 font-sans text-2xl font-bold text-[#141413]">
+        <h2 className="mt-1.5 font-display text-2xl font-bold text-[#0F141C]">
           Explore Projects by{" "}
-          <span className="font-serif font-normal italic">Shared Stack</span>
+          <span className="font-serif font-normal italic swiss-italic-buffer">
+            Shared Stack
+          </span>
         </h2>
-        <p className="mt-1 text-xs text-[#5E5C57]">
+        <p className="mt-1 text-xs text-[#46505E]">
           Select any language, database, or protocol node to trace verified
           stack usage across all 11 documented builds.
         </p>
 
-        {/* Dark Charcoal Exhibition SVG Bipartite Constellation */}
+        {/* Deep Slate Graphite SVG Bipartite Constellation */}
         <div
           tabIndex={0}
           role="region"
           aria-label="Project dependency graph scroll region"
-          className="mt-5 overflow-x-auto rounded-sm border border-[#141413] bg-[#141413] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+          className="mt-5 overflow-x-auto rounded border border-[#273142] bg-[#0F141C] p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF]"
         >
           <svg
             viewBox="0 0 740 184"
@@ -335,9 +343,9 @@ export function SystemsComparisonAndGraph() {
                   key={`edge-${project.slug}`}
                   d={`M 370 50 C 370 92, ${targetX} 86, ${targetX} ${targetY - 18}`}
                   fill="none"
-                  stroke="#E84A27"
+                  stroke="#7AA2FF"
                   strokeWidth="1.8"
-                  strokeOpacity="0.85"
+                  strokeOpacity="0.9"
                   className="svg-flow-line"
                 />
               );
@@ -349,16 +357,16 @@ export function SystemsComparisonAndGraph() {
               y="14"
               width="160"
               height="38"
-              rx="2"
-              fill="#C8F135"
-              stroke="#FAF8F4"
-              strokeWidth="1"
+              rx="4"
+              fill="#0047FF"
+              stroke="#7AA2FF"
+              strokeWidth="1.2"
             />
             <text
               x="370"
               y="37"
               textAnchor="middle"
-              fill="#141413"
+              fill="#FFFFFF"
               fontSize="12"
               fontWeight="700"
               fontFamily="monospace"
@@ -382,16 +390,16 @@ export function SystemsComparisonAndGraph() {
                     y="120"
                     width="112"
                     height="46"
-                    rx="2"
-                    fill="#1E1D1B"
-                    stroke={project.isFlagship ? "#E84A27" : "#4A4843"}
+                    rx="4"
+                    fill="#161D28"
+                    stroke={project.isFlagship ? "#7AA2FF" : "#273142"}
                     strokeWidth="1.4"
                   />
                   <text
                     x={cx}
                     y="137"
                     textAnchor="middle"
-                    fill={project.isFlagship ? "#C8F135" : "#B5B2AA"}
+                    fill={project.isFlagship ? "#7AA2FF" : "#B3BDCC"}
                     fontSize="9"
                     fontFamily="monospace"
                   >
@@ -401,7 +409,7 @@ export function SystemsComparisonAndGraph() {
                     x={cx}
                     y="154"
                     textAnchor="middle"
-                    fill="#FAF8F4"
+                    fill="#F3F5F8"
                     fontSize="10"
                     fontWeight="600"
                     fontFamily="sans-serif"
@@ -426,10 +434,10 @@ export function SystemsComparisonAndGraph() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSelectedTech(tech)}
-                className={`rounded-sm border px-3 py-1.5 font-mono text-xs transition-colors ${
+                className={`min-h-[36px] rounded border px-3 py-1.5 font-mono text-xs transition-colors ${
                   active
-                    ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                    : "border-[#DAD6CC] bg-[#F6F3EC] text-[#5E5C57] hover:border-[#141413] hover:text-[#141413]"
+                    ? "border-[#0047FF] bg-[#0047FF] text-[#FFFFFF]"
+                    : "border-[#CBD2DF] bg-[#F3F5F8] text-[#46505E] hover:border-[#0F141C] hover:text-[#0F141C]"
                 }`}
               >
                 {tech} ({count})
@@ -442,11 +450,11 @@ export function SystemsComparisonAndGraph() {
           {connectedProjects.map((project) => (
             <article
               key={project.slug}
-              className="flex flex-col justify-between rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-4 transition-colors hover:border-[#141413]"
+              className="flex flex-col justify-between rounded border border-[#CBD2DF] bg-[#F3F5F8] p-4 transition-colors hover:border-[#0047FF]"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                  <span className="font-semibold text-[#A82E12]">
+                  <span className="font-semibold text-[#0035C5]">
                     {project.index} ·{" "}
                     {project.isFlagship ? "FLAGSHIP" : "ARCHIVE"}
                   </span>
@@ -456,25 +464,25 @@ export function SystemsComparisonAndGraph() {
                     size="xs"
                   />
                 </div>
-                <div className="mt-1.5 font-sans text-base font-bold text-[#141413]">
+                <div className="mt-1.5 font-display text-base font-bold text-[#0F141C]">
                   <Link
                     href={`/projects/${project.slug}`}
-                    className="transition-colors hover:text-[#A82E12]"
+                    className="transition-colors hover:text-[#0035C5]"
                   >
                     {project.name}
                   </Link>
                 </div>
-                <p className="mt-0.5 font-mono text-[11px] text-[#5E5C57]">
+                <p className="mt-0.5 font-mono text-[11px] text-[#46505E]">
                   {project.category}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {project.stack.map((s) => (
                     <span
                       key={s}
-                      className={`rounded-sm border px-1.5 py-0.5 font-mono text-[10px] ${
+                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
                         s.toLowerCase().includes(selectedTech.toLowerCase())
-                          ? "border-[#A82E12] bg-[#E84A27]/10 font-semibold text-[#A82E12]"
-                          : "border-[#DAD6CC] bg-[#FAF8F4] text-[#5E5C57]"
+                          ? "border-[#0047FF] bg-[#0047FF] font-semibold text-[#FFFFFF]"
+                          : "border-[#CBD2DF] bg-[#FFFFFF] text-[#46505E]"
                       }`}
                     >
                       {s}
@@ -482,7 +490,7 @@ export function SystemsComparisonAndGraph() {
                   ))}
                 </div>
               </div>
-              <div className="mt-4 border-t border-[#DAD6CC] pt-3">
+              <div className="mt-4 border-t border-[#CBD2DF] pt-3">
                 <ProjectActionBar
                   project={project}
                   variant="compact"

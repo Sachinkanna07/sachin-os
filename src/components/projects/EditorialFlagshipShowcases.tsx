@@ -2,8 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition, useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import {
+  ViewTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { AnimatePresence, m } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -24,6 +30,7 @@ import {
 } from "lucide-react";
 import { flagshipProjects, type PortfolioProject } from "@/data/projects";
 import { getFilmBySlug, type ProjectFilm } from "@/data/films";
+import { useSafeReducedMotion } from "@/components/motion/MotionPrimitives";
 import {
   SectionHeadingReveal,
   TextHoverLink,
@@ -31,6 +38,8 @@ import {
 } from "@/components/motion/TypographyPrimitives";
 
 let gsapRegistered = false;
+
+const SWISS_EASE = [0.22, 1, 0.36, 1] as const;
 
 const CHAPTERS = [
   { index: "01", slug: "giggle-gallery", shortName: "Giggle Gallery" },
@@ -41,7 +50,7 @@ const CHAPTERS = [
 ] as const;
 
 /* -------------------------------------------------------------------------- *
- * Lazy Hover-to-Play Film Preview Helpers (0 bytes fetched on initial load)
+ * Lazy Hover-to-Play Film Preview Helpers (preload="none" until triggered)
  * -------------------------------------------------------------------------- */
 function formatClipDuration(seconds: number): string {
   const rounded = Math.max(0, Math.round(seconds));
@@ -55,13 +64,14 @@ function useLazyFilmPreview(
   visibilityRef: React.RefObject<HTMLElement | null>
 ) {
   const film = getFilmBySlug(slug);
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [inView, setInView] = useState(true);
 
   useEffect(() => {
+    if (!(hovered || focused || pinned)) return;
     const el = visibilityRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
@@ -78,7 +88,7 @@ function useLazyFilmPreview(
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [visibilityRef]);
+  }, [visibilityRef, hovered, focused, pinned]);
 
   const isActive =
     Boolean(film) && !prefersReduced && inView && (hovered || focused || pinned);
@@ -94,9 +104,13 @@ function useLazyFilmPreview(
     },
     onFocus: (e: React.FocusEvent<HTMLElement>) => {
       if (prefersReduced) return;
-      if ((e.target as HTMLElement | null)?.closest("[data-preview-toggle]")) return;
+      if ((e.target as HTMLElement | null)?.closest("[data-preview-toggle]"))
+        return;
       try {
-        if (e.currentTarget.matches(":focus-visible") || e.target.matches?.(":focus-visible")) {
+        if (
+          e.currentTarget.matches(":focus-visible") ||
+          e.target.matches?.(":focus-visible")
+        ) {
           setFocused(true);
         }
       } catch {
@@ -104,7 +118,8 @@ function useLazyFilmPreview(
       }
     },
     onBlur: (e: React.FocusEvent<HTMLElement>) => {
-      if ((e.target as HTMLElement | null)?.closest("[data-preview-toggle]")) return;
+      if ((e.target as HTMLElement | null)?.closest("[data-preview-toggle]"))
+        return;
       if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
         setFocused(false);
       }
@@ -139,10 +154,6 @@ function useLazyFilmPreview(
   };
 }
 
-/**
- * Strictly conditionally mounted muted looping WebM preview.
- * Never mounted on initial page load or under prefers-reduced-motion.
- */
 function FlagshipFilmVideo({
   film,
   objectFit = "cover",
@@ -156,7 +167,7 @@ function FlagshipFilmVideo({
     const el = videoRef.current;
     if (!el) return;
     el.play().catch(() => {
-      // Ignore autoplay promise rejection if unmounted immediately on pointer leave
+      // Ignore autoplay cancellation when unmounted quickly
     });
     return () => {
       el.pause();
@@ -173,7 +184,11 @@ function FlagshipFilmVideo({
       playsInline
       preload="none"
       aria-label={`${film.title} muted preview clip`}
-      className={`h-full w-full ${objectFit === "contain" ? "object-contain bg-[#0B0B0A]" : "object-cover object-top"}`}
+      className={`h-full w-full ${
+        objectFit === "contain"
+          ? "bg-[#0B0F16] object-contain"
+          : "object-cover object-top"
+      }`}
     >
       <source src={film.videoSrc} type="video/webm" />
       <track
@@ -191,139 +206,105 @@ function SpreadTitle({
   name,
   slug,
   active,
-  dark = false,
 }: {
   name: string;
   slug: string;
   active: boolean;
-  dark?: boolean;
 }) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
 
   return (
-    <motion.h3
-      className={`inline-flex items-center gap-2.5 font-display text-4xl font-bold tracking-[-0.03em] sm:text-5xl ${
-        dark ? "text-[#FAF8F4]" : "text-[#141413]"
+    <h3
+      className={`inline-flex items-center gap-2.5 font-display text-3xl font-bold tracking-[-0.03em] text-[#F3F5F8] transition-transform duration-200 sm:text-4xl xl:text-[2.6rem] ${
+        active && !prefersReduced ? "translate-x-[5px]" : ""
       }`}
-      animate={prefersReduced ? { x: 0 } : { x: active ? 6 : 0 }}
-      transition={{ duration: prefersReduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
     >
       <Link
         href={`/projects/${slug}`}
-        className={`transition-colors ${
-          dark ? "hover:text-[#C8F135]" : "hover:text-[#A82E12]"
-        }`}
+        className="transition-colors duration-150 hover:text-[#7AA2FF]"
       >
         <VariableText active={active} weightShift>
           {name}
         </VariableText>
       </Link>
-      <motion.span
+      <span
         aria-hidden="true"
-        initial={false}
-        animate={
-          prefersReduced
-            ? { opacity: active ? 1 : 0, x: 0 }
-            : { opacity: active ? 1 : 0, x: active ? 0 : -8 }
-        }
-        transition={{ duration: prefersReduced ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-        className={`inline-flex shrink-0 ${dark ? "text-[#C8F135]" : "text-[#E84A27]"}`}
+        className={`inline-flex shrink-0 text-[#7AA2FF] transition-all duration-200 ${
+          active ? "translate-x-0 opacity-100" : "-translate-x-1.5 opacity-0"
+        }`}
       >
-        <ArrowRight className="h-7 w-7 sm:h-8 sm:w-8" />
-      </motion.span>
-    </motion.h3>
+        <ArrowRight className="h-6 w-6 sm:h-7 sm:w-7" />
+      </span>
+    </h3>
   );
 }
 
+/**
+ * Audit #12: Explicit separate Preview toggle button (strictly decoupled from Case Study link).
+ */
 function PreviewControlButton({
   active,
   pinned,
-  prefersReduced,
   durationSec,
-  dark = false,
   onToggle,
 }: {
   active: boolean;
   pinned: boolean;
-  prefersReduced: boolean;
   durationSec: number;
-  dark?: boolean;
   onToggle: () => void;
 }) {
-  if (prefersReduced) {
-    return (
-      <span
-        className={`inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[9.5px] uppercase tracking-[0.1em] ${
-          dark
-            ? "border-[#FAF8F4]/20 text-[#FAF8F4]/65"
-            : "border-[#DAD6CC] text-[#5E5C57]"
-        }`}
-      >
+  return (
+    <>
+      <span className="hidden items-center gap-1.5 rounded border border-[#273142] bg-[#0F141C] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[#B3BDCC] motion-reduce:inline-flex">
         <Film className="h-3 w-3" aria-hidden="true" />
         <span>Film in Case Study</span>
       </span>
-    );
-  }
 
-  return (
-    <button
-      type="button"
-      data-preview-toggle="true"
-      onClick={onToggle}
-      aria-pressed={pinned}
-      className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 border px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${
-        active
-          ? dark
-            ? "border-[#C8F135] bg-[#C8F135] text-[#141413]"
-            : "border-[#B83214] bg-[#B83214] text-[#FAF8F4]"
-          : dark
-            ? "border-[#FAF8F4]/25 bg-[#141413]/90 text-[#FAF8F4]/85 hover:border-[#C8F135] hover:text-[#C8F135]"
-            : "border-[#141413]/25 bg-[#FAF8F4] text-[#141413] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
-      }`}
-    >
-      {pinned ? (
-        <Pause className="h-2.5 w-2.5" aria-hidden="true" />
-      ) : (
-        <Play className="h-2.5 w-2.5" aria-hidden="true" />
-      )}
-      <span>
-        {pinned
-          ? "Stop Preview"
-          : active
-            ? "Playing Clip"
-            : `Preview Clip · ${formatClipDuration(durationSec)}`}
-      </span>
-    </button>
+      <button
+        type="button"
+        data-preview-toggle="true"
+        onClick={onToggle}
+        aria-pressed={pinned}
+        className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded border px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AA2FF] motion-reduce:hidden ${
+          active
+            ? "border-[#0047FF] bg-[#0047FF] text-[#FFFFFF]"
+            : "border-[#273142] bg-[#0F141C] text-[#F3F5F8] hover:border-[#7AA2FF] hover:text-[#7AA2FF]"
+        }`}
+      >
+        {pinned ? (
+          <Pause className="h-2.5 w-2.5" aria-hidden="true" />
+        ) : (
+          <Play className="h-2.5 w-2.5" aria-hidden="true" />
+        )}
+        <span>
+          {pinned
+            ? "Stop Preview"
+            : active
+              ? "Playing Clip"
+              : `▶ Preview · ${formatClipDuration(durationSec)}`}
+        </span>
+      </button>
+    </>
   );
 }
 
 /* -------------------------------------------------------------------------- *
- * Contrast-Safe Action Controls (Dark Exhibition Plate vs Light Paper Plate)
+ * Unified Dark Exhibition Action Bar (High Contrast on #0F141C / #161D28)
  * -------------------------------------------------------------------------- */
-function SpreadActions({
-  project,
-  dark = false,
-}: {
-  project: PortfolioProject;
-  dark?: boolean;
-}) {
+function SpreadActions({ project }: { project: PortfolioProject }) {
   const hasPublicDemo =
     project.deploymentVisibility === "public-live" && Boolean(project.demoUrl);
   const isKish = project.slug === "kish";
   const releaseTag = project.releaseUrl?.split("/").pop();
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5 pt-2">
+    <div className="flex flex-wrap items-center gap-2.5 pt-1">
       {hasPublicDemo && project.demoUrl && (
         <a
           href={project.demoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={
-            dark
-              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#C8F135] bg-[#C8F135] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#d8fa5b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
-              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#B83214] bg-[#B83214] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#141413] hover:bg-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
-          }
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded border border-[#0047FF] bg-[#0047FF] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FFFFFF] transition-colors hover:border-[#7AA2FF] hover:bg-[#0035C5]"
         >
           <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{isKish ? "Interactive Demo" : "Live Demo"}</span>
@@ -332,11 +313,7 @@ function SpreadActions({
 
       <Link
         href={`/projects/${project.slug}`}
-        className={
-          dark
-            ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/35 bg-[#FAF8F4]/10 px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#FAF8F4] hover:bg-[#FAF8F4] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
-            : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#141413] bg-[#141413] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] transition-colors hover:border-[#B83214] hover:bg-[#B83214] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
-        }
+        className="inline-flex min-h-[42px] items-center gap-1.5 rounded border border-[#7AA2FF]/50 bg-[#161D28] px-4 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#F3F5F8] transition-colors hover:border-[#7AA2FF] hover:bg-[#0047FF] hover:text-[#FFFFFF]"
       >
         <span>Case Study</span>
         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -347,23 +324,13 @@ function SpreadActions({
           href={project.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={
-            dark
-              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/25 bg-transparent px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#FAF8F4]/90 transition-colors hover:border-[#FAF8F4] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
-              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#DAD6CC] bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#141413] transition-colors hover:border-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
-          }
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded border border-[#273142] bg-transparent px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.1em] text-[#B3BDCC] transition-colors hover:border-[#7AA2FF] hover:text-[#F3F5F8]"
         >
           <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Source</span>
         </a>
       ) : (
-        <span
-          className={
-            dark
-              ? "inline-flex min-h-[42px] items-center gap-1.5 border border-[#FAF8F4]/20 bg-[#FAF8F4]/5 px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF8F4]/75"
-              : "inline-flex min-h-[42px] items-center gap-1.5 border border-[#DAD6CC] bg-[#EFECE3] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5E5C57]"
-          }
-        >
+        <span className="inline-flex min-h-[42px] items-center gap-1.5 rounded border border-[#273142] bg-[#161D28] px-3 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#B3BDCC]">
           <Lock className="h-3 w-3" aria-hidden="true" />
           <span>Private Repo</span>
         </span>
@@ -374,7 +341,7 @@ function SpreadActions({
           href={project.releaseUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#A82E12]/40 bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold text-[#A82E12] transition-colors hover:border-[#B83214] hover:bg-[#B83214] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded border border-[#273142] bg-[#161D28] px-3.5 py-2 font-mono text-[11px] font-semibold text-[#7AA2FF] transition-colors hover:border-[#7AA2FF] hover:bg-[#0047FF] hover:text-[#FFFFFF]"
         >
           <Tag className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{releaseTag ?? "Release"}</span>
@@ -384,7 +351,7 @@ function SpreadActions({
       {project.slug === "agentshield" && project.labAnchor && (
         <Link
           href={project.labAnchor}
-          className="inline-flex min-h-[42px] items-center gap-1.5 border border-[#A82E12]/40 bg-[#FAF8F4] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A82E12] transition-colors hover:border-[#B83214] hover:bg-[#B83214] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+          className="inline-flex min-h-[42px] items-center gap-1.5 rounded border border-[#273142] bg-[#161D28] px-3.5 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#7AA2FF] transition-colors hover:border-[#7AA2FF] hover:bg-[#0047FF] hover:text-[#FFFFFF]"
         >
           <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Policy Lab</span>
@@ -395,7 +362,7 @@ function SpreadActions({
 }
 
 /* ============================================================================
- * 01. GIGGLE GALLERY — Dark Charcoal #141413 Exhibition Plate
+ * PLATE 01 · GIGGLE GALLERY — Full-Stack Marketplace & Auction Plate
  * ========================================================================== */
 const GIGGLE_VIEWS = [
   {
@@ -421,7 +388,15 @@ const GIGGLE_VIEWS = [
   },
 ] as const;
 
-function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
+function GiggleGallerySpread({
+  project,
+  isPinned,
+  isInert,
+}: {
+  project: PortfolioProject;
+  isPinned: boolean;
+  isInert: boolean;
+}) {
   const [viewIdx, setViewIdx] = useState(0);
   const spreadRef = useRef<HTMLElement>(null);
   const preview = useLazyFilmPreview(project.slug, spreadRef);
@@ -432,16 +407,21 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
     <article
       ref={spreadRef}
       id="showcase-giggle-gallery"
-      className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:px-10 xl:px-14 motion-safe:lg:w-screen"
+      inert={isInert || undefined}
+      aria-hidden={isInert || undefined}
+      className={`flex min-h-full shrink-0 self-stretch items-center bg-[#0F141C] text-[#F3F5F8] ${
+        isPinned ? "w-screen px-8 xl:px-12" : "w-full border-b border-[#273142] lg:px-8 xl:px-12"
+      }`}
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
-        {/* Left: Curator Narrative */}
-        <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-3.5">
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 py-8 md:px-6 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-3">
+        <div className="min-w-0 space-y-3.5 lg:col-span-5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#E84A27]">{project.index}</span>
-            <span className="h-3 w-px bg-[#FAF8F4]/25" aria-hidden="true" />
-            <span className="text-[#FAF8F4]/75">Exhibition Plate · Live</span>
-            <span className="bg-[#C8F135] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+            <span className="font-semibold text-[#7AA2FF]">
+              PLATE {project.index}
+            </span>
+            <span className="h-3 w-px bg-[#273142]" aria-hidden="true" />
+            <span className="text-[#B3BDCC]">Full-Stack Marketplace</span>
+            <span className="rounded border border-[#FF7A59]/50 bg-[#FF7A59]/10 px-2 py-0.5 text-[10px] font-semibold text-[#FF7A59]">
               TEST MODE
             </span>
           </div>
@@ -450,38 +430,37 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
             name={project.name}
             slug={project.slug}
             active={preview.isActive}
-            dark
           />
 
-          <p className="font-serif text-xl italic leading-snug text-[#FAF8F4]/90">
-            &ldquo;A mood-driven exhibition space backed by server-owned role
-            boundaries and row-locked integer-paise checkout.&rdquo;
+          <p className="font-serif text-lg italic leading-snug text-[#F3F5F8]/95">
+            &ldquo;Server-owned role boundaries, scoped Blob upload intents, and
+            row-locked integer-paise checkout.&rdquo;
           </p>
 
-          <p className="text-sm leading-relaxed text-[#FAF8F4]/75">
+          <p className="text-sm leading-relaxed text-[#B3BDCC]">
             {project.builtLine}
           </p>
 
-          <p className="border-l-2 border-[#E84A27] pl-3 font-mono text-[11px] leading-relaxed text-[#FAF8F4]/70">
-            Disclosure: {project.caveat}
+          <p className="border-l-2 border-[#0047FF] pl-3 font-mono text-[11px] leading-relaxed text-[#B3BDCC]">
+            Scope: {project.caveat}
           </p>
 
-          <SpreadActions project={project} dark />
+          <SpreadActions project={project} />
         </div>
 
-        {/* Right: Gallery Wall Screenshots with Curtain Reveal */}
         <div className="min-w-0 lg:col-span-7">
-          <div className="relative border border-[#FAF8F4]/20 bg-[#0D0D0C] p-3">
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#FAF8F4]/15 pb-2">
+          <div className="relative rounded border border-[#273142] bg-[#161D28] p-3">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#273142] pb-2">
               <a
                 href={project.demoUrl ?? "https://giggle-gallery-pi.vercel.app"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#FAF8F4]/75 transition-colors hover:text-[#C8F135]"
+                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7AA2FF] transition-colors hover:text-[#F3F5F8]"
               >
                 <span>giggle-gallery-pi.vercel.app</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
+
               <div
                 className="flex flex-wrap gap-1.5"
                 role="tablist"
@@ -490,7 +469,10 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
                   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
                   e.preventDefault();
                   const delta = e.key === "ArrowRight" ? 1 : -1;
-                  setViewIdx((prev) => (prev + delta + GIGGLE_VIEWS.length) % GIGGLE_VIEWS.length);
+                  setViewIdx(
+                    (prev) =>
+                      (prev + delta + GIGGLE_VIEWS.length) % GIGGLE_VIEWS.length
+                  );
                 }}
               >
                 {GIGGLE_VIEWS.map((view, idx) => {
@@ -502,24 +484,12 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
                       role="tab"
                       aria-selected={selected}
                       onClick={() => setViewIdx(idx)}
-                      className={`relative border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                      className={`relative rounded border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
                         selected
-                          ? "border-[#C8F135] font-semibold text-[#141413]"
-                          : "border-[#FAF8F4]/20 text-[#FAF8F4]/70 hover:border-[#FAF8F4]/60 hover:text-[#FAF8F4]"
+                          ? "border-[#0047FF] bg-[#0047FF] font-semibold text-[#FFFFFF]"
+                          : "border-[#273142] text-[#B3BDCC] hover:border-[#7AA2FF] hover:text-[#F3F5F8]"
                       }`}
                     >
-                      {selected && (
-                        <motion.span
-                          layoutId="giggle-gallery-tab-pill"
-                          aria-hidden="true"
-                          className="absolute inset-0 bg-[#C8F135]"
-                          transition={
-                            prefersReduced
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 420, damping: 34 }
-                          }
-                        />
-                      )}
                       <span className="relative z-10">{view.label}</span>
                     </button>
                   );
@@ -527,143 +497,101 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
               </div>
             </div>
 
-            <ViewTransition name="project-hero-giggle-gallery">
-              <div
-                role={prefersReduced ? undefined : "button"}
-                tabIndex={prefersReduced ? undefined : 0}
-                aria-pressed={prefersReduced ? undefined : preview.pinned}
-                aria-label={
-                  prefersReduced
-                    ? undefined
-                    : preview.isActive
-                      ? "Live preview · Muted loop — stop inline Giggle Gallery preview"
-                      : "Hover / Tap to Preview Film — toggle inline Giggle Gallery preview"
-                }
-                onClick={prefersReduced ? undefined : preview.togglePinned}
-                onKeyDown={(e) => {
-                  if (prefersReduced) return;
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    preview.togglePinned();
+            <div className="relative">
+              <ViewTransition name="project-hero-giggle-gallery">
+                <div
+                  role={prefersReduced ? undefined : "button"}
+                  tabIndex={prefersReduced ? undefined : 0}
+                  aria-pressed={prefersReduced ? undefined : preview.pinned}
+                  aria-label={
+                    prefersReduced
+                      ? undefined
+                      : preview.isActive
+                        ? "Stop inline Giggle Gallery preview"
+                        : "Play inline Giggle Gallery preview"
                   }
-                }}
-                {...preview.hoverHandlers}
-                className={`group relative block aspect-[16/10] w-full overflow-hidden bg-[#141413] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C8F135] ${
-                  prefersReduced ? "" : "cursor-pointer"
-                }`}
-              >
-                <AnimatePresence mode="sync" initial={false}>
-                  <motion.div
-                    key={current.id}
-                    className="absolute inset-0 will-change-transform"
-                    initial={
-                      prefersReduced
-                        ? { opacity: 0 }
-                        : {
-                            clipPath: "inset(100% 0% 0% 0%)",
-                            scale: 1.03,
-                            opacity: 0.94,
-                          }
+                  onClick={prefersReduced ? undefined : preview.togglePinned}
+                  onKeyDown={(e) => {
+                    if (prefersReduced) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      preview.togglePinned();
                     }
-                    animate={
-                      prefersReduced
-                        ? { opacity: 1 }
-                        : {
-                            clipPath: "inset(0% 0% 0% 0%)",
-                            scale: 1,
-                            opacity: 1,
-                          }
-                    }
-                    exit={
-                      prefersReduced
-                        ? { opacity: 0 }
-                        : {
-                            opacity: 0.35,
-                            scale: 0.99,
-                          }
-                    }
-                    transition={{
-                      duration: prefersReduced ? 0.1 : 0.56,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
+                  }}
+                  {...preview.hoverHandlers}
+                  className={`group relative block aspect-[16/9] w-full overflow-hidden rounded bg-[#0B0F16] ${
+                    prefersReduced ? "" : "cursor-pointer"
+                  }`}
+                >
+                  <div className="relative h-full w-full">
                     <Image
+                      key={current.id}
                       src={current.src}
                       alt={current.alt}
                       fill
-                      sizes="(max-width: 1024px) 92vw, 680px"
+                      sizes="(max-width: 1024px) 92vw, 640px"
                       className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                     />
-                  </motion.div>
-                </AnimatePresence>
-
-                <AnimatePresence>
-                  {preview.isActive && preview.film && (
-                    <motion.div
-                      key="giggle-film-preview"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                      className="pointer-events-none absolute inset-0 z-10 bg-[#0D0D0C]"
-                    >
-                      <FlagshipFilmVideo film={preview.film} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {preview.film && (
-                  <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#FAF8F4] backdrop-blur-sm">
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        preview.isActive ? "bg-[#C8F135]" : "bg-[#E84A27]"
-                      }`}
-                    />
-                    <span>
-                      {prefersReduced
-                        ? "Case study holds full film"
-                        : preview.isActive
-                          ? "Live preview · Muted loop"
-                          : "Hover / Tap to Preview Film"}
-                    </span>
                   </div>
-                )}
-              </div>
-            </ViewTransition>
 
-            {/* Small Curator Print Inset (Desktop) */}
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#FAF8F4]/15 pt-2.5">
+                  {preview.isActive && preview.film && (
+                    <AnimatePresence>
+                      <m.div
+                        key="giggle-film-preview"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22, ease: SWISS_EASE }}
+                        className="pointer-events-none absolute inset-0 z-10 bg-[#0B0F16]"
+                      >
+                        <FlagshipFilmVideo film={preview.film} />
+                      </m.div>
+                    </AnimatePresence>
+                  )}
+                </div>
+              </ViewTransition>
+
+              {preview.film && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 rounded border border-[#273142] bg-[#0F141C]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#F3F5F8]"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      preview.isActive ? "bg-[#7AA2FF]" : "bg-[#FF7A59]"
+                    }`}
+                  />
+                  <span>
+                    {prefersReduced
+                      ? "Case study holds full film"
+                      : preview.isActive
+                        ? "Live preview · Muted loop"
+                        : "Tap / Hover to preview clip"}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-3 border-t border-[#273142] pt-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-[#FAF8F4]/30">
+                <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded border border-[#273142]">
                   <Image
                     src="/images/projects/giggle-gallery/midnight-tide.png"
                     alt="Midnight Tide seeded artwork thumbnail"
                     fill
-                    sizes="40px"
+                    sizes="36px"
                     className="object-cover"
                   />
                 </div>
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={current.id}
-                    initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 3 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -3 }}
-                    transition={{ duration: prefersReduced ? 0 : 0.22 }}
-                    className="truncate font-serif text-sm italic text-[#FAF8F4]/80"
-                  >
-                    {current.caption}
-                  </motion.span>
-                </AnimatePresence>
+                <span className="truncate font-serif text-sm italic text-[#B3BDCC]">
+                  {current.caption}
+                </span>
               </div>
               {preview.film && (
                 <PreviewControlButton
                   active={preview.isActive}
                   pinned={preview.pinned}
-                  prefersReduced={prefersReduced}
                   durationSec={preview.film.durationSec}
-                  dark
                   onToggle={preview.togglePinned}
                 />
               )}
@@ -676,7 +604,7 @@ function GiggleGallerySpread({ project }: { project: PortfolioProject }) {
 }
 
 /* ============================================================================
- * 02. CONTEXTOS — Paper Light #FAF8F4 Architectural Schematic Canvas
+ * PLATE 02 · CONTEXTOS — Hybrid Retrieval & Memory Runtime Schematic
  * ========================================================================== */
 const CONTEXTOS_NODES = [
   {
@@ -684,35 +612,40 @@ const CONTEXTOS_NODES = [
     num: "01",
     label: "Ingest",
     module: "CLI · FastAPI · MCP",
-    detail: "Receives memories and queries through loopback REST, CLI commands, or permission-scoped STDIO MCP tools.",
+    detail:
+      "Receives memories and queries through loopback REST, CLI commands, or permission-scoped STDIO MCP tools.",
   },
   {
     id: "scan",
     num: "02",
     label: "SecretScan",
     module: "PatternSecretScanner",
-    detail: "Blocks or quarantines credential shapes and strips control sequences before anything reaches SQLite.",
+    detail:
+      "Blocks or quarantines credential shapes and strips control sequences before anything reaches SQLite.",
   },
   {
     id: "wal",
     num: "03",
     label: "SQLite WAL",
     module: "Schema v7 · Provenance",
-    detail: "Commits durable memories, slot-key temporal links, and tokenizer-basis telemetry inside embedded ACID storage.",
+    detail:
+      "Commits durable memories, slot-key temporal links, and tokenizer-basis telemetry inside embedded ACID storage.",
   },
   {
     id: "rrf",
     num: "04",
     label: "BM25+Vector RRF",
     module: "HybridRetrievalEngine",
-    detail: "Synchronizes lexical BM25 and dense vector indexes from memory fingerprints and fuses rankings with RRF.",
+    detail:
+      "Synchronizes lexical BM25 and dense vector indexes from memory fingerprints and fuses rankings with RRF (k = 60).",
   },
   {
     id: "compile",
     num: "05",
-    label: "ContextCompiler",
+    label: "Compiler",
     module: "Knapsack Optimizer",
-    detail: "Packs non-redundant active facts strictly under prompt token budgets with `contextos inspect` explainability.",
+    detail:
+      "Packs non-redundant active facts strictly under prompt token budgets with `contextos inspect` explainability.",
   },
 ] as const;
 
@@ -731,8 +664,16 @@ const RRF_CANDIDATES = [
 
 const RRF_MAX = Math.max(...RRF_CANDIDATES.map((c) => c.total));
 
-function ContextOsSpread({ project }: { project: PortfolioProject }) {
-  const [activeId, setActiveId] = useState<string>("scan");
+function ContextOsSpread({
+  project,
+  isPinned,
+  isInert,
+}: {
+  project: PortfolioProject;
+  isPinned: boolean;
+  isInert: boolean;
+}) {
+  const [activeId, setActiveId] = useState<string>("rrf");
   const spreadRef = useRef<HTMLElement>(null);
   const preview = useLazyFilmPreview(project.slug, spreadRef);
   const prefersReduced = preview.prefersReduced;
@@ -748,30 +689,34 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
     <article
       ref={spreadRef}
       id="showcase-contextos"
-      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] lg:border-t-0 lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l"
+      inert={isInert || undefined}
+      aria-hidden={isInert || undefined}
+      className={`flex min-h-full shrink-0 self-stretch items-center bg-[#0F141C] text-[#F3F5F8] ${
+        isPinned
+          ? "w-screen border-l border-[#273142] px-8 xl:px-12"
+          : "w-full border-b border-[#273142] lg:px-8 xl:px-12"
+      }`}
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
-        {/* Left: Interactive Architectural Schematic */}
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 py-8 md:px-6 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-3">
         <div className="order-2 min-w-0 lg:order-1 lg:col-span-7">
-          <div className="border border-[#141413] bg-[#F6F3EC] p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
+          <div className="rounded border border-[#273142] bg-[#161D28] p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#273142] pb-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7AA2FF]">
                 Architectural Schematic · Click any stage
               </span>
-              <span className="border border-[#141413] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#141413]">
+              <span className="rounded border border-[#273142] bg-[#0F141C] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#F3F5F8]">
                 v1.0.0-rc4 · 813 tests
               </span>
             </div>
 
-            {/* Dedicated Film Preview Trigger Strip (never blocks interactive nodes) */}
             {preview.film && (
               <div
                 {...preview.hoverHandlers}
-                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 transition-colors hover:border-[#141413]"
+                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded border border-[#273142] bg-[#0F141C] px-2.5 py-1.5 transition-colors hover:border-[#7AA2FF]"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <ViewTransition name="project-hero-contextos">
-                    <div className="relative h-7 w-12 shrink-0 overflow-hidden border border-[#141413]/20 bg-[#EFECE3]">
+                    <div className="relative h-7 w-12 shrink-0 overflow-hidden rounded border border-[#273142] bg-[#161D28]">
                       <Image
                         src={preview.film.posterSrc}
                         alt={preview.film.posterAlt}
@@ -782,12 +727,12 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
                     </div>
                   </ViewTransition>
                   <div className="min-w-0 font-mono text-[9.5px] uppercase tracking-[0.1em]">
-                    <span className="block truncate font-semibold text-[#141413]">
+                    <span className="block truncate font-semibold text-[#F3F5F8]">
                       {prefersReduced
                         ? "RRF Lab film in Case Study"
-                        : "Hover / Tap to Preview Film"}
+                        : "RRF Simulation Clip"}
                     </span>
-                    <span className="block truncate text-[#5E5C57]">
+                    <span className="block truncate text-[#B3BDCC]">
                       {preview.film.sourceBadge}
                     </span>
                   </div>
@@ -795,254 +740,236 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
                 <PreviewControlButton
                   active={preview.isActive}
                   pinned={preview.pinned}
-                  prefersReduced={prefersReduced}
                   durationSec={preview.film.durationSec}
                   onToggle={preview.togglePinned}
                 />
               </div>
             )}
 
-            {/* Interactive Schematic Canvas + Conditional Film Preview Overlay */}
-            <div className="relative">
-              {/* Interactive Horizontal Node Chain with SVG Signal Connectors */}
-              <div className="relative mt-3">
-              {/* Desktop animated SVG dashed connector trace behind the 5 stages */}
-              <svg
-                viewBox="0 0 1000 28"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-7 w-full -translate-y-1/2 sm:block"
-              >
-                {[0, 1, 2, 3].map((segIdx) => {
-                  const x1 = 100 + segIdx * 200;
-                  const x2 = x1 + 200;
-                  const isActiveEdge = segIdx < activeIdx;
-                  return (
-                    <g key={segIdx}>
-                      <line
-                        x1={x1}
-                        y1={14}
-                        x2={x2}
-                        y2={14}
-                        stroke={isActiveEdge ? "#E84A27" : "#C4BEB2"}
-                        strokeWidth={isActiveEdge ? 2.2 : 1.5}
-                        className="svg-flow-line transition-colors duration-300"
-                      />
-                      <circle
-                        cx={(x1 + x2) / 2}
-                        cy={14}
-                        r={isActiveEdge ? 3.5 : 2.5}
-                        fill={isActiveEdge ? "#E84A27" : "#C4BEB2"}
-                        className="transition-colors duration-300"
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
-
-              <div className="relative z-10 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
-                {CONTEXTOS_NODES.map((node, idx) => {
-                  const selected = node.id === current.id;
-                  const passed = idx < activeIdx;
-                  return (
-                    <button
-                      key={node.id}
-                      type="button"
-                      onClick={() => setActiveId(node.id)}
-                      aria-pressed={selected}
-                      className={`relative border p-3 text-left transition-colors ${
-                        selected
-                          ? "border-[#141413] text-[#FAF8F4]"
-                          : passed
-                            ? "border-[#E84A27]/60 bg-[#FAF8F4] text-[#141413] hover:border-[#141413]"
-                            : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] hover:border-[#141413]"
-                      }`}
-                    >
-                      {selected && (
-                        <motion.span
-                          layoutId="contextos-stage-active"
-                          aria-hidden="true"
-                          className="absolute inset-0 bg-[#141413]"
-                          transition={
-                            prefersReduced
-                              ? { duration: 0 }
-                              : { type: "spring", stiffness: 390, damping: 32 }
-                          }
-                        />
-                      )}
-                      <span
-                        className={`relative z-10 block font-mono text-[10px] font-semibold ${
-                          selected ? "text-[#C8F135]" : "text-[#A82E12]"
-                        }`}
-                      >
-                        {node.num}
-                      </span>
-                      <span className="relative z-10 mt-1 block font-mono text-[11px] font-semibold leading-tight">
-                        {node.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Selected Node Readout */}
-            <div className="mt-3 min-h-[76px] border border-[#DAD6CC] bg-[#FAF8F4] p-3">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={current.id}
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
-                  transition={{
-                    duration: prefersReduced ? 0 : 0.24,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+            <div className="relative mt-2.5">
+              {/* Interactive 5-Stage Pipeline Chain */}
+              <div className="relative">
+                <svg
+                  viewBox="0 0 1000 24"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-1/2 hidden h-6 w-full -translate-y-1/2 sm:block"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="font-display text-lg font-bold text-[#141413]">
-                      {current.num}. {current.label}
-                    </h4>
-                    <span className="font-mono text-[11px] font-semibold text-[#A82E12]">
-                      {current.module}
+                  {[0, 1, 2, 3].map((segIdx) => {
+                    const x1 = 100 + segIdx * 200;
+                    const x2 = x1 + 200;
+                    const isActiveEdge = segIdx < activeIdx;
+                    return (
+                      <g key={segIdx}>
+                        <line
+                          x1={x1}
+                          y1={12}
+                          x2={x2}
+                          y2={12}
+                          stroke={isActiveEdge ? "#0047FF" : "#273142"}
+                          strokeWidth={isActiveEdge ? 2.2 : 1.5}
+                          className="svg-flow-line transition-colors duration-300"
+                        />
+                        <circle
+                          cx={(x1 + x2) / 2}
+                          cy={12}
+                          r={isActiveEdge ? 3.5 : 2.5}
+                          fill={isActiveEdge ? "#7AA2FF" : "#273142"}
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+
+                <div className="relative z-10 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                  {CONTEXTOS_NODES.map((node, idx) => {
+                    const selected = node.id === current.id;
+                    const passed = idx < activeIdx;
+                    return (
+                      <button
+                        key={node.id}
+                        type="button"
+                        onClick={() => setActiveId(node.id)}
+                        aria-pressed={selected}
+                        className={`relative rounded border p-2.5 text-left transition-colors ${
+                          selected
+                            ? "border-[#0047FF] bg-[#0047FF] text-[#FFFFFF]"
+                            : passed
+                              ? "border-[#7AA2FF]/50 bg-[#0F141C] text-[#F3F5F8] hover:border-[#7AA2FF]"
+                              : "border-[#273142] bg-[#0F141C] text-[#B3BDCC] hover:border-[#7AA2FF] hover:text-[#F3F5F8]"
+                        } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+                      >
+                        <span
+                          className={`relative z-10 block font-mono text-[10px] font-semibold ${
+                            selected ? "text-[#F3F5F8]" : "text-[#7AA2FF]"
+                          }`}
+                        >
+                          {node.num}
+                        </span>
+                        <span className="relative z-10 mt-0.5 block font-mono text-[11px] font-semibold leading-tight">
+                          {node.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Selected Node Detail */}
+              <div className="mt-2.5 min-h-[68px] rounded border border-[#273142] bg-[#0F141C] p-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h4 className="font-display text-base font-bold text-[#F3F5F8]">
+                    {current.num}. {current.label}
+                  </h4>
+                  <span className="font-mono text-[11px] font-semibold text-[#7AA2FF]">
+                    {current.module}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#B3BDCC]">
+                  {current.detail}
+                </p>
+              </div>
+
+              {/* Illustrative RRF Fusion Bars */}
+              <div className="mt-2.5 rounded border border-[#273142] bg-[#0F141C] p-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+                  <span className="font-semibold uppercase tracking-[0.14em] text-[#F3F5F8]">
+                    Illustrative RRF Fusion · 1 / (60 + rank)
+                  </span>
+                  <span className="flex items-center gap-3 text-[#B3BDCC]">
+                    <span className="inline-flex items-center gap-1">
+                      <span
+                        className="h-2 w-2 bg-[#7AA2FF]"
+                        aria-hidden="true"
+                      />
+                      BM25
                     </span>
-                  </div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[#5E5C57]">
-                    {current.detail}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Progressive RRF Rank-Fusion Formula Indicator */}
-            <div
-              className={`mt-2.5 border p-2.5 transition-colors duration-300 ${
-                activeId === "rrf"
-                  ? "border-[#E84A27] bg-[#FAF8F4]"
-                  : "border-[#DAD6CC] bg-[#FAF8F4]/75"
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-                <span className="font-semibold uppercase tracking-[0.14em] text-[#141413]">
-                  Illustrative RRF Fusion · 1 / (60 + rank)
-                </span>
-                <span className="flex items-center gap-3 text-[#5E5C57]">
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 bg-[#141413]" aria-hidden="true" />
-                    BM25
+                    <span className="inline-flex items-center gap-1">
+                      <span
+                        className="h-2 w-2 bg-[#FF7A59]"
+                        aria-hidden="true"
+                      />
+                      Vector
+                    </span>
                   </span>
-                  <span className="inline-flex items-center gap-1">
-                    <span className="h-2 w-2 bg-[#E84A27]" aria-hidden="true" />
-                    Vector
-                  </span>
-                </span>
-              </div>
+                </div>
 
-              <div className="mt-2.5 space-y-2">
-                {RRF_CANDIDATES.map((cand) => {
-                  const lexicalRatio = (cand.lexical / RRF_MAX) * rrfRevealFactor;
-                  const vectorRatio = (cand.vector / RRF_MAX) * rrfRevealFactor;
-                  return (
-                    <div
-                      key={cand.id}
-                      className="grid grid-cols-[120px_1fr_64px] items-center gap-2 font-mono text-[10px]"
-                    >
-                      <span className="truncate font-medium text-[#141413]">
-                        {cand.label}
-                      </span>
-                      <div className="relative h-2.5 w-full overflow-hidden bg-[#EFECE3]">
-                        <div className="flex h-full w-full">
-                          <motion.div
-                            className="h-full origin-left bg-[#141413]"
-                            style={{ width: "50%" }}
-                            initial={false}
-                            animate={{ scaleX: Math.max(0.08, Math.min(1, lexicalRatio * 2)) }}
-                            transition={{
-                              duration: prefersReduced ? 0 : 0.38,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                          />
-                          <motion.div
-                            className="h-full origin-left bg-[#E84A27]"
-                            style={{ width: "50%" }}
-                            initial={false}
-                            animate={{ scaleX: Math.max(0.08, Math.min(1, vectorRatio * 2)) }}
-                            transition={{
-                              duration: prefersReduced ? 0 : 0.38,
-                              delay: prefersReduced ? 0 : 0.05,
-                              ease: [0.22, 1, 0.36, 1],
-                            }}
-                          />
+                <div className="mt-2 space-y-1.5">
+                  {RRF_CANDIDATES.map((cand) => {
+                    const lexicalRatio =
+                      (cand.lexical / RRF_MAX) * rrfRevealFactor;
+                    const vectorRatio =
+                      (cand.vector / RRF_MAX) * rrfRevealFactor;
+                    return (
+                      <div
+                        key={cand.id}
+                        className="grid grid-cols-[118px_1fr_58px] items-center gap-2 font-mono text-[10px]"
+                      >
+                        <span className="truncate font-medium text-[#F3F5F8]">
+                          {cand.label}
+                        </span>
+                        <div className="relative h-2 w-full overflow-hidden rounded bg-[#161D28]">
+                          <div className="flex h-full w-full">
+                            <div
+                              className="h-full origin-left bg-[#7AA2FF] transition-transform duration-300 ease-out"
+                              style={{
+                                width: "50%",
+                                transform: `scaleX(${Math.max(
+                                  0.08,
+                                  Math.min(1, lexicalRatio * 2)
+                                ).toFixed(3)})`,
+                              }}
+                            />
+                            <div
+                              className="h-full origin-left bg-[#FF7A59] transition-transform duration-300 ease-out"
+                              style={{
+                                width: "50%",
+                                transform: `scaleX(${Math.max(
+                                  0.08,
+                                  Math.min(1, vectorRatio * 2)
+                                ).toFixed(3)})`,
+                              }}
+                            />
+                          </div>
                         </div>
+                        <span className="text-right tabular-nums text-[#B3BDCC]">
+                          {activeIdx >= 3 ? cand.total.toFixed(4) : "pending"}
+                        </span>
                       </div>
-                      <span className="text-right tabular-nums text-[#5E5C57]">
-                        {activeIdx >= 3 ? cand.total.toFixed(4) : "pending"}
-                      </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
-            </div>
 
-            {/* Honest Synthetic Benchmark Note */}
-            <div className="mt-3 grid gap-3 border-t border-[#DAD6CC] pt-3 sm:grid-cols-3 font-mono text-[11px]">
-              <div>
-                <span className="block text-[10px] uppercase text-[#5E5C57]">Tests (RC4)</span>
-                <span className="font-bold text-[#141413]">813 passing</span>
+              <div className="mt-2.5 grid grid-cols-3 gap-2 border-t border-[#273142] pt-2.5 font-mono text-[10.5px]">
+                <div>
+                  <span className="block text-[9.5px] uppercase text-[#B3BDCC]">
+                    Tests (RC4)
+                  </span>
+                  <span className="font-semibold text-[#F3F5F8]">
+                    813 passing
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[9.5px] uppercase text-[#B3BDCC]">
+                    Synthetic MRR
+                  </span>
+                  <span className="font-semibold text-[#7AA2FF]">
+                    0.800 (100/1k)
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-[9.5px] uppercase text-[#B3BDCC]">
+                    Deployment
+                  </span>
+                  <span className="font-semibold text-[#F3F5F8]">
+                    Local Loopback
+                  </span>
+                </div>
               </div>
-              <div>
-                <span className="block text-[10px] uppercase text-[#5E5C57]">Synthetic MRR</span>
-                <span className="font-bold text-[#141413]">0.800 (100/1k)</span>
-              </div>
-              <div>
-                <span className="block text-[10px] uppercase text-[#5E5C57]">Deployment</span>
-                <span className="font-bold text-[#141413]">Local-First Loopback</span>
-              </div>
-            </div>
 
-              <AnimatePresence>
-                {preview.isActive && preview.film && (
-                  <motion.div
+              {preview.isActive && preview.film && (
+                <AnimatePresence>
+                  <m.div
                     key="contextos-film-overlay"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className={`absolute inset-0 z-20 flex flex-col justify-center bg-[#141413]/95 p-3 ${
-                      preview.pinned ? "pointer-events-auto" : "pointer-events-none"
+                    transition={{ duration: 0.22, ease: SWISS_EASE }}
+                    className={`absolute inset-0 z-20 flex flex-col justify-center rounded bg-[#0F141C]/95 p-3 ${
+                      preview.pinned
+                        ? "pointer-events-auto"
+                        : "pointer-events-none"
                     }`}
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#FAF8F4]/25 bg-[#0D0D0C]">
+                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded border border-[#273142] bg-[#0B0F16]">
                       <FlagshipFilmVideo film={preview.film} />
                       {preview.pinned && (
                         <button
                           type="button"
                           onClick={preview.closePinned}
                           aria-label="Close ContextOS preview clip"
-                          className="absolute right-2 top-2 inline-flex min-h-[28px] items-center gap-1 border border-[#FAF8F4]/40 bg-[#141413]/90 px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] hover:border-[#C8F135] hover:text-[#C8F135]"
+                          className="absolute right-2 top-2 inline-flex min-h-[28px] items-center gap-1 rounded border border-[#273142] bg-[#0F141C]/90 px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#F3F5F8] hover:border-[#7AA2FF] hover:text-[#7AA2FF]"
                         >
                           <X className="h-3 w-3" aria-hidden="true" />
                           <span>Close</span>
                         </button>
                       )}
-                      <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#FAF8F4]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#C8F135]" aria-hidden="true" />
-                        <span>{preview.film.sourceBadge} · Muted</span>
-                      </div>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </m.div>
+                </AnimatePresence>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Right: Editorial Narrative */}
-        <div className="order-1 min-w-0 space-y-5 lg:order-2 lg:col-span-5">
+        <div className="order-1 min-w-0 space-y-3.5 lg:order-2 lg:col-span-5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#A82E12]">{project.index}</span>
-            <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
-            <span className="text-[#5E5C57]">Local-First Runtime</span>
+            <span className="font-semibold text-[#7AA2FF]">
+              PLATE {project.index}
+            </span>
+            <span className="h-3 w-px bg-[#273142]" aria-hidden="true" />
+            <span className="text-[#B3BDCC]">Local-First AI Runtime</span>
           </div>
 
           <SpreadTitle
@@ -1051,16 +978,16 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
             active={preview.isActive}
           />
 
-          <p className="font-serif text-xl italic leading-snug text-[#141413]">
+          <p className="font-serif text-lg italic leading-snug text-[#F3F5F8]/95">
             &ldquo;Model-independent personal memory that knows what went stale
-            and never leaks secrets into indexes.&rdquo;
+            and quarantines secrets before indexing.&rdquo;
           </p>
 
-          <p className="text-sm leading-relaxed text-[#5E5C57]">
+          <p className="text-sm leading-relaxed text-[#B3BDCC]">
             {project.builtLine}
           </p>
 
-          <p className="border-l-2 border-[#E84A27] pl-3 font-mono text-[11px] leading-relaxed text-[#5E5C57]">
+          <p className="border-l-2 border-[#0047FF] pl-3 font-mono text-[11px] leading-relaxed text-[#B3BDCC]">
             Note: {project.caveat}
           </p>
 
@@ -1072,15 +999,17 @@ function ContextOsSpread({ project }: { project: PortfolioProject }) {
 }
 
 /* ============================================================================
- * 03. KISH — Warm Ivory #F6F3EC Asymmetric Bilingual Studio Plate
+ * PLATE 03 · KISH — Bilingual English / Tamil Procurement Workflow Plate
  * ========================================================================== */
 const KISH_STEPS = [
   {
     num: "01",
     en: "Book Slot",
     ta: "முன்பதிவு",
-    noteEn: "Reserve an intake window before arrival at the procurement centre.",
-    noteTa: "கொள்முதல் மையத்திற்கு வரும் முன் நேரத்தை முன்பதிவு செய்கிறது.",
+    noteEn:
+      "Reserve an intake window before arrival at the procurement centre.",
+    noteTa:
+      "கொள்முதல் மையத்திற்கு வரும் முன் நேரத்தை முன்பதிவு செய்கிறது.",
   },
   {
     num: "02",
@@ -1100,19 +1029,30 @@ const KISH_STEPS = [
     num: "04",
     en: "Grade",
     ta: "தரம்",
-    noteEn: "Moisture and quality tier determine the published rate transparently.",
-    noteTa: "ஈரப்பதம் மற்றும் தரத்தின் அடிப்படையில் விலை வெளிப்படையாக கணக்கிடப்படுகிறது.",
+    noteEn:
+      "Moisture and quality tier determine the published rate transparently.",
+    noteTa:
+      "ஈரப்பதம் மற்றும் தரத்தின் அடிப்படையில் விலை வெளிப்படையாக கணக்கிடப்படுகிறது.",
   },
   {
     num: "05",
     en: "Receipt",
     ta: "ரசீது",
-    noteEn: "Immutable bilingual procurement receipt closes the transaction.",
+    noteEn:
+      "Immutable bilingual procurement receipt closes the transaction.",
     noteTa: "இருமொழி கொள்முதல் ரசீது பரிவர்த்தனையை நிறைவு செய்கிறது.",
   },
 ] as const;
 
-function KishSpread({ project }: { project: PortfolioProject }) {
+function KishSpread({
+  project,
+  isPinned,
+  isInert,
+}: {
+  project: PortfolioProject;
+  isPinned: boolean;
+  isInert: boolean;
+}) {
   const [lang, setLang] = useState<"en" | "ta">("en");
   const [stepIdx, setStepIdx] = useState(0);
   const spreadRef = useRef<HTMLElement>(null);
@@ -1129,15 +1069,23 @@ function KishSpread({ project }: { project: PortfolioProject }) {
     <article
       ref={spreadRef}
       id="showcase-kish"
-      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#F6F3EC] text-[#141413] lg:border-t-0 lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l"
+      inert={isInert || undefined}
+      aria-hidden={isInert || undefined}
+      className={`flex min-h-full shrink-0 self-stretch items-center bg-[#0F141C] text-[#F3F5F8] ${
+        isPinned
+          ? "w-screen border-l border-[#273142] px-8 xl:px-12"
+          : "w-full border-b border-[#273142] lg:px-8 xl:px-12"
+      }`}
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
-        <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-3.5">
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 py-8 md:px-6 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-3">
+        <div className="min-w-0 space-y-3.5 lg:col-span-5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#A82E12]">{project.index}</span>
-            <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
-            <span className="text-[#5E5C57]">Bilingual Studio · EN / தமிழ்</span>
-            <span className="border border-[#141413]/25 bg-[#EFECE3] px-2 py-0.5 text-[10px] font-semibold text-[#141413]">
+            <span className="font-semibold text-[#7AA2FF]">
+              PLATE {project.index}
+            </span>
+            <span className="h-3 w-px bg-[#273142]" aria-hidden="true" />
+            <span className="text-[#B3BDCC]">Bilingual Studio · EN / தமிழ்</span>
+            <span className="rounded border border-[#7AA2FF]/45 bg-[#0047FF]/20 px-2 py-0.5 text-[10px] font-semibold text-[#7AA2FF]">
               DEMO
             </span>
           </div>
@@ -1148,33 +1096,29 @@ function KishSpread({ project }: { project: PortfolioProject }) {
             active={preview.isActive}
           />
 
-          <p className="font-serif text-xl italic leading-snug text-[#141413]">
+          <p className="font-serif text-lg italic leading-snug text-[#F3F5F8]/95">
             &ldquo;Making agricultural crop procurement transparent across both
             English and Tamil.&rdquo;
           </p>
 
-          <p className="text-sm leading-relaxed text-[#5E5C57]">
+          <p className="text-sm leading-relaxed text-[#B3BDCC]">
             {project.builtLine}
           </p>
 
-          {/* Compact Interactive 5-Stage Workflow Strip with Drawn Progress Rule */}
+          {/* Compact 5-Stage Bilingual Workflow Strip */}
           <div className="space-y-2">
-            <div className="border border-[#141413] bg-[#FAF8F4]">
-              <div className="h-[3px] w-full bg-[#DAD6CC]" aria-hidden="true">
-                <motion.div
-                  className="h-full w-full origin-left bg-[#E84A27] will-change-transform"
-                  initial={false}
-                  animate={{ scaleX: (stepIdx + 1) / KISH_STEPS.length }}
-                  transition={{
-                    duration: prefersReduced ? 0 : 0.32,
-                    ease: [0.22, 1, 0.36, 1],
+            <div className="overflow-hidden rounded border border-[#273142] bg-[#161D28]">
+              <div className="h-[2px] w-full bg-[#273142]" aria-hidden="true">
+                <div
+                  className="h-full w-full origin-left bg-[#0047FF] transition-transform duration-300 ease-out"
+                  style={{
+                    transform: `scaleX(${((stepIdx + 1) / KISH_STEPS.length).toFixed(3)})`,
                   }}
                 />
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-5">
                 {KISH_STEPS.map((st, idx) => {
                   const isActive = idx === stepIdx;
-                  const isDone = idx < stepIdx;
                   return (
                     <button
                       key={st.num}
@@ -1183,17 +1127,21 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                       onClick={() => setStepIdx(idx)}
                       className={`p-2 text-center font-mono transition-colors ${
                         isActive
-                          ? "bg-[#141413] text-[#FAF8F4]"
-                          : isDone
-                            ? "bg-[#EFECE3] text-[#141413] hover:bg-[#141413]/10"
-                            : "bg-[#FAF8F4] text-[#141413] hover:bg-[#EFECE3]"
+                          ? "bg-[#0047FF] text-[#FFFFFF]"
+                          : "bg-[#161D28] text-[#B3BDCC] hover:bg-[#0F141C] hover:text-[#F3F5F8]"
                       } ${
-                        idx < KISH_STEPS.length - 1 ? "border-b border-[#DAD6CC] sm:border-b-0 sm:border-r" : ""
-                      } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""} ${idx % 2 === 0 && idx < 4 ? "border-r border-[#DAD6CC]" : ""}`}
+                        idx < KISH_STEPS.length - 1
+                          ? "border-b border-[#273142] sm:border-b-0 sm:border-r"
+                          : ""
+                      } ${idx === 4 ? "col-span-2 sm:col-span-1" : ""} ${
+                        idx % 2 === 0 && idx < 4
+                          ? "border-r border-[#273142]"
+                          : ""
+                      }`}
                     >
                       <div
                         className={`text-[10px] font-semibold ${
-                          isActive ? "text-[#C8F135]" : "text-[#A82E12]"
+                          isActive ? "text-[#FFFFFF]" : "text-[#7AA2FF]"
                         }`}
                       >
                         {st.num}
@@ -1207,43 +1155,33 @@ function KishSpread({ project }: { project: PortfolioProject }) {
               </div>
             </div>
 
-            <div className="min-h-[38px] border-l-2 border-[#E84A27] pl-2.5">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.p
-                  key={`${currentStep.num}-${lang}`}
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, x: -4 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={prefersReduced ? { opacity: 1 } : { opacity: 0, x: 4 }}
-                  transition={{ duration: prefersReduced ? 0 : 0.2 }}
-                  className="font-mono text-[10.5px] leading-relaxed text-[#5E5C57]"
-                >
-                  <span className="font-semibold text-[#141413]">
-                    {currentStep.num} {lang === "en" ? currentStep.en : currentStep.ta}:
-                  </span>{" "}
-                  {lang === "en" ? currentStep.noteEn : currentStep.noteTa}
-                </motion.p>
-              </AnimatePresence>
-            </div>
+            <p className="min-h-[36px] border-l-2 border-[#0047FF] pl-2.5 font-mono text-[10.5px] leading-relaxed text-[#B3BDCC]">
+              <span className="font-semibold text-[#F3F5F8]">
+                {currentStep.num}{" "}
+                {lang === "en" ? currentStep.en : currentStep.ta}:
+              </span>{" "}
+              {lang === "en" ? currentStep.noteEn : currentStep.noteTa}
+            </p>
           </div>
 
           <SpreadActions project={project} />
         </div>
 
         <div className="min-w-0 lg:col-span-7">
-          <div className="border border-[#141413] bg-[#FAF8F4] p-3">
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-2">
+          <div className="rounded border border-[#273142] bg-[#161D28] p-3">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[#273142] pb-2">
               <a
                 href={project.demoUrl ?? "https://kish-app.vercel.app"}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5E5C57] transition-colors hover:text-[#A82E12]"
+                className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7AA2FF] transition-colors hover:text-[#F3F5F8]"
               >
                 <span>kish-app.vercel.app</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
               </a>
 
               <div
-                className="inline-flex border border-[#141413]"
+                className="inline-flex overflow-hidden rounded border border-[#273142]"
                 role="tablist"
                 aria-label="KISH screenshot language"
                 onKeyDown={(e) => {
@@ -1259,105 +1197,53 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                   onClick={() => setLang("en")}
                   className={`relative px-3 py-1 font-mono text-[10px] font-semibold uppercase transition-colors ${
                     lang === "en"
-                      ? "text-[#FAF8F4]"
-                      : "bg-[#FAF8F4] text-[#5E5C57] hover:text-[#141413]"
+                      ? "bg-[#0047FF] text-[#FFFFFF]"
+                      : "bg-[#0F141C] text-[#B3BDCC] hover:text-[#F3F5F8]"
                   }`}
                 >
-                  {lang === "en" && (
-                    <motion.span
-                      layoutId="kish-lang-indicator"
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#141413]"
-                      transition={
-                        prefersReduced
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 34 }
-                      }
-                    />
-                  )}
-                  <span className="relative z-10">English</span>
+                  English
                 </button>
                 <button
                   type="button"
                   role="tab"
                   aria-selected={lang === "ta"}
                   onClick={() => setLang("ta")}
-                  className={`relative px-3 py-1 font-mono text-[10px] font-semibold transition-colors ${
+                  className={`relative border-l border-[#273142] px-3 py-1 font-mono text-[10px] font-semibold transition-colors ${
                     lang === "ta"
-                      ? "text-[#FAF8F4]"
-                      : "bg-[#FAF8F4] text-[#5E5C57] hover:text-[#141413]"
+                      ? "bg-[#0047FF] text-[#FFFFFF]"
+                      : "bg-[#0F141C] text-[#B3BDCC] hover:text-[#F3F5F8]"
                   }`}
                 >
-                  {lang === "ta" && (
-                    <motion.span
-                      layoutId="kish-lang-indicator"
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-[#B83214]"
-                      transition={
-                        prefersReduced
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 34 }
-                      }
-                    />
-                  )}
-                  <span className="relative z-10">தமிழ்</span>
+                  தமிழ்
                 </button>
               </div>
             </div>
 
-            <ViewTransition name="project-hero-kish">
-              <div
-                role={prefersReduced ? undefined : "button"}
-                tabIndex={prefersReduced ? undefined : 0}
-                aria-pressed={prefersReduced ? undefined : preview.pinned}
-                aria-label={
-                  prefersReduced
-                    ? undefined
-                    : preview.isActive
-                      ? "Live preview · Muted loop — stop inline KISH preview"
-                      : "Hover / Tap to Preview Film — toggle inline KISH preview"
-                }
-                onClick={prefersReduced ? undefined : preview.togglePinned}
-                onKeyDown={(e) => {
-                  if (prefersReduced) return;
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    preview.togglePinned();
-                  }
-                }}
-                {...preview.hoverHandlers}
-                className={`group relative block aspect-[16/10] w-full overflow-hidden border border-[#DAD6CC] bg-[#F6F3EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A82E12] ${
-                  prefersReduced ? "" : "cursor-pointer"
-                }`}
-              >
-              <AnimatePresence mode="sync" initial={false}>
-                <motion.div
-                  key={lang}
-                  className="absolute inset-0 will-change-transform"
-                  initial={
+            <div className="relative">
+              <ViewTransition name="project-hero-kish">
+                <div
+                  role={prefersReduced ? undefined : "button"}
+                  tabIndex={prefersReduced ? undefined : 0}
+                  aria-pressed={prefersReduced ? undefined : preview.pinned}
+                  aria-label={
                     prefersReduced
-                      ? { opacity: 0 }
-                      : {
-                          opacity: 0.25,
-                          clipPath:
-                            lang === "ta"
-                              ? "inset(0% 100% 0% 0%)"
-                              : "inset(0% 0% 0% 100%)",
-                        }
+                      ? undefined
+                      : preview.isActive
+                        ? "Stop inline KISH preview"
+                        : "Play inline KISH preview"
                   }
-                  animate={
-                    prefersReduced
-                      ? { opacity: 1 }
-                      : {
-                          opacity: 1,
-                          clipPath: "inset(0% 0% 0% 0%)",
-                        }
-                  }
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0.2 }}
-                  transition={{
-                    duration: prefersReduced ? 0.1 : 0.45,
-                    ease: [0.22, 1, 0.36, 1],
+                  onClick={prefersReduced ? undefined : preview.togglePinned}
+                  onKeyDown={(e) => {
+                    if (prefersReduced) return;
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      preview.togglePinned();
+                    }
                   }}
+                  {...preview.hoverHandlers}
+                  className={`group relative block aspect-[16/9] w-full overflow-hidden rounded border border-[#273142] bg-[#0B0F16] ${
+                    prefersReduced ? "" : "cursor-pointer"
+                  }`}
                 >
                   <Image
                     src={screenSrc}
@@ -1367,33 +1253,35 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                         : "KISH procurement workflow interface in Tamil"
                     }
                     fill
-                    sizes="(max-width: 1024px) 92vw, 680px"
+                    sizes="(max-width: 1024px) 92vw, 640px"
                     className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                </motion.div>
-              </AnimatePresence>
 
-              <AnimatePresence>
-                {preview.isActive && preview.film && (
-                  <motion.div
-                    key="kish-film-preview"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className="pointer-events-none absolute inset-0 z-10 bg-[#141413]"
-                  >
-                    <FlagshipFilmVideo film={preview.film} />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  {preview.isActive && preview.film && (
+                    <AnimatePresence>
+                      <m.div
+                        key="kish-film-preview"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22, ease: SWISS_EASE }}
+                        className="pointer-events-none absolute inset-0 z-10 bg-[#0B0F16]"
+                      >
+                        <FlagshipFilmVideo film={preview.film} />
+                      </m.div>
+                    </AnimatePresence>
+                  )}
+                </div>
+              </ViewTransition>
 
               {preview.film && (
-                <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#FAF8F4] backdrop-blur-sm">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2.5 left-2.5 z-20 flex items-center gap-1.5 rounded border border-[#273142] bg-[#0F141C]/90 px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[#F3F5F8]"
+                >
                   <span
-                    aria-hidden="true"
                     className={`h-1.5 w-1.5 rounded-full ${
-                      preview.isActive ? "bg-[#C8F135]" : "bg-[#E84A27]"
+                      preview.isActive ? "bg-[#7AA2FF]" : "bg-[#FF7A59]"
                     }`}
                   />
                   <span>
@@ -1401,23 +1289,20 @@ function KishSpread({ project }: { project: PortfolioProject }) {
                       ? "Case study holds full film"
                       : preview.isActive
                         ? "Live preview · Muted loop"
-                        : "Hover / Tap to Preview Film"}
+                        : "Tap / Hover to preview clip"}
                   </span>
                 </div>
               )}
             </div>
-            </ViewTransition>
 
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5">
-              <p className="min-w-0 flex-1 font-mono text-[10px] text-[#5E5C57]">
-                Toggle above to switch live between verified English &amp; தமிழ்
-                screenshots. {project.caveat}
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#273142] pt-2.5">
+              <p className="min-w-0 flex-1 font-mono text-[10px] text-[#B3BDCC]">
+                Switch live between English &amp; தமிழ் views. {project.caveat}
               </p>
               {preview.film && (
                 <PreviewControlButton
                   active={preview.isActive}
                   pinned={preview.pinned}
-                  prefersReduced={prefersReduced}
                   durationSec={preview.film.durationSec}
                   onToggle={preview.togglePinned}
                 />
@@ -1431,240 +1316,159 @@ function KishSpread({ project }: { project: PortfolioProject }) {
 }
 
 /* ============================================================================
- * 04. CIVORA — Dark Charcoal #141413 Native Android Studio Plate
+ * PLATE 04 · CIVORA — Native Android Studio Emulator Frame
  * ========================================================================== */
 const CIVORA_SCREENS = [
   {
     id: "today",
     label: "Student Today",
-    dot: "bg-[#C8F135]",
+    dot: "bg-[#7AA2FF]",
     src: "/images/projects/civora/student-today.png",
     alt: "Civora Student Today dashboard on Android emulator",
   },
   {
     id: "dark",
     label: "Dark Profile",
-    dot: "bg-[#FAF8F4]/70",
+    dot: "bg-[#F3F5F8]",
     src: "/images/projects/civora/student-dark.png",
     alt: "Civora Dark appearance profile screen on Android emulator",
   },
   {
     id: "vendor",
     label: "Vendor Order",
-    dot: "bg-[#E84A27]",
+    dot: "bg-[#FF7A59]",
     src: "/images/projects/civora/vendor-order.png",
     alt: "Civora Canteen Vendor order workspace on Android emulator",
   },
 ] as const;
 
-function CivoraSpread({ project }: { project: PortfolioProject }) {
-  const [nav, setNav] = useState<{ idx: number; dir: 1 | -1 }>({
-    idx: 0,
-    dir: 1,
-  });
+function CivoraSpread({
+  project,
+  isPinned,
+  isInert,
+}: {
+  project: PortfolioProject;
+  isPinned: boolean;
+  isInert: boolean;
+}) {
+  const [screenIdx, setScreenIdx] = useState(0);
   const spreadRef = useRef<HTMLElement>(null);
   const preview = useLazyFilmPreview(project.slug, spreadRef);
-  const prefersReduced = preview.prefersReduced;
-  const chassisRef = useRef<HTMLDivElement>(null);
-  const current = CIVORA_SCREENS[nav.idx];
+  const current = CIVORA_SCREENS[screenIdx];
 
   const selectScreen = (nextIdx: number) => {
-    setNav((prev) => ({
-      idx: nextIdx,
-      dir: nextIdx >= prev.idx ? 1 : -1,
-    }));
+    setScreenIdx(nextIdx);
   };
-
-  useEffect(() => {
-    const spreadEl = spreadRef.current;
-    const chassisEl = chassisRef.current;
-    if (!spreadEl || !chassisEl || typeof window === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let entered = false;
-    let cancelled = false;
-    let revertCtx: (() => void) | null = null;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting) && !entered) {
-          entered = true;
-          observer.disconnect();
-          void import("gsap")
-            .then(({ default: gsap }) => {
-              if (cancelled || !chassisRef.current || !spreadRef.current) return;
-              const ctx = gsap.context(() => {
-                gsap.fromTo(
-                  chassisEl,
-                  {
-                    y: 26,
-                    rotateY: -6,
-                    scale: 0.96,
-                    opacity: 0.45,
-                    transformPerspective: 920,
-                  },
-                  {
-                    y: 0,
-                    rotateY: 0,
-                    scale: 1,
-                    opacity: 1,
-                    duration: 0.72,
-                    ease: "power3.out",
-                    clearProps: "transform,opacity",
-                  }
-                );
-              }, spreadEl);
-              revertCtx = () => ctx.revert();
-            })
-            .catch(() => {
-              // Ignore dynamic import cancellation
-            });
-        }
-      },
-      { threshold: 0.25 }
-    );
-    observer.observe(spreadEl);
-
-    return () => {
-      cancelled = true;
-      observer.disconnect();
-      revertCtx?.();
-    };
-  }, []);
 
   return (
     <article
       ref={spreadRef}
       id="showcase-civora"
-      className="flex h-full w-full shrink-0 items-center bg-[#141413] text-[#FAF8F4] lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l motion-safe:lg:border-[#FAF8F4]/15"
+      inert={isInert || undefined}
+      aria-hidden={isInert || undefined}
+      className={`flex min-h-full shrink-0 self-stretch items-center bg-[#0F141C] text-[#F3F5F8] ${
+        isPinned
+          ? "w-screen border-l border-[#273142] px-8 xl:px-12"
+          : "w-full border-b border-[#273142] lg:px-8 xl:px-12"
+      }`}
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
-        {/* Left: Sculpted Android Hardware Viewport Switcher */}
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 py-8 md:px-6 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4">
         <div className="order-2 flex flex-col items-center gap-3 lg:order-1 lg:col-span-6">
           <div
             {...preview.hoverHandlers}
-            className="relative flex w-full max-w-[460px] flex-col items-center justify-center"
+            className="relative flex w-full max-w-[440px] flex-col items-center justify-center"
           >
-            <div
-              ref={chassisRef}
-              className="w-full max-w-[216px] rounded-[32px] border-[4px] border-[#383633] bg-[#0B0B0A] p-2 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] will-change-transform lg:max-w-[208px]"
-            >
-              <div className="mx-auto mb-2 flex items-center justify-center gap-1.5" aria-hidden="true">
-                <span className="h-1.5 w-12 rounded-full bg-[#2A2927]" />
+            <div className="w-full max-w-[200px] rounded-[28px] border-[3px] border-[#273142] bg-[#0B0F16] p-2">
+              <div
+                className="mx-auto mb-1.5 flex items-center justify-center gap-1.5"
+                aria-hidden="true"
+              >
+                <span className="h-1.5 w-10 rounded-full bg-[#273142]" />
                 <span
                   className={`h-1.5 w-1.5 rounded-full transition-colors duration-300 ${current.dot}`}
                 />
               </div>
               <ViewTransition name="project-hero-civora">
-              <div className="relative aspect-[9/19.5] w-full overflow-hidden rounded-[24px] bg-[#0B0B0A]">
-                <AnimatePresence mode="sync" initial={false} custom={nav.dir}>
-                  <motion.div
-                    key={current.id}
-                    custom={nav.dir}
-                    className="absolute inset-0 will-change-transform"
-                    initial={
-                      prefersReduced
-                        ? { opacity: 0 }
-                        : { y: nav.dir * 26, opacity: 0, scale: 0.985 }
-                    }
-                    animate={{ y: 0, opacity: 1, scale: 1 }}
-                    exit={
-                      prefersReduced
-                        ? { opacity: 0 }
-                        : { y: nav.dir * -18, opacity: 0, scale: 0.99 }
-                    }
-                    transition={{
-                      duration: prefersReduced ? 0.1 : 0.38,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                  >
+                <div className="relative aspect-[9/19.2] w-full overflow-hidden rounded-[20px] bg-[#0B0F16]">
                   <Image
+                    key={current.id}
                     src={current.src}
                     alt={current.alt}
                     fill
-                    sizes="(max-width: 1024px) 216px, 208px"
+                    sizes="200px"
                     className="object-contain"
                   />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
+                </div>
               </ViewTransition>
             </div>
 
-            <AnimatePresence>
-              {preview.isActive && preview.film && (
-                <motion.div
+            {preview.isActive && preview.film && (
+              <AnimatePresence>
+                <m.div
                   key="civora-film-overlay"
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                  className={`absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 border border-[#C8F135]/50 bg-[#0B0B0A] p-2 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] ${
-                    preview.pinned ? "pointer-events-auto" : "pointer-events-none"
+                  transition={{ duration: 0.22, ease: SWISS_EASE }}
+                  className={`absolute inset-x-0 top-1/2 z-20 -translate-y-1/2 rounded border border-[#0047FF] bg-[#0B0F16] p-2 ${
+                    preview.pinned
+                      ? "pointer-events-auto"
+                      : "pointer-events-none"
                   }`}
                 >
-                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B0B0A]">
-                    <FlagshipFilmVideo film={preview.film} objectFit="contain" />
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0B0F16]">
+                    <FlagshipFilmVideo
+                      film={preview.film}
+                      objectFit="contain"
+                    />
                     {preview.pinned && (
                       <button
                         type="button"
                         onClick={preview.closePinned}
                         aria-label="Close Civora emulator preview clip"
-                        className="absolute right-2 top-2 inline-flex min-h-[28px] items-center gap-1 border border-[#FAF8F4]/40 bg-[#141413]/90 px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] hover:border-[#C8F135] hover:text-[#C8F135]"
+                        className="absolute right-2 top-2 inline-flex min-h-[28px] items-center gap-1 rounded border border-[#273142] bg-[#0F141C]/90 px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#F3F5F8] hover:border-[#7AA2FF] hover:text-[#7AA2FF]"
                       >
                         <X className="h-3 w-3" aria-hidden="true" />
                         <span>Close</span>
                       </button>
                     )}
-                    <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#FAF8F4]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#C8F135]" aria-hidden="true" />
-                      <span>Android 15 Emulator · Muted</span>
-                    </div>
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </m.div>
+              </AnimatePresence>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
             <div
-              className="flex flex-wrap justify-center gap-2"
+              className="flex flex-wrap justify-center gap-1.5"
               role="tablist"
               aria-label="Civora Android emulator screens"
               onKeyDown={(e) => {
                 if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
                 e.preventDefault();
                 const delta = e.key === "ArrowRight" ? 1 : -1;
-                selectScreen((nav.idx + delta + CIVORA_SCREENS.length) % CIVORA_SCREENS.length);
+                selectScreen(
+                  (screenIdx + delta + CIVORA_SCREENS.length) %
+                    CIVORA_SCREENS.length
+                );
               }}
             >
-              {CIVORA_SCREENS.map((screen, screenIdx) => {
-                const selected = screenIdx === nav.idx;
+              {CIVORA_SCREENS.map((screen, idx) => {
+                const selected = idx === screenIdx;
                 return (
                   <button
                     key={screen.id}
                     type="button"
                     role="tab"
                     aria-selected={selected}
-                    onClick={() => selectScreen(screenIdx)}
-                    className={`relative border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+                    onClick={() => selectScreen(idx)}
+                    className={`relative rounded border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
                       selected
-                        ? "border-[#C8F135] font-semibold text-[#141413]"
-                        : "border-[#FAF8F4]/25 text-[#FAF8F4]/75 hover:border-[#FAF8F4] hover:text-[#FAF8F4]"
+                        ? "border-[#0047FF] bg-[#0047FF] font-semibold text-[#FFFFFF]"
+                        : "border-[#273142] bg-[#161D28] text-[#B3BDCC] hover:border-[#7AA2FF] hover:text-[#F3F5F8]"
                     }`}
                   >
-                    {selected && (
-                      <motion.span
-                        layoutId="civora-active-tab"
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-[#C8F135]"
-                        transition={
-                          prefersReduced
-                            ? { duration: 0 }
-                            : { type: "spring", stiffness: 420, damping: 34 }
-                        }
-                      />
-                    )}
-                    <span className="relative z-10">{screen.label}</span>
+                    {screen.label}
                   </button>
                 );
               })}
@@ -1673,22 +1477,21 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
               <PreviewControlButton
                 active={preview.isActive}
                 pinned={preview.pinned}
-                prefersReduced={prefersReduced}
                 durationSec={preview.film.durationSec}
-                dark
                 onToggle={preview.togglePinned}
               />
             )}
           </div>
         </div>
 
-        {/* Right: Native Studio Copy */}
-        <div className="order-1 min-w-0 space-y-5 lg:order-2 lg:col-span-6">
+        <div className="order-1 min-w-0 space-y-3.5 lg:order-2 lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#E84A27]">{project.index}</span>
-            <span className="h-3 w-px bg-[#FAF8F4]/25" aria-hidden="true" />
-            <span className="text-[#FAF8F4]/75">Native Android Studio</span>
-            <span className="border border-[#FAF8F4]/25 px-2 py-0.5 text-[10px] text-[#FAF8F4]/85">
+            <span className="font-semibold text-[#7AA2FF]">
+              PLATE {project.index}
+            </span>
+            <span className="h-3 w-px bg-[#273142]" aria-hidden="true" />
+            <span className="text-[#B3BDCC]">Native Android Studio</span>
+            <span className="rounded border border-[#273142] bg-[#161D28] px-2 py-0.5 text-[10px] text-[#F3F5F8]">
               Kotlin · Compose
             </span>
           </div>
@@ -1697,33 +1500,38 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
             name={project.name}
             slug={project.slug}
             active={preview.isActive}
-            dark
           />
 
-          <p className="font-serif text-xl italic leading-snug text-[#FAF8F4]/90">
+          <p className="font-serif text-lg italic leading-snug text-[#F3F5F8]/95">
             &ldquo;Seven role-scoped campus workspaces governed by Firebase
             custom claims and transactional Cloud Functions.&rdquo;
           </p>
 
-          <p className="text-sm leading-relaxed text-[#FAF8F4]/75">
+          <p className="text-sm leading-relaxed text-[#B3BDCC]">
             {project.builtLine}
           </p>
 
-          <div className="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#FAF8F4]/80">
-            {["Material 3", "StateFlow", "Node 22 Functions", "Firestore Rules"].map(
-              (chip) => (
-                <span key={chip} className="border border-[#FAF8F4]/20 px-2.5 py-1">
-                  {chip}
-                </span>
-              )
-            )}
+          <div className="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-[#B3BDCC]">
+            {[
+              "Material 3",
+              "StateFlow",
+              "Node 22 Functions",
+              "Firestore Rules",
+            ].map((chip) => (
+              <span
+                key={chip}
+                className="rounded border border-[#273142] bg-[#161D28] px-2.5 py-1"
+              >
+                {chip}
+              </span>
+            ))}
           </div>
 
-          <p className="border-l-2 border-[#E84A27] pl-3 font-mono text-[11px] leading-relaxed text-[#FAF8F4]/70">
+          <p className="border-l-2 border-[#0047FF] pl-3 font-mono text-[11px] leading-relaxed text-[#B3BDCC]">
             Emulator note: {project.caveat}
           </p>
 
-          <SpreadActions project={project} dark />
+          <SpreadActions project={project} />
         </div>
       </div>
     </article>
@@ -1731,7 +1539,7 @@ function CivoraSpread({ project }: { project: PortfolioProject }) {
 }
 
 /* ============================================================================
- * 05. AGENTSHIELD — Paper Light #FAF8F4 Security Blueprint
+ * PLATE 05 · AGENTSHIELD — Deterministic Policy Gate & Audit Blueprint
  * ========================================================================== */
 const VERDICTS = [
   {
@@ -1741,12 +1549,8 @@ const VERDICTS = [
     payload: "GET /api/docs/architecture?limit=5",
     rule: "PolicyVersion.allowRead == true",
     outcome: "Permitted to safe local mock handler; audit record appended.",
-    style: "border-[#141413] bg-[#C8F135] text-[#141413]",
-    strokeColor: "#141413",
-    accentStroke: "#C8F135",
-    nodeFill: "#C8F135",
-    nodeText: "#141413",
-    nodeBorder: "#141413",
+    badgeStyle: "border-[#7AA2FF] bg-[#0047FF] text-[#FFFFFF]",
+    strokeColor: "#7AA2FF",
     branchPath: "M 320 66 C 385 66, 392 22, 460 22",
     termY: 22,
     icon: ShieldCheck,
@@ -1764,20 +1568,26 @@ const VERDICTS = [
     payload: "Action: archive orders (olderThanDays > 90)",
     rule: "Write scope OR elevated risk score",
     outcome: "Paused for single-use approval window with 409 anti-replay.",
-    style: "border-[#B45309]/50 bg-[#FEF3C7] text-[#78350F]",
-    strokeColor: "#B45309",
-    accentStroke: "#F59E0B",
-    nodeFill: "#FEF3C7",
-    nodeText: "#78350F",
-    nodeBorder: "#B45309",
+    badgeStyle: "border-[#7AA2FF]/60 bg-[#161D28] text-[#7AA2FF]",
+    strokeColor: "#7AA2FF",
     branchPath: "M 320 66 L 460 66",
     termY: 66,
     icon: Clock3,
     auditLines: [
-      { key: "stage", value: "04_policy_eval -> APPROVAL_REQUIRED (paused)" },
+      {
+        key: "stage",
+        value: "04_policy_eval -> APPROVAL_REQUIRED (paused)",
+      },
       { key: "rule_ref", value: "write_scope=true · risk_tier=elevated" },
-      { key: "payload", value: "action=archive orders (olderThanDays > 90)" },
-      { key: "token", value: "window=single-use approval window · token=demo_approval_token_XXXX · replay=409" },
+      {
+        key: "payload",
+        value: "action=archive orders (olderThanDays > 90)",
+      },
+      {
+        key: "token",
+        value:
+          "window=single-use approval window · token=demo_approval_token_XXXX · replay=409",
+      },
     ],
   },
   {
@@ -1786,13 +1596,10 @@ const VERDICTS = [
     shortLabel: "BLOCK",
     payload: "inspect('demo_not_a_real_key_XXXX')",
     rule: "Deterministic deny overrules advisory LLM",
-    outcome: "Fail-closed rejection; credential shape redacted before audit write.",
-    style: "border-[#B83214] bg-[#B83214] text-[#FAF8F4]",
-    strokeColor: "#E84A27",
-    accentStroke: "#FAF8F4",
-    nodeFill: "#B83214",
-    nodeText: "#FAF8F4",
-    nodeBorder: "#B83214",
+    outcome:
+      "Fail-closed rejection; credential shape redacted before audit write.",
+    badgeStyle: "border-[#FF7A59] bg-[#C8320F] text-[#FFFFFF]",
+    strokeColor: "#FF7A59",
     branchPath: "M 320 66 C 385 66, 392 110, 460 110",
     termY: 110,
     icon: ShieldOff,
@@ -1805,7 +1612,15 @@ const VERDICTS = [
   },
 ] as const;
 
-function AgentShieldSpread({ project }: { project: PortfolioProject }) {
+function AgentShieldSpread({
+  project,
+  isPinned,
+  isInert,
+}: {
+  project: PortfolioProject;
+  isPinned: boolean;
+  isInert: boolean;
+}) {
   const [selectedId, setSelectedId] = useState<string>("allow");
   const spreadRef = useRef<HTMLElement>(null);
   const preview = useLazyFilmPreview(project.slug, spreadRef);
@@ -1816,15 +1631,23 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
     <article
       ref={spreadRef}
       id="showcase-agentshield"
-      className="flex h-full w-full shrink-0 items-center border-t border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] lg:border-t-0 lg:px-10 xl:px-14 motion-safe:lg:w-screen motion-safe:lg:border-l"
+      inert={isInert || undefined}
+      aria-hidden={isInert || undefined}
+      className={`flex min-h-full shrink-0 self-stretch items-center bg-[#0F141C] text-[#F3F5F8] ${
+        isPinned
+          ? "w-screen border-l border-[#273142] px-8 xl:px-12"
+          : "w-full lg:px-8 xl:px-12"
+      }`}
     >
-      <div className="mx-auto grid w-full max-w-7xl items-center gap-6 px-5 py-10 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-4 xl:py-6">
-        <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-3.5">
+      <div className="mx-auto grid w-full max-w-[1440px] items-center gap-6 px-4 py-8 md:px-6 lg:grid-cols-12 lg:gap-8 lg:px-0 lg:py-3">
+        <div className="min-w-0 space-y-3.5 lg:col-span-5">
           <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.16em]">
-            <span className="font-semibold text-[#A82E12]">{project.index}</span>
-            <span className="h-3 w-px bg-[#DAD6CC]" aria-hidden="true" />
-            <span className="text-[#5E5C57]">Security Blueprint</span>
-            <span className="inline-flex items-center gap-1 border border-[#DAD6CC] bg-[#EFECE3] px-2 py-0.5 text-[10px] font-semibold text-[#5E5C57]">
+            <span className="font-semibold text-[#7AA2FF]">
+              PLATE {project.index}
+            </span>
+            <span className="h-3 w-px bg-[#273142]" aria-hidden="true" />
+            <span className="text-[#B3BDCC]">Security Blueprint</span>
+            <span className="inline-flex items-center gap-1 rounded border border-[#273142] bg-[#161D28] px-2 py-0.5 text-[10px] font-semibold text-[#B3BDCC]">
               <Lock className="h-2.5 w-2.5" aria-hidden="true" />
               PRIVATE REPO
             </span>
@@ -1836,43 +1659,41 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
             active={preview.isActive}
           />
 
-          <p className="font-serif text-xl italic leading-snug text-[#141413]">
+          <p className="font-serif text-lg italic leading-snug text-[#F3F5F8]/95">
             &ldquo;No AI agent touches a tool directly — deterministic policy
             always outranks probabilistic prompts.&rdquo;
           </p>
 
-          <p className="text-sm leading-relaxed text-[#5E5C57]">
+          <p className="text-sm leading-relaxed text-[#B3BDCC]">
             {project.builtLine}
           </p>
 
-          <p className="border-l-2 border-[#E84A27] pl-3 font-mono text-[11px] leading-relaxed text-[#5E5C57]">
+          <p className="border-l-2 border-[#0047FF] pl-3 font-mono text-[11px] leading-relaxed text-[#B3BDCC]">
             Disclosure: {project.caveat} Source repository is currently private.
           </p>
 
           <SpreadActions project={project} />
         </div>
 
-        {/* Interactive Branching Policy Evaluator & Audit Log Blueprint */}
         <div className="min-w-0 lg:col-span-7">
-          <div className="border border-[#141413] bg-[#F6F3EC] p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DAD6CC] pb-2">
-              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A82E12]">
+          <div className="rounded border border-[#273142] bg-[#161D28] p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#273142] pb-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7AA2FF]">
                 7-Stage Verdict Preview · Simulated Tools
               </span>
-              <span className="font-mono text-[10px] font-semibold text-[#141413]">
+              <span className="font-mono text-[10px] font-semibold text-[#F3F5F8]">
                 Policy &gt; Advisory LLM
               </span>
             </div>
 
-            {/* Dedicated Film Preview Trigger Strip (never blocks verdict controls) */}
             {preview.film && (
               <div
                 {...preview.hoverHandlers}
-                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 transition-colors hover:border-[#141413]"
+                className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded border border-[#273142] bg-[#0F141C] px-2.5 py-1.5 transition-colors hover:border-[#7AA2FF]"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
                   <ViewTransition name="project-hero-agentshield">
-                    <div className="relative h-7 w-12 shrink-0 overflow-hidden border border-[#141413]/20 bg-[#EFECE3]">
+                    <div className="relative h-7 w-12 shrink-0 overflow-hidden rounded border border-[#273142] bg-[#161D28]">
                       <Image
                         src={preview.film.posterSrc}
                         alt={preview.film.posterAlt}
@@ -1883,12 +1704,12 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
                     </div>
                   </ViewTransition>
                   <div className="min-w-0 font-mono text-[9.5px] uppercase tracking-[0.1em]">
-                    <span className="block truncate font-semibold text-[#141413]">
+                    <span className="block truncate font-semibold text-[#F3F5F8]">
                       {prefersReduced
                         ? "Policy Lab film in Case Study"
-                        : "Hover / Tap to Preview Film"}
+                        : "Policy Lab Simulation Clip"}
                     </span>
-                    <span className="block truncate text-[#5E5C57]">
+                    <span className="block truncate text-[#B3BDCC]">
                       {preview.film.sourceBadge}
                     </span>
                   </div>
@@ -1896,271 +1717,250 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
                 <PreviewControlButton
                   active={preview.isActive}
                   pinned={preview.pinned}
-                  prefersReduced={prefersReduced}
                   durationSec={preview.film.durationSec}
                   onToggle={preview.togglePinned}
                 />
               </div>
             )}
 
-            <div className="relative">
+            <div className="relative mt-2.5">
               {/* Branching SVG Signal Routing */}
-              <div className="mt-2.5 border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-1.5">
-              <svg
-                viewBox="0 0 600 132"
-                className="h-auto max-h-[100px] w-full"
-                aria-hidden="true"
-              >
-                {/* Incoming call path */}
-                <line
-                  x1={116}
-                  y1={66}
-                  x2={176}
-                  y2={66}
-                  stroke="#141413"
-                  strokeWidth={2}
-                  className="svg-flow-line"
-                />
+              <div className="rounded border border-[#273142] bg-[#0F141C] px-3 py-1.5">
+                <svg
+                  viewBox="0 0 600 132"
+                  className="h-auto max-h-[92px] w-full"
+                  aria-hidden="true"
+                >
+                  <line
+                    x1={116}
+                    y1={66}
+                    x2={176}
+                    y2={66}
+                    stroke="#7AA2FF"
+                    strokeWidth={2}
+                    className="svg-flow-line"
+                  />
 
-                {/* Branching policy routes */}
-                {VERDICTS.map((v) => {
-                  const isActive = v.id === active.id;
-                  return (
-                    <g key={v.id}>
-                      <path
-                        d={v.branchPath}
-                        fill="none"
-                        stroke={isActive ? v.strokeColor : "#C4BEB2"}
-                        strokeWidth={isActive ? 2.8 : 1.3}
-                        strokeOpacity={isActive ? 1 : 0.45}
-                        className="transition-all duration-300"
-                      />
-                      {isActive && (
+                  {VERDICTS.map((v) => {
+                    const isActive = v.id === active.id;
+                    return (
+                      <g key={v.id}>
                         <path
                           d={v.branchPath}
                           fill="none"
-                          stroke={v.accentStroke}
-                          strokeWidth={1.6}
-                          className="svg-flow-line"
+                          stroke={isActive ? v.strokeColor : "#273142"}
+                          strokeWidth={isActive ? 2.6 : 1.3}
                         />
-                      )}
-                      <circle
-                        cx={460}
-                        cy={v.termY}
-                        r={isActive ? 4 : 2.5}
-                        fill={isActive ? v.strokeColor : "#C4BEB2"}
-                        className="transition-all duration-300"
-                      />
-                    </g>
-                  );
-                })}
+                        {isActive && (
+                          <path
+                            d={v.branchPath}
+                            fill="none"
+                            stroke="#F3F5F8"
+                            strokeWidth={1.4}
+                            className="svg-flow-line"
+                          />
+                        )}
+                        <circle
+                          cx={460}
+                          cy={v.termY}
+                          r={isActive ? 4 : 2.5}
+                          fill={isActive ? v.strokeColor : "#273142"}
+                        />
+                      </g>
+                    );
+                  })}
 
-                {/* Tool Call source box */}
-                <rect
-                  x={10}
-                  y={44}
-                  width={106}
-                  height={44}
-                  fill="#FAF8F4"
-                  stroke="#141413"
-                  strokeWidth={1.5}
-                />
-                <text
-                  x={63}
-                  y={63}
-                  textAnchor="middle"
-                  className="fill-[#5E5C57] font-mono text-[9px] font-semibold"
-                >
-                  AGENT
-                </text>
-                <text
-                  x={63}
-                  y={77}
-                  textAnchor="middle"
-                  className="fill-[#141413] font-mono text-[10px] font-semibold"
-                >
-                  TOOL CALL
-                </text>
-
-                {/* Policy Engine hub */}
-                <rect
-                  x={176}
-                  y={40}
-                  width={144}
-                  height={52}
-                  fill="#141413"
-                  stroke="#141413"
-                  strokeWidth={1.5}
-                />
-                <text
-                  x={248}
-                  y={63}
-                  textAnchor="middle"
-                  className="fill-[#C8F135] font-mono text-[9px] font-semibold"
-                >
-                  DETERMINISTIC
-                </text>
-                <text
-                  x={248}
-                  y={78}
-                  textAnchor="middle"
-                  className="fill-[#FAF8F4] font-mono text-[10.5px] font-semibold"
-                >
-                  POLICY ENGINE
-                </text>
-
-                {/* 3 Verdict terminal nodes */}
-                {VERDICTS.map((v) => {
-                  const isActive = v.id === active.id;
-                  return (
-                    <g
-                      key={`node-${v.id}`}
-                      style={{ opacity: isActive ? 1 : 0.45 }}
-                      className="transition-opacity duration-300"
-                    >
-                      <rect
-                        x={468}
-                        y={v.termY - 15}
-                        width={122}
-                        height={30}
-                        fill={isActive ? v.nodeFill : "#EFECE3"}
-                        stroke={isActive ? v.nodeBorder : "#C4BEB2"}
-                        strokeWidth={isActive ? 1.8 : 1.1}
-                      />
-                      <text
-                        x={529}
-                        y={v.termY + 4}
-                        textAnchor="middle"
-                        fill={isActive ? v.nodeText : "#5E5C57"}
-                        className="font-mono text-[10px] font-semibold"
-                      >
-                        {v.shortLabel}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-
-            {/* Interactive Verdict Selector Cards */}
-            <div className="mt-2.5 space-y-1.5">
-              {VERDICTS.map((v) => {
-                const Icon = v.icon;
-                const isSelected = v.id === active.id;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => setSelectedId(v.id)}
-                    className={`w-full border px-3 py-2 text-left transition-all ${
-                      isSelected
-                        ? "border-[#141413] bg-[#FAF8F4] shadow-[4px_4px_0_0_#141413]"
-                        : "border-[#DAD6CC] bg-[#EFECE3]/80 hover:border-[#141413]/40 hover:bg-[#FAF8F4]"
-                    }`}
+                  <rect
+                    x={10}
+                    y={44}
+                    width={106}
+                    height={44}
+                    rx={3}
+                    fill="#161D28"
+                    stroke="#273142"
+                    strokeWidth={1.4}
+                  />
+                  <text
+                    x={63}
+                    y={63}
+                    textAnchor="middle"
+                    className="fill-[#B3BDCC] font-mono text-[9px] font-semibold"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    AGENT
+                  </text>
+                  <text
+                    x={63}
+                    y={77}
+                    textAnchor="middle"
+                    className="fill-[#F3F5F8] font-mono text-[10px] font-semibold"
+                  >
+                    TOOL CALL
+                  </text>
+
+                  <rect
+                    x={176}
+                    y={40}
+                    width={144}
+                    height={52}
+                    rx={3}
+                    fill="#0047FF"
+                    stroke="#7AA2FF"
+                    strokeWidth={1.4}
+                  />
+                  <text
+                    x={248}
+                    y={63}
+                    textAnchor="middle"
+                    className="fill-[#F3F5F8] font-mono text-[9px] font-semibold"
+                  >
+                    DETERMINISTIC
+                  </text>
+                  <text
+                    x={248}
+                    y={78}
+                    textAnchor="middle"
+                    className="fill-[#FFFFFF] font-mono text-[10.5px] font-semibold"
+                  >
+                    POLICY ENGINE
+                  </text>
+
+                  {VERDICTS.map((v) => {
+                    const isActive = v.id === active.id;
+                    return (
+                      <g
+                        key={`node-${v.id}`}
+                        style={{ opacity: isActive ? 1 : 0.45 }}
+                      >
+                        <rect
+                          x={468}
+                          y={v.termY - 15}
+                          width={122}
+                          height={30}
+                          rx={3}
+                          fill={
+                            isActive
+                              ? v.id === "block"
+                                ? "#C8320F"
+                                : "#0047FF"
+                              : "#161D28"
+                          }
+                          stroke={isActive ? v.strokeColor : "#273142"}
+                          strokeWidth={isActive ? 1.6 : 1}
+                        />
+                        <text
+                          x={529}
+                          y={v.termY + 4}
+                          textAnchor="middle"
+                          fill={isActive ? "#FFFFFF" : "#B3BDCC"}
+                          className="font-mono text-[10px] font-semibold"
+                        >
+                          {v.shortLabel}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
+
+              {/* Verdict Selector Cards */}
+              <div className="mt-2 grid gap-1.5 sm:grid-cols-3">
+                {VERDICTS.map((v) => {
+                  const Icon = v.icon;
+                  const isSelected = v.id === active.id;
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedId(v.id)}
+                      className={`rounded border p-2.5 text-left transition-colors ${
+                        isSelected
+                          ? "border-[#7AA2FF] bg-[#0F141C]"
+                          : "border-[#273142] bg-[#0F141C]/60 hover:border-[#7AA2FF]/60"
+                      }`}
+                    >
                       <span
-                        className={`inline-flex items-center gap-1.5 border px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${v.style}`}
+                        className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] ${v.badgeStyle}`}
                       >
                         <Icon className="h-3 w-3" aria-hidden="true" />
-                        <span>{v.decision}</span>
+                        <span>{v.shortLabel}</span>
                       </span>
-                      <span className="font-mono text-[10px] text-[#5E5C57]">
-                        {v.rule}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 font-mono text-xs text-[#141413]">
-                      {v.payload}
-                    </div>
-                    <p className="mt-1 text-xs text-[#5E5C57]">{v.outcome}</p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Line-by-Line Redacted Audit Log Reveal */}
-            <div className="mt-2.5 border border-[#141413] bg-[#141413] p-2.5 font-mono text-[10px] text-[#FAF8F4]">
-              <div className="mb-1.5 flex items-center justify-between border-b border-[#FAF8F4]/15 pb-1 text-[9.5px] uppercase tracking-[0.14em] text-[#FAF8F4]/65">
-                <span>Simulated Audit Record · Append-Only Trace</span>
-                <span
-                  className={
-                    active.id === "allow"
-                      ? "font-semibold text-[#C8F135]"
-                      : active.id === "approval"
-                        ? "font-semibold text-[#FEF3C7]"
-                        : "font-semibold text-[#E84A27]"
-                  }
-                >
-                  {active.shortLabel}
-                </span>
+                      <div className="mt-1.5 truncate font-mono text-[10.5px] text-[#F3F5F8]">
+                        {v.payload}
+                      </div>
+                      <p className="mt-1 text-[11px] leading-snug text-[#B3BDCC]">
+                        {v.outcome}
+                      </p>
+                    </button>
+                  );
+                })}
               </div>
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={active.id} className="space-y-1">
-                  {active.auditLines.map((line, lineIdx) => (
-                    <motion.div
-                      key={line.key}
-                      initial={prefersReduced ? { opacity: 1 } : { opacity: 0, x: -6 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={prefersReduced ? { opacity: 1 } : { opacity: 0 }}
-                      transition={{
-                        duration: prefersReduced ? 0 : 0.22,
-                        delay: prefersReduced ? 0 : lineIdx * 0.06,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      className="flex gap-2"
-                    >
-                      <span className="w-[70px] shrink-0 text-[#C8F135]">
+
+              {/* Redacted Audit Log Readout */}
+              <div className="mt-2 rounded border border-[#273142] bg-[#0B0F16] p-2.5 font-mono text-[10px] text-[#F3F5F8]">
+                <div className="mb-1 flex items-center justify-between border-b border-[#273142] pb-1 text-[9.5px] uppercase tracking-[0.14em] text-[#B3BDCC]">
+                  <span>Simulated Audit Record · Append-Only Trace</span>
+                  <span
+                    className={
+                      active.id === "block"
+                        ? "font-semibold text-[#FF7A59]"
+                        : "font-semibold text-[#7AA2FF]"
+                    }
+                  >
+                    {active.shortLabel}
+                  </span>
+                </div>
+                <div className="space-y-1">
+                  {active.auditLines.map((line) => (
+                    <div key={line.key} className="flex gap-2">
+                      <span className="w-[64px] shrink-0 text-[#7AA2FF]">
                         {line.key}:
                       </span>
                       <span
                         className={`break-all ${
                           line.key === "redacted"
-                            ? "text-[#E84A27]"
-                            : "text-[#FAF8F4]/90"
+                            ? "text-[#FF7A59]"
+                            : "text-[#F3F5F8]/90"
                         }`}
                       >
                         {line.value}
                       </span>
-                    </motion.div>
+                    </div>
                   ))}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+                </div>
+              </div>
 
-              <AnimatePresence>
-                {preview.isActive && preview.film && (
-                  <motion.div
+              {preview.isActive && preview.film && (
+                <AnimatePresence>
+                  <m.div
                     key="agentshield-film-overlay"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                    className={`absolute inset-0 z-20 flex flex-col justify-center bg-[#141413]/95 p-3 ${
-                      preview.pinned ? "pointer-events-auto" : "pointer-events-none"
+                    transition={{ duration: 0.22, ease: SWISS_EASE }}
+                    className={`absolute inset-0 z-20 flex flex-col justify-center rounded bg-[#0F141C]/95 p-3 ${
+                      preview.pinned
+                        ? "pointer-events-auto"
+                        : "pointer-events-none"
                     }`}
                   >
-                    <div className="relative aspect-[16/9] w-full overflow-hidden border border-[#FAF8F4]/25 bg-[#0D0D0C]">
+                    <div className="relative aspect-[16/9] w-full overflow-hidden rounded border border-[#273142] bg-[#0B0F16]">
                       <FlagshipFilmVideo film={preview.film} />
                       {preview.pinned && (
                         <button
                           type="button"
                           onClick={preview.closePinned}
                           aria-label="Close AgentShield preview clip"
-                          className="absolute right-2 top-2 inline-flex min-h-[28px] items-center gap-1 border border-[#FAF8F4]/40 bg-[#141413]/90 px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#FAF8F4] hover:border-[#C8F135] hover:text-[#C8F135]"
+                          className="absolute right-2 top-2 inline-flex min-h-[28px] items-center gap-1 rounded border border-[#273142] bg-[#0F141C]/90 px-2 py-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#F3F5F8] hover:border-[#7AA2FF] hover:text-[#7AA2FF]"
                         >
                           <X className="h-3 w-3" aria-hidden="true" />
                           <span>Close</span>
                         </button>
                       )}
-                      <div className="pointer-events-none absolute bottom-2 left-2 flex items-center gap-1.5 border border-[#FAF8F4]/25 bg-[#141413]/85 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#FAF8F4]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#C8F135]" aria-hidden="true" />
-                        <span>{preview.film.sourceBadge} · Muted</span>
-                      </div>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </m.div>
+                </AnimatePresence>
+              )}
             </div>
           </div>
         </div>
@@ -2170,27 +1970,131 @@ function AgentShieldSpread({ project }: { project: PortfolioProject }) {
 }
 
 /* ============================================================================
- * Main Export — Controlled Desktop Horizontal Pin + Mobile Vertical Stack
+ * Main Export — Single-Source Chapter Controller & Safe Desktop Pinning
  * ========================================================================== */
+const DESKTOP_PIN_QUERY =
+  "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
+
 export function EditorialFlagshipShowcases() {
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const chapterBarRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const chapterTablistRef = useRef<HTMLDivElement>(null);
   const tabButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<{ start: number; end: number } | null>(null);
+  const triggerRef = useRef<{
+    start: number;
+    end: number;
+    update?: () => void;
+    animation?: { progress: (p?: number) => unknown };
+  } | null>(null);
   const mmRef = useRef<{ revert: () => void } | null>(null);
   const pinLoadingRef = useRef(false);
+  const pinPromiseRef = useRef<Promise<void> | null>(null);
+  const failedPinViewportRef = useRef<string | null>(null);
   const unmountedRef = useRef(false);
+
+  // Single-source-of-truth chapter controller refs (Audit #02)
+  const requestedChapterRef = useRef(0);
+  const navRequestIdRef = useRef(0);
+  const scrollAnimRafRef = useRef(0);
+  const programmaticTargetRef = useRef<{
+    idx: number;
+    targetY: number;
+    reqId: number;
+    expiresAt: number;
+  } | null>(null);
+
   const [activeIdx, setActiveIdx] = useState(0);
-  const prefersReduced = useReducedMotion();
+  const [isPinned, setIsPinned] = useState(false);
+  const [stageMinHeight, setStageMinHeight] = useState<number | null>(null);
+  const prefersReduced = useSafeReducedMotion();
+
+  const cancelScrollTween = useCallback(() => {
+    if (scrollAnimRafRef.current !== 0) {
+      window.cancelAnimationFrame(scrollAnimRafRef.current);
+      scrollAnimRafRef.current = 0;
+    }
+  }, []);
+
+  const setProgressVisual = useCallback((ratio: number) => {
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${Math.max(
+        0.06,
+        Math.min(1, ratio)
+      ).toFixed(4)})`;
+    }
+  }, []);
+
+  const commitActiveChapter = useCallback(
+    (idx: number, syncProgress = true) => {
+      requestedChapterRef.current = idx;
+      setActiveIdx((prev) => (prev === idx ? prev : idx));
+      if (syncProgress) {
+        setProgressVisual(idx / Math.max(1, CHAPTERS.length - 1));
+      }
+    },
+    [setProgressVisual]
+  );
+
+  // Measure whether tallest panel fits cleanly below sticky header + chapter bar (Audit #04)
+  const canPinSafely = useCallback((): {
+    ok: boolean;
+    availableForPanels: number;
+  } => {
+    if (typeof window === "undefined") {
+      return { ok: false, availableForPanels: 0 };
+    }
+    if (!window.matchMedia(DESKTOP_PIN_QUERY).matches) {
+      return { ok: false, availableForPanels: 0 };
+    }
+
+    const headerEl = document.querySelector("header");
+    const headerH = headerEl
+      ? Math.ceil(headerEl.getBoundingClientRect().height)
+      : 64;
+    const chapterBarH = chapterBarRef.current
+      ? Math.ceil(chapterBarRef.current.getBoundingClientRect().height)
+      : 56;
+    const availableForPanels = window.innerHeight - headerH - chapterBarH;
+
+    const track = trackRef.current;
+    if (!track) {
+      return { ok: false, availableForPanels };
+    }
+    const panels = Array.from(
+      track.querySelectorAll<HTMLElement>('article[id^="showcase-"]')
+    );
+    const tallestPanelHeight = panels.reduce(
+      (max, panel) => Math.max(max, panel.scrollHeight),
+      0
+    );
+
+    const fitsHeight =
+      tallestPanelHeight > 0 && availableForPanels >= tallestPanelHeight + 4;
+
+    return { ok: fitsHeight, availableForPanels };
+  }, []);
+
+  // Audit #03: If focus is inside a panel that becomes inert, move focus safely to the active tab button
+  useEffect(() => {
+    if (!isPinned || typeof document === "undefined") return;
+    const activeEl = document.activeElement as HTMLElement | null;
+    if (!activeEl || !trackRef.current?.contains(activeEl)) return;
+    const spreadEl = activeEl.closest<HTMLElement>('article[id^="showcase-"]');
+    const activeSlug = CHAPTERS[activeIdx]?.slug;
+    if (spreadEl && activeSlug && spreadEl.id !== `showcase-${activeSlug}`) {
+      tabButtonRefs.current[activeIdx]?.focus({ preventScroll: true });
+    }
+  }, [activeIdx, isPinned]);
 
   useEffect(() => {
     unmountedRef.current = false;
     return () => {
       unmountedRef.current = true;
+      cancelScrollTween();
     };
-  }, []);
+  }, [cancelScrollTween]);
 
   const bySlug = new Map(flagshipProjects.map((p) => [p.slug, p]));
   const giggleGallery = bySlug.get("giggle-gallery");
@@ -2199,44 +2103,102 @@ export function EditorialFlagshipShowcases() {
   const civora = bySlug.get("civora");
   const agentshield = bySlug.get("agentshield");
 
+  const teardownPin = useCallback(
+    (resetChapter = false) => {
+      cancelScrollTween();
+      setIsPinned(false);
+      setStageMinHeight(null);
+      if (mmRef.current) {
+        mmRef.current.revert();
+        mmRef.current = null;
+      }
+      triggerRef.current = null;
+      programmaticTargetRef.current = null;
+      if (resetChapter) {
+        commitActiveChapter(0);
+      }
+    },
+    [cancelScrollTween, commitActiveChapter]
+  );
+
   const setupDesktopPin = useCallback(async () => {
-    const wrapper = wrapperRef.current;
-    const track = trackRef.current;
-    if (!wrapper || !track || typeof window === "undefined") return;
-    if (mmRef.current || pinLoadingRef.current || unmountedRef.current) return;
+    if (pinPromiseRef.current) return pinPromiseRef.current;
 
-    const desktopMedia = window.matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
-    );
-    if (!desktopMedia.matches) return;
+    const run = async () => {
+      const wrapper = wrapperRef.current;
+      const track = trackRef.current;
+      if (!wrapper || !track || typeof window === "undefined") return;
+      if (mmRef.current || pinLoadingRef.current || unmountedRef.current) return;
+      if (!window.matchMedia(DESKTOP_PIN_QUERY).matches) return;
 
-    pinLoadingRef.current = true;
-    try {
-      const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
-        import("gsap"),
-        import("gsap/ScrollTrigger"),
-      ]);
-      if (
-        unmountedRef.current ||
-        !wrapperRef.current ||
-        !trackRef.current ||
-        mmRef.current
-      ) {
+      const vpKey = `${window.innerWidth}x${window.innerHeight}`;
+      if (failedPinViewportRef.current === vpKey) return;
+
+      // Pre-flight height check before switching to horizontal flex to avoid short-viewport flash
+      const preCheck = canPinSafely();
+      if (!preCheck.ok) {
+        failedPinViewportRef.current = vpKey;
+        setIsPinned(false);
+        setStageMinHeight(null);
         return;
       }
-      if (!desktopMedia.matches) return;
 
-      if (!gsapRegistered) {
-        gsap.registerPlugin(ScrollTrigger);
-        gsapRegistered = true;
-      }
+      pinLoadingRef.current = true;
+      try {
+        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+        ]);
+        if (
+          unmountedRef.current ||
+          !wrapperRef.current ||
+          !trackRef.current ||
+          mmRef.current
+        ) {
+          return;
+        }
+        if (!window.matchMedia(DESKTOP_PIN_QUERY).matches) return;
 
-      const mm = gsap.matchMedia();
-      mmRef.current = mm;
+        const currentVpKey = `${window.innerWidth}x${window.innerHeight}`;
+        const preLoadCheck = canPinSafely();
+        if (!preLoadCheck.ok) {
+          failedPinViewportRef.current = currentVpKey;
+          setIsPinned(false);
+          setStageMinHeight(null);
+          return;
+        }
 
-      mm.add(
-        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        () => {
+        // Measure panels in horizontal flex before committing pin
+        setIsPinned(true);
+        await new Promise<void>((resolve) => {
+          window.requestAnimationFrame(() =>
+            window.requestAnimationFrame(() => resolve())
+          );
+        });
+        if (unmountedRef.current || !wrapperRef.current || !trackRef.current) {
+          return;
+        }
+
+        const check = canPinSafely();
+        if (!check.ok) {
+          failedPinViewportRef.current = `${window.innerWidth}x${window.innerHeight}`;
+          setIsPinned(false);
+          setStageMinHeight(null);
+          return;
+        }
+
+        failedPinViewportRef.current = null;
+        setStageMinHeight(check.availableForPanels);
+
+        if (!gsapRegistered) {
+          gsap.registerPlugin(ScrollTrigger);
+          gsapRegistered = true;
+        }
+
+        const mm = gsap.matchMedia();
+        mmRef.current = mm;
+
+        mm.add(DESKTOP_PIN_QUERY, () => {
           const ctx = gsap.context(() => {
             const getDistance = () =>
               Math.max(0, track.scrollWidth - wrapper.clientWidth);
@@ -2247,20 +2209,47 @@ export function EditorialFlagshipShowcases() {
               scrollTrigger: {
                 trigger: wrapper,
                 pin: true,
-                scrub: 0.65,
-                start: "top 68px",
-                end: () => `+=${Math.max(getDistance(), 1200)}`,
+                scrub: 0.35,
+                start: "top 64px",
+                end: () => `+=${Math.max(getDistance(), 1400)}`,
                 invalidateOnRefresh: true,
                 onUpdate: (self) => {
                   wrapper.scrollLeft = 0;
-                  if (progressBarRef.current) {
-                    progressBarRef.current.style.transform = `scaleX(${Math.max(0.06, self.progress).toFixed(4)})`;
+
+                  const target = programmaticTargetRef.current;
+                  if (target) {
+                    // Only keep suppressing intermediate chapter updates while request is fresh & unsettled
+                    const arrived =
+                      Math.abs(window.scrollY - target.targetY) <= 3;
+                    const expired = performance.now() > target.expiresAt;
+                    if (!arrived && !expired) {
+                      return;
+                    }
+                    if (arrived) {
+                      setProgressVisual(
+                        target.idx / Math.max(1, CHAPTERS.length - 1)
+                      );
+                      requestedChapterRef.current = target.idx;
+                      setActiveIdx((prev) =>
+                        prev === target.idx ? prev : target.idx
+                      );
+                    }
+                    programmaticTargetRef.current = null;
+                    if (arrived) return;
                   }
+
+                  setProgressVisual(self.progress);
                   const idx = Math.min(
                     CHAPTERS.length - 1,
                     Math.max(0, Math.round(self.progress * (CHAPTERS.length - 1)))
                   );
+                  requestedChapterRef.current = idx;
                   setActiveIdx((prev) => (prev === idx ? prev : idx));
+                },
+                onLeaveBack: () => {
+                  if (!programmaticTargetRef.current) {
+                    commitActiveChapter(0);
+                  }
                 },
                 onRefresh: () => {
                   wrapper.scrollLeft = 0;
@@ -2277,126 +2266,264 @@ export function EditorialFlagshipShowcases() {
             triggerRef.current = null;
             ctx.revert();
           };
-        }
-      );
-    } finally {
-      pinLoadingRef.current = false;
-    }
-  }, []);
+        });
+      } finally {
+        pinLoadingRef.current = false;
+      }
+    };
+
+    const promise = run().finally(() => {
+      if (pinPromiseRef.current === promise) {
+        pinPromiseRef.current = null;
+      }
+    });
+    pinPromiseRef.current = promise;
+    return promise;
+  }, [canPinSafely, commitActiveChapter, setProgressVisual]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
 
     let cancelled = false;
     let rafId = 0;
-    let idleId: number | null = null;
-    let timerId: ReturnType<typeof setTimeout> | null = null;
+    let resizeRaf = 0;
 
     const scheduleSetup = () => {
       if (cancelled || mmRef.current) return;
-      const desktopMedia = window.matchMedia(
-        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
-      );
-      if (!desktopMedia.matches) return;
+      if (!window.matchMedia(DESKTOP_PIN_QUERY).matches) return;
 
+      if (rafId) window.cancelAnimationFrame(rafId);
       rafId = window.requestAnimationFrame(() => {
-        if (cancelled) return;
-        const win = window as Window & {
-          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-          cancelIdleCallback?: (id: number) => void;
-        };
-        if (typeof win.requestIdleCallback === "function") {
-          idleId = win.requestIdleCallback(
-            () => {
-              if (!cancelled) setupDesktopPin();
-            },
-            { timeout: 600 }
-          );
-        } else {
-          timerId = setTimeout(() => {
-            if (!cancelled) setupDesktopPin();
-          }, 280);
-        }
+        rafId = 0;
+        if (!cancelled) void setupDesktopPin();
       });
     };
 
     scheduleSetup();
 
-    const desktopQuery = window.matchMedia(
-      "(min-width: 1024px) and (prefers-reduced-motion: no-preference)"
-    );
-    const onMediaChange = () => {
-      if (desktopQuery.matches) {
-        scheduleSetup();
-      } else if (mmRef.current) {
-        mmRef.current.revert();
-        mmRef.current = null;
-        triggerRef.current = null;
-        setActiveIdx(0);
-        if (progressBarRef.current) {
-          progressBarRef.current.style.transform = "scaleX(0.06)";
+    const desktopQuery = window.matchMedia(DESKTOP_PIN_QUERY);
+    const evaluateViewport = () => {
+      failedPinViewportRef.current = null;
+      if (!desktopQuery.matches) {
+        teardownPin(true);
+        return;
+      }
+      if (mmRef.current) {
+        const check = canPinSafely();
+        if (!check.ok) {
+          failedPinViewportRef.current = `${window.innerWidth}x${window.innerHeight}`;
+          teardownPin(false);
+        } else {
+          setStageMinHeight(check.availableForPanels);
         }
+      } else {
+        scheduleSetup();
       }
     };
-    desktopQuery.addEventListener("change", onMediaChange);
+
+    const onResize = () => {
+      failedPinViewportRef.current = null;
+      if (resizeRaf) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = 0;
+        evaluateViewport();
+      });
+    };
+
+    const onManualScrollIntent = () => {
+      if (programmaticTargetRef.current) {
+        cancelScrollTween();
+        programmaticTargetRef.current = null;
+      }
+    };
+
+    desktopQuery.addEventListener("change", evaluateViewport);
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("wheel", onManualScrollIntent, { passive: true });
+    window.addEventListener("touchstart", onManualScrollIntent, {
+      passive: true,
+    });
 
     return () => {
       cancelled = true;
-      desktopQuery.removeEventListener("change", onMediaChange);
+      desktopQuery.removeEventListener("change", evaluateViewport);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("wheel", onManualScrollIntent);
+      window.removeEventListener("touchstart", onManualScrollIntent);
       if (rafId) window.cancelAnimationFrame(rafId);
-      const win = window as Window & {
-        cancelIdleCallback?: (id: number) => void;
-      };
-      if (idleId !== null && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
-      if (timerId !== null) clearTimeout(timerId);
-      if (mmRef.current) {
-        mmRef.current.revert();
-        mmRef.current = null;
-      }
-      triggerRef.current = null;
+      if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
+      teardownPin(false);
     };
-  }, [setupDesktopPin]);
+  }, [canPinSafely, cancelScrollTween, setupDesktopPin, teardownPin]);
+
+  // Stacked vertical scroll-spy when unpinned (mobile, short laptop, 200% zoom, reduced motion)
+  useEffect(() => {
+    if (
+      isPinned ||
+      typeof window === "undefined" ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      return;
+    }
+    const track = trackRef.current;
+    if (!track) return;
+    const panels = Array.from(
+      track.querySelectorAll<HTMLElement>('article[id^="showcase-"]')
+    );
+    if (panels.length === 0) return;
+
+    const visibleIndices = new Set<number>();
+    const syncStacked = () => {
+      const target = programmaticTargetRef.current;
+      if (target && performance.now() <= target.expiresAt) return;
+      programmaticTargetRef.current = null;
+      if (visibleIndices.size === 0) return;
+      const focusLine = window.innerHeight * 0.42;
+      let matched = requestedChapterRef.current;
+      for (let i = 0; i < panels.length; i++) {
+        const r = panels[i].getBoundingClientRect();
+        if (r.top <= focusLine && r.bottom > 90) {
+          matched = i;
+        }
+      }
+      commitActiveChapter(matched);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const slug = entry.target.id.replace(/^showcase-/, "");
+          const idx = CHAPTERS.findIndex((c) => c.slug === slug);
+          if (idx < 0) continue;
+          if (entry.isIntersecting) visibleIndices.add(idx);
+          else visibleIndices.delete(idx);
+        }
+        syncStacked();
+      },
+      { rootMargin: "-15% 0px -35% 0px", threshold: 0 }
+    );
+    for (const panel of panels) observer.observe(panel);
+    window.addEventListener("scroll", syncStacked, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", syncStacked);
+    };
+  }, [isPinned, commitActiveChapter]);
 
   const jumpToChapter = useCallback(
-    (idx: number, slug: string, options?: { instant?: boolean }) => {
+    async (idx: number, slug: string, options?: { instant?: boolean }) => {
       const safeIdx = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
-      setActiveIdx(safeIdx);
-      if (progressBarRef.current) {
-        progressBarRef.current.style.transform = `scaleX(${Math.max(
-          0.06,
-          safeIdx / Math.max(1, CHAPTERS.length - 1)
-        ).toFixed(4)})`;
-      }
+      navRequestIdRef.current += 1;
+      const reqId = navRequestIdRef.current;
+      cancelScrollTween();
+
+      // Immediately update requested chapter state (monotonic last-wins, Audit #02)
+      commitActiveChapter(safeIdx, true);
+
       if (wrapperRef.current) {
         wrapperRef.current.scrollLeft = 0;
       }
 
-      if (!triggerRef.current && !prefersReduced && window.innerWidth >= 1024) {
-        void setupDesktopPin();
+      const vpKey =
+        typeof window !== "undefined"
+          ? `${window.innerWidth}x${window.innerHeight}`
+          : "";
+      if (
+        !triggerRef.current &&
+        !prefersReduced &&
+        typeof window !== "undefined" &&
+        window.matchMedia(DESKTOP_PIN_QUERY).matches &&
+        failedPinViewportRef.current !== vpKey
+      ) {
+        await setupDesktopPin();
+        if (navRequestIdRef.current !== reqId || unmountedRef.current) {
+          return;
+        }
       }
 
       const st = triggerRef.current;
       const instant = Boolean(options?.instant || prefersReduced);
+
       if (st) {
-        const targetY =
-          st.start +
-          (st.end - st.start) * (safeIdx / Math.max(1, CHAPTERS.length - 1));
-        window.scrollTo({
-          top: targetY,
-          behavior: instant ? ("instant" as ScrollBehavior) : "smooth",
-        });
+        const ratio = safeIdx / Math.max(1, CHAPTERS.length - 1);
+        const targetY = Math.round(st.start + (st.end - st.start) * ratio);
+
+        if (instant) {
+          programmaticTargetRef.current = {
+            idx: safeIdx,
+            targetY,
+            reqId,
+            expiresAt: performance.now() + 260,
+          };
+          window.scrollTo({ top: targetY, behavior: "instant" });
+          st.animation?.progress(ratio);
+          st.update?.();
+          return;
+        }
+
+        const startY = window.scrollY;
+        const deltaY = targetY - startY;
+        const durationMs = 420;
+        const startTime = performance.now();
+
+        programmaticTargetRef.current = {
+          idx: safeIdx,
+          targetY,
+          reqId,
+          expiresAt: startTime + durationMs + 400,
+        };
+
+        if (Math.abs(deltaY) <= 2) {
+          window.scrollTo({ top: targetY, behavior: "instant" });
+          st.animation?.progress(ratio);
+          st.update?.();
+          return;
+        }
+
+        const step = (now: number) => {
+          if (navRequestIdRef.current !== reqId || unmountedRef.current) {
+            scrollAnimRafRef.current = 0;
+            return;
+          }
+          const t = Math.min(1, (now - startTime) / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          window.scrollTo({
+            top: Math.round(startY + deltaY * eased),
+            behavior: "instant",
+          });
+
+          if (t < 1) {
+            scrollAnimRafRef.current = window.requestAnimationFrame(step);
+          } else {
+            scrollAnimRafRef.current = 0;
+            window.scrollTo({ top: targetY, behavior: "instant" });
+            st.animation?.progress(ratio);
+            st.update?.();
+            window.setTimeout(() => {
+              if (navRequestIdRef.current === reqId) {
+                programmaticTargetRef.current = null;
+              }
+            }, 80);
+          }
+        };
+
+        scrollAnimRafRef.current = window.requestAnimationFrame(step);
         return;
       }
 
       const el = document.getElementById(`showcase-${slug}`);
+      programmaticTargetRef.current = {
+        idx: safeIdx,
+        targetY: 0,
+        reqId,
+        expiresAt: performance.now() + (instant ? 280 : 750),
+      };
       el?.scrollIntoView({
         behavior: instant ? ("instant" as ScrollBehavior) : "smooth",
         block: "start",
       });
     },
-    [prefersReduced, setupDesktopPin]
+    [cancelScrollTween, commitActiveChapter, prefersReduced, setupDesktopPin]
   );
 
   const handleCarouselKeyDown = useCallback(
@@ -2419,7 +2546,8 @@ export function EditorialFlagshipShowcases() {
       e.preventDefault();
       const delta = e.key === "ArrowRight" ? 1 : -1;
       const nextIdx =
-        (activeIdx + delta + CHAPTERS.length) % CHAPTERS.length;
+        (requestedChapterRef.current + delta + CHAPTERS.length) %
+        CHAPTERS.length;
       const nextChapter = CHAPTERS[nextIdx];
       if (!nextChapter) return;
 
@@ -2428,7 +2556,7 @@ export function EditorialFlagshipShowcases() {
         tabButtonRefs.current[nextIdx]?.focus();
       }
     },
-    [activeIdx, jumpToChapter]
+    [jumpToChapter]
   );
 
   useEffect(() => {
@@ -2471,39 +2599,49 @@ export function EditorialFlagshipShowcases() {
     <section
       id="flagship-showcases"
       aria-labelledby="flagship-showcases-heading"
-      className="bg-[#EFECE3] text-[#141413]"
+      className="border-b border-[#273142] bg-[#0F141C] text-[#F3F5F8]"
     >
-      {/* Section Header */}
-      <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-4 px-5 pb-8 pt-14 sm:px-8">
+      {/* Dual-Polarity Dark Exhibition Stage Intro */}
+      <div className="mx-auto flex max-w-[1440px] flex-wrap items-end justify-between gap-4 px-4 pb-6 pt-12 md:px-6 lg:px-8">
         <SectionHeadingReveal
-          eyebrow="02 · SELECTED FLAGSHIP WORK · 01 — 05"
+          eyebrow="02 · EXHIBITION PLATES · 01 — 05"
+          eyebrowClassName="text-[#7AA2FF]"
           headingId="flagship-showcases-heading"
           showRule
+          titleClassName="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#F3F5F8] sm:text-4xl"
           title={
             <>
-              Five bespoke{" "}
-              <span className="font-serif font-normal italic">case spreads.</span>
+              Five flagship{" "}
+              <span className="swiss-italic-buffer font-serif font-normal italic text-[#7AA2FF]">
+                systems.
+              </span>
             </>
           }
         />
 
         <TextHoverLink
           href="/projects"
-          className="min-h-[40px] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] hover:text-[#A82E12]"
+          className="min-h-[40px] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#F3F5F8] hover:text-[#7AA2FF]"
         >
           <VariableText>View All 11 Projects</VariableText>
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+          <ArrowUpRight
+            className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            aria-hidden="true"
+          />
         </TextHoverLink>
       </div>
 
-      {/* Pinned Desktop Stage / Stacked Mobile Container */}
+      {/* Pinned Desktop Stage / Stacked Mobile & Short-Viewport Container */}
       <div
         ref={wrapperRef}
-        className="relative overflow-hidden border-y border-[#141413]"
+        className="relative overflow-hidden border-t border-[#273142] bg-[#0F141C]"
       >
-        {/* Persistent Chapter Jump Bar & Progress Hairline */}
-        <div className="relative z-20 border-b border-[#DAD6CC] bg-[#FAF8F4]/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-5 py-2 sm:px-8">
+        {/* Persistent Chapter Jump Bar & Blueprint Cobalt Progress Hairline */}
+        <div
+          ref={chapterBarRef}
+          className="relative z-20 border-b border-[#273142] bg-[#161D28]/95 backdrop-blur-sm"
+        >
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-2 md:px-6 lg:px-8">
             <div
               ref={chapterTablistRef}
               onKeyDown={(e) => {
@@ -2527,16 +2665,20 @@ export function EditorialFlagshipShowcases() {
                     tabIndex={isActive ? 0 : -1}
                     aria-selected={isActive}
                     onClick={() => jumpToChapter(idx, ch.slug)}
-                    className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] sm:min-h-[36px] ${
+                    className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AA2FF] sm:min-h-[34px] ${
                       isActive
-                        ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                        : "border-[#DAD6CC] bg-[#F6F3EC] text-[#141413]/80 hover:border-[#141413] hover:text-[#141413]"
+                        ? "border-[#0047FF] bg-[#0047FF] text-[#FFFFFF]"
+                        : "border-[#273142] bg-[#0F141C] text-[#B3BDCC] hover:border-[#7AA2FF] hover:text-[#F3F5F8]"
                     }`}
                   >
-                    <span className={isActive ? "text-[#C8F135]" : "text-[#A82E12]"}>
+                    <span
+                      className={isActive ? "text-[#FFFFFF]" : "text-[#7AA2FF]"}
+                    >
                       {ch.index}{" "}
                     </span>
-                    <span className="sr-only sm:not-sr-only">{ch.shortName}</span>
+                    <span className="sr-only sm:not-sr-only">
+                      {ch.shortName}
+                    </span>
                   </button>
                 );
               })}
@@ -2547,12 +2689,12 @@ export function EditorialFlagshipShowcases() {
                 <button
                   type="button"
                   onClick={() => {
-                    const prevIdx = Math.max(0, activeIdx - 1);
+                    const prevIdx = Math.max(0, requestedChapterRef.current - 1);
                     jumpToChapter(prevIdx, CHAPTERS[prevIdx].slug);
                   }}
                   disabled={activeIdx === 0}
                   aria-label="Prev flagship chapter"
-                  className="inline-flex min-h-[40px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[36px]"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded border border-[#273142] bg-[#0F141C] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#F3F5F8] transition-colors hover:border-[#7AA2FF] hover:bg-[#0047FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AA2FF] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[34px]"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Prev</span>
@@ -2560,58 +2702,95 @@ export function EditorialFlagshipShowcases() {
                 <button
                   type="button"
                   onClick={() => {
-                    const nextIdx = Math.min(CHAPTERS.length - 1, activeIdx + 1);
+                    const nextIdx = Math.min(
+                      CHAPTERS.length - 1,
+                      requestedChapterRef.current + 1
+                    );
                     jumpToChapter(nextIdx, CHAPTERS[nextIdx].slug);
                   }}
                   disabled={activeIdx === CHAPTERS.length - 1}
                   aria-label="Next flagship chapter"
-                  className="inline-flex min-h-[40px] items-center gap-1 border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[36px]"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded border border-[#273142] bg-[#0F141C] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-[#F3F5F8] transition-colors hover:border-[#7AA2FF] hover:bg-[#0047FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7AA2FF] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-[34px]"
                 >
                   <span>Next</span>
                   <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
 
-              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#5E5C57] lg:inline">
+              <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#B3BDCC] lg:inline">
                 {CHAPTERS[activeIdx]?.index} / 05
               </span>
             </div>
           </div>
 
-          <div
-            aria-hidden="true"
-            className="h-[2px] w-full bg-[#DAD6CC]"
-          >
+          <div aria-hidden="true" className="h-[2px] w-full bg-[#273142]">
             <div
               ref={progressBarRef}
-              className="h-full origin-left bg-[#E84A27] transition-transform duration-150"
+              className="h-full origin-left bg-[#0047FF] transition-transform duration-150"
               style={{ transform: "scaleX(0.06)" }}
             />
           </div>
         </div>
 
-        {/* 5-Spread Track: Horizontal Flex on >=lg with motion-safe, Vertical Stack on <lg or reduced-motion */}
+        {/* 5-Spread Track: Pinned Horizontal Flex on compliant desktop, Stacked everywhere else */}
         <div
           ref={trackRef}
+          style={
+            isPinned && stageMinHeight
+              ? { minHeight: `${stageMinHeight}px` }
+              : undefined
+          }
           onFocusCapture={(e) => {
-            if (typeof window === "undefined" || window.innerWidth < 1024) return;
+            if (!isPinned || typeof window === "undefined") return;
             const spread = (e.target as HTMLElement | null)?.closest<HTMLElement>(
               'article[id^="showcase-"]'
             );
             const slug = spread?.id.replace(/^showcase-/, "");
             if (!slug) return;
             const idx = CHAPTERS.findIndex((c) => c.slug === slug);
-            if (idx >= 0 && idx !== activeIdx) {
+            if (idx >= 0 && idx !== requestedChapterRef.current) {
               jumpToChapter(idx, slug, { instant: true });
             }
           }}
-          className="flex flex-col motion-safe:lg:min-h-[calc(100vh-118px)] motion-safe:lg:w-max motion-safe:lg:flex-row motion-safe:lg:items-stretch"
+          className={`flex bg-[#0F141C] ${
+            isPinned ? "w-max flex-row items-stretch" : "flex-col"
+          }`.trim()}
         >
-          {giggleGallery && <GiggleGallerySpread project={giggleGallery} />}
-          {contextos && <ContextOsSpread project={contextos} />}
-          {kish && <KishSpread project={kish} />}
-          {civora && <CivoraSpread project={civora} />}
-          {agentshield && <AgentShieldSpread project={agentshield} />}
+          {giggleGallery && (
+            <GiggleGallerySpread
+              project={giggleGallery}
+              isPinned={isPinned}
+              isInert={isPinned && activeIdx !== 0}
+            />
+          )}
+          {contextos && (
+            <ContextOsSpread
+              project={contextos}
+              isPinned={isPinned}
+              isInert={isPinned && activeIdx !== 1}
+            />
+          )}
+          {kish && (
+            <KishSpread
+              project={kish}
+              isPinned={isPinned}
+              isInert={isPinned && activeIdx !== 2}
+            />
+          )}
+          {civora && (
+            <CivoraSpread
+              project={civora}
+              isPinned={isPinned}
+              isInert={isPinned && activeIdx !== 3}
+            />
+          )}
+          {agentshield && (
+            <AgentShieldSpread
+              project={agentshield}
+              isPinned={isPinned}
+              isInert={isPinned && activeIdx !== 4}
+            />
+          )}
         </div>
       </div>
     </section>

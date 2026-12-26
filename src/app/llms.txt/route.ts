@@ -5,6 +5,7 @@ import {
   type PortfolioProject,
 } from "@/data/projects";
 import { internshipExperience } from "@/data/experience";
+import { HACKATHON_AND_EVENTS, publishedPatent } from "@/data/credentials";
 
 function formatProjectLine(p: PortfolioProject): string {
   const links: string[] = [];
@@ -37,8 +38,9 @@ export function GET() {
     "",
     `- Role: ${profile.headline}`,
     `- Location: ${profile.location}`,
-    `- Education: ${profile.education.degree} (${profile.education.period}) · ${profile.education.shortInstitution}, CGPA ${profile.education.cgpa}/${profile.education.scale}`,
-    `- Internship: ${internshipExperience.displayTitle} — guided cybersecurity training & Zabbix/Seceon monitoring exposure (not production penetration testing or SOC employment)`,
+    `- Education: ${profile.education.degree} (${profile.education.period}) · ${profile.education.shortInstitution} (${profile.education.cgpaVerificationNote})`,
+    `- Internship: ${internshipExperience.displayTitle} — guided cybersecurity training & Zabbix NOC / Seceon SOC lab exposure (${internshipExperience.fullPeriod}; supervised by ${internshipExperience.supervisor}; not production penetration testing or SOC employment)`,
+    `- Patent Application: ${publishedPatent.applicationNumber} (Filed ${publishedPatent.filingDate}, Published ${publishedPatent.publicationDate}, ${publishedPatent.journalRef}; ${publishedPatent.status}; IPO title: "${publishedPatent.title}" with TerraFarm abstract; public journal PDF: ${SITE_URL}${publishedPatent.documentFile})`,
     `- Contact: ${SITE_URL}/contact`,
     `- GitHub: ${profile.contact.github}`,
     `- LinkedIn: ${profile.contact.linkedin}`,
@@ -61,6 +63,11 @@ export function GET() {
     "",
     "## Archive Projects (06–11)",
     ...archiveProjects.map(formatProjectLine),
+    "",
+    "## Hackathons & Events (Participation Records)",
+    ...HACKATHON_AND_EVENTS.map(
+      (h) => `- ${h.name} — ${h.issuer} (${h.date} · ${h.result})`
+    ),
   ];
 
   return new Response(lines.join("\n"), {

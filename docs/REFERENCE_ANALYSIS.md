@@ -1,3 +1,7 @@
+> **HISTORICAL ARCHIVE — SUPERSEDED BY ROOT `REFERENCE_ANALYSIS.md`**
+> This document records the earlier `ruphak.me`-benchmarked `#080D18` navy design strategy and is retained solely for historical context.
+> For the current live-browser reference engineering study and SACHIN.OS redesign translation rules, see `../REFERENCE_ANALYSIS.md` at the repository root.
+
 # SACHIN.OS — Reference Analysis & Original Design Strategy
 
 **Reference benchmark inspected:** `https://www.ruphak.me/` and `https://www.ruphak.me/resume/`  

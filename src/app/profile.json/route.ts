@@ -10,6 +10,7 @@ import { internshipExperience } from "@/data/experience";
 import {
   CREDENTIAL_CATEGORIES,
   credentials,
+  HACKATHON_AND_EVENTS,
   publishedPatent,
 } from "@/data/credentials";
 
@@ -52,6 +53,8 @@ export function GET() {
       institution: profile.education.institution,
       period: profile.education.period,
       cgpa: profile.education.cgpaNumeric,
+      cgpaVerifiedSem3: 8.12,
+      cgpaVerificationNote: profile.education.cgpaVerificationNote,
     },
     profiles: {
       contact: `${SITE_URL}/contact`,
@@ -62,10 +65,15 @@ export function GET() {
     internship: {
       title: internshipExperience.displayTitle,
       company: internshipExperience.company,
+      location: internshipExperience.location,
       role: internshipExperience.role,
       period: internshipExperience.period,
+      fullPeriod: internshipExperience.fullPeriod,
+      supervisor: internshipExperience.supervisor,
+      trainers: internshipExperience.trainers,
+      projectsCompleted: internshipExperience.projectsCompleted,
       framing:
-        "Guided cybersecurity internship training & Zabbix/Seceon monitoring exposure; not production penetration testing or SOC employment.",
+        "Guided cybersecurity internship training & Zabbix/Seceon monitoring lab exposure; not production penetration testing or SOC employment.",
     },
     featuredProjects: featured,
     flagshipProjects: featured,
@@ -73,11 +81,30 @@ export function GET() {
     totalProjectsCount: projects.length,
     credentialCategories: CREDENTIAL_CATEGORIES,
     verifiedCredentialsCount: credentials.length,
+    publicVerificationUrls: credentials
+      .filter((c) => Boolean(c.credentialUrl))
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        issuer: c.issuer,
+        verificationUrl: c.credentialUrl,
+      })),
+    hackathonsAndEvents: HACKATHON_AND_EVENTS.map((h) => ({
+      id: h.id,
+      name: h.name,
+      issuer: h.issuer,
+      date: h.date,
+      result: h.result,
+    })),
     publishedPatentApplication: {
       applicationNumber: publishedPatent.applicationNumber,
       title: publishedPatent.title,
+      filingDate: publishedPatent.filingDate,
       publicationDate: publishedPatent.publicationDate,
+      journalRef: publishedPatent.journalRef,
       status: publishedPatent.status,
+      documentUrl: `${SITE_URL}${publishedPatent.documentFile}`,
+      note: "Official IPO publication carries the structural-integrity title above alongside a TerraFarm urban terrace farming abstract; awaiting request for examination (not granted).",
     },
   };
 

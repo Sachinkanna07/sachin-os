@@ -5,47 +5,24 @@ import {
   useCallback,
   useEffect,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useSafeReducedMotion } from "@/components/motion/MotionPrimitives";
 
-const EDITORIAL_EASE_ARR = [0.22, 1, 0.36, 1] as const;
+const SWISS_EASE_CSS = "cubic-bezier(0.22, 1, 0.36, 1)";
 const SCRAMBLE_GLYPHS = "0123456789ABCDEF";
 
-let gsapRegistered = false;
-let gsapBundlePromise: Promise<{
-  gsap: typeof import("gsap").default;
-  ScrollTrigger: typeof import("gsap/ScrollTrigger").ScrollTrigger;
-}> | null = null;
-
-function loadGsapScrollTrigger() {
-  if (!gsapBundlePromise) {
-    gsapBundlePromise = Promise.all([
-      import("gsap"),
-      import("gsap/ScrollTrigger"),
-    ]).then(([gsapMod, stMod]) => {
-      const gsap = gsapMod.default;
-      const ScrollTrigger = stMod.ScrollTrigger;
-      if (!gsapRegistered) {
-        gsap.registerPlugin(ScrollTrigger);
-        gsapRegistered = true;
-      }
-      return { gsap, ScrollTrigger };
-    });
-  }
-  return gsapBundlePromise;
-}
-
 /**
- * Bidirectional GSAP + ScrollTrigger hook for scroll-triggered typography reveals.
- * Replays cleanly when scrolling down (onEnter) AND scrolling back up (onEnterBack),
- * defers initial bundle parse slightly after hydration to protect mobile TBT, and
- * leaves SSR HTML 100% readable (opacity: 1, unclipped) at all times.
+ * Bidirectional IntersectionObserver + Web Animations API hook for below-the-fold typography reveals.
+ * Replays cleanly when scrolling down (direction = 1) AND scrolling back up (direction = -1),
+ * avoids parsing/loading GSAP on mobile & interior routes, and leaves SSR HTML 100% visible
+ * (opacity: 1, clip-path: none) at all times.
  */
 function useBidirectionalScrollReveal(
   enabled: boolean,
   hostRef: { current: HTMLElement | null },
-  play: (gsap: typeof import("gsap").default, direction: 1 | -1) => void
+  play: (direction: 1 | -1) => void
 ) {
   const playRef = useRef(play);
   useEffect(() => {
@@ -53,57 +30,73 @@ function useBidirectionalScrollReveal(
   });
 
   useEffect(() => {
-    if (!enabled || typeof window === "undefined") return;
+    if (
+      !enabled ||
+      typeof window === "undefined" ||
+      typeof IntersectionObserver === "undefined"
+    ) {
+      return;
+    }
     const host = hostRef.current;
     if (!host) return;
 
-    let cancelled = false;
-    let ctx: { revert: () => void } | undefined;
-    let timeoutId: number | undefined;
-    let idleId: number | undefined;
+    let wasIntersecting = false;
+    let firstObservation = true;
 
-    const attach = () => {
-      if (cancelled) return;
-      void loadGsapScrollTrigger().then(({ gsap, ScrollTrigger }) => {
-        if (cancelled) return;
-        ctx = gsap.context(() => {
-          ScrollTrigger.create({
-            trigger: host,
-            start: "top 90%",
-            end: "bottom 10%",
-            onEnter: () => playRef.current(gsap, 1),
-            onEnterBack: () => playRef.current(gsap, -1),
-          });
-        }, host);
-      });
-    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && !wasIntersecting) {
+            wasIntersecting = true;
+            if (firstObservation && entry.boundingClientRect.top < window.innerHeight * 0.7) {
+              firstObservation = false;
+              continue;
+            }
+            firstObservation = false;
+            const viewportMid =
+              (entry.rootBounds?.height ?? window.innerHeight) * 0.5;
+            const direction: 1 | -1 =
+              entry.boundingClientRect.top < viewportMid ? -1 : 1;
+            playRef.current(direction);
+          } else if (!entry.isIntersecting) {
+            wasIntersecting = false;
+            firstObservation = false;
+          }
+        }
+      },
+      { rootMargin: "-8% 0px -8% 0px", threshold: 0.02 }
+    );
 
-    const win = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    if (typeof win.requestIdleCallback === "function") {
-      idleId = win.requestIdleCallback(attach, { timeout: 350 });
-    } else {
-      timeoutId = win.setTimeout(attach, 220);
-    }
-
-    return () => {
-      cancelled = true;
-      if (idleId !== undefined && typeof win.cancelIdleCallback === "function") {
-        win.cancelIdleCallback(idleId);
-      }
-      if (timeoutId !== undefined) {
-        win.clearTimeout(timeoutId);
-      }
-      ctx?.revert();
-    };
+    observer.observe(host);
+    return () => observer.disconnect();
   }, [enabled, hostRef]);
 }
 
+function animateTransformWaapi(
+  el: HTMLElement,
+  fromTransform: string,
+  durationMs: number,
+  delayMs = 0
+) {
+  if (typeof el.animate !== "function") return;
+  try {
+    el.getAnimations().forEach((anim) => anim.cancel());
+    el.animate(
+      [{ transform: fromTransform }, { transform: "translate3d(0, 0, 0)" }],
+      {
+        duration: Math.max(120, durationMs),
+        delay: Math.max(0, delayMs),
+        easing: SWISS_EASE_CSS,
+        fill: "backwards",
+      }
+    );
+  } catch {
+    // Ignore WAAPI unsupported edge cases cleanly
+  }
+}
+
 /* -------------------------------------------------------------------------- *
- * 1. SplitTextReveal — Word or capped character staggered clip-sweep (SSR visible)
+ * 1. SplitTextReveal — Word or capped character staggered settle (SSR visible)
  * -------------------------------------------------------------------------- */
 export interface SplitTextRevealProps {
   text: string;
@@ -119,7 +112,7 @@ export interface SplitTextRevealProps {
 /**
  * Staggers concise headings/identities word-by-word or char-by-char cleanly.
  * Automatically caps char splitting at <= 48 characters to avoid DOM bloat.
- * Always keeps initial SSR markup visible (opacity: 1) and selectable.
+ * Audit #08: Initial SSR markup is 100% visible (opacity: 1, clip-path: none).
  */
 export function SplitTextReveal({
   text,
@@ -131,38 +124,29 @@ export function SplitTextReveal({
   trigger = "inView",
   className = "",
 }: SplitTextRevealProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const innerRef = useRef<HTMLSpanElement>(null);
 
   const effectiveBy = by === "char" && text.length <= 48 ? "char" : "word";
-  const stepMs = staggerMs ?? (effectiveBy === "char" ? 18 : 38);
+  const stepMs = staggerMs ?? (effectiveBy === "char" ? 18 : 42);
 
   useBidirectionalScrollReveal(
     Boolean(!prefersReduced && trigger === "inView"),
     innerRef,
-    (gsap, direction) => {
+    (direction) => {
       const container = innerRef.current;
       if (!container) return;
       const items = container.querySelectorAll<HTMLElement>("[data-split-token]");
       if (items.length === 0) return;
-
-      gsap.fromTo(
-        items,
-        {
-          clipPath: direction > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0% 0)",
-          yPercent: direction > 0 ? 70 : -55,
-        },
-        {
-          clipPath: "inset(0 0 0% 0)",
-          yPercent: 0,
-          duration: durationMs / 1000,
-          delay: delayMs / 1000,
-          stagger: stepMs / 1000,
-          ease: "power3.out",
-          overwrite: "auto",
-          clearProps: "clipPath,transform",
-        }
-      );
+      const fromY = direction > 0 ? "24%" : "-18%";
+      items.forEach((item, idx) => {
+        animateTransformWaapi(
+          item,
+          `translate3d(0, ${fromY}, 0)`,
+          durationMs,
+          delayMs + idx * stepMs
+        );
+      });
     }
   );
 
@@ -175,7 +159,7 @@ export function SplitTextReveal({
   const Tag = as;
   const isMount = trigger === "mount";
   const mountClass =
-    effectiveBy === "char" ? "atelier-mount-char" : "atelier-mount-clip";
+    effectiveBy === "char" ? "swiss-mount-char" : "swiss-mount-clip";
 
   return (
     <Tag className={className}>
@@ -192,12 +176,14 @@ export function SplitTextReveal({
             <span
               key={`tk-${i}`}
               data-split-token="true"
-              className={`inline-block${!prefersReduced && isMount ? ` ${mountClass}` : ""}`}
+              className={`inline-block${
+                !prefersReduced && isMount ? ` ${mountClass}` : ""
+              }`}
               style={
                 !prefersReduced && isMount
                   ? ({
-                      "--atelier-dur": `${durationMs}ms`,
-                      "--atelier-delay": `${offset}ms`,
+                      "--swiss-dur": `${durationMs}ms`,
+                      "--swiss-delay": `${offset}ms`,
                     } as React.CSSProperties)
                   : undefined
               }
@@ -212,7 +198,7 @@ export function SplitTextReveal({
 }
 
 /* -------------------------------------------------------------------------- *
- * 2. MaskedTextReveal — Editorial clip-path reveal (SSR readable, zero hide)
+ * 2. MaskedTextReveal — Editorial settle reveal (SSR visible, zero hide)
  * -------------------------------------------------------------------------- */
 export interface MaskedTextRevealProps {
   children: ReactNode;
@@ -221,12 +207,29 @@ export interface MaskedTextRevealProps {
   durationMs?: number;
   delayMs?: number;
   yPx?: number;
+  panelColor?:
+    | "cobalt"
+    | "persimmon"
+    | "graphite"
+    | "vermilion"
+    | "lime"
+    | "ink";
   className?: string;
 }
 
+const PANEL_WIPE_COLORS = {
+  cobalt: "bg-[#0047FF]",
+  persimmon: "bg-[#C8320F]",
+  graphite: "bg-[#0F141C]",
+  vermilion: "bg-[#C8320F]",
+  lime: "bg-[#0047FF]",
+  ink: "bg-[#0F141C]",
+} as const;
+
 /**
- * Slides concise copy/titles cleanly through a vertical clip-path mask.
- * Uses CSS clip-path keyframes on mount and bidirectional GSAP ScrollTrigger inView.
+ * Slides concise copy/titles cleanly inside a buffered reveal frame with an optional
+ * sweeping Cobalt/Persimmon/Graphite panel overlay.
+ * Audit #08: Initial SSR HTML + CSS paint keeps content at opacity: 1 and clip-path: none.
  */
 export function MaskedTextReveal({
   children,
@@ -234,56 +237,75 @@ export function MaskedTextReveal({
   trigger = "inView",
   durationMs = 420,
   delayMs = 0,
-  yPx = 20,
+  yPx = 16,
+  panelColor,
   className = "",
 }: MaskedTextRevealProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const divRef = useRef<HTMLDivElement>(null);
   const spanRef = useRef<HTMLSpanElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const innerSpanRef = useRef<HTMLSpanElement>(null);
+  const wipePanelRef = useRef<HTMLSpanElement>(null);
 
   useBidirectionalScrollReveal(
     Boolean(!prefersReduced && trigger === "inView"),
     as === "span" ? spanRef : divRef,
-    (gsap, direction) => {
+    (direction) => {
       const target = as === "span" ? innerSpanRef.current : innerRef.current;
       if (!target) return;
 
-      gsap.fromTo(
-        target,
-        {
-          clipPath: direction > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0% 0)",
-          y: direction > 0 ? yPx : -Math.round(yPx * 0.75),
-        },
-        {
-          clipPath: "inset(0 0 0% 0)",
-          y: 0,
-          duration: durationMs / 1000,
-          delay: delayMs / 1000,
-          ease: "power3.out",
-          overwrite: "auto",
-          clearProps: "clipPath,transform",
-        }
-      );
+      if (panelColor && wipePanelRef.current && typeof wipePanelRef.current.animate === "function") {
+        const panel = wipePanelRef.current;
+        const originIn = direction > 0 ? "left center" : "right center";
+        const originOut = direction > 0 ? "right center" : "left center";
+        panel.getAnimations().forEach((anim) => anim.cancel());
+        panel.animate(
+          [
+            { transform: "scaleX(0)", transformOrigin: originIn, offset: 0 },
+            { transform: "scaleX(1)", transformOrigin: originIn, offset: 0.42 },
+            { transform: "scaleX(1)", transformOrigin: originOut, offset: 0.58 },
+            { transform: "scaleX(0)", transformOrigin: originOut, offset: 1 },
+          ],
+          { duration: 400, easing: SWISS_EASE_CSS }
+        );
+      }
+
+      const fromY = direction > 0 ? yPx : -Math.round(yPx * 0.75);
+      animateTransformWaapi(target, `translate3d(0, ${fromY}px, 0)`, durationMs, delayMs);
     }
   );
 
   const isMount = trigger === "mount";
-  const innerClass = !prefersReduced && isMount ? "atelier-mount-clip" : "";
+  const innerClass = !prefersReduced && isMount ? "swiss-mount-clip" : "";
   const innerStyle =
     !prefersReduced && isMount
       ? ({
-          "--atelier-dur": `${durationMs}ms`,
-          "--atelier-delay": `${delayMs}ms`,
+          "--swiss-dur": `${durationMs}ms`,
+          "--swiss-delay": `${delayMs}ms`,
         } as React.CSSProperties)
       : undefined;
+
+  const panelWipeEl = panelColor ? (
+    <span
+      ref={wipePanelRef}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 z-10 origin-left scale-x-0 motion-reduce:hidden ${PANEL_WIPE_COLORS[panelColor]}`}
+      style={
+        !prefersReduced && isMount
+          ? {
+              animation: `swiss-panel-wipe ${Math.max(380, durationMs + 40)}ms var(--ease-editorial) ${delayMs}ms both`,
+            }
+          : undefined
+      }
+    />
+  ) : null;
 
   if (as === "span") {
     return (
       <span
         ref={spanRef}
-        className={`inline-block overflow-hidden align-bottom ${className}`.trim()}
+        className={`relative inline-block overflow-hidden swiss-italic-buffer align-bottom ${className}`.trim()}
       >
         <span
           ref={innerSpanRef}
@@ -292,21 +314,26 @@ export function MaskedTextReveal({
         >
           {children}
         </span>
+        {panelWipeEl}
       </span>
     );
   }
 
   return (
-    <div ref={divRef} className={`overflow-hidden pb-1.5 -mb-1.5 ${className}`.trim()}>
+    <div
+      ref={divRef}
+      className={`relative overflow-hidden pb-1.5 -mb-1.5 ${className}`.trim()}
+    >
       <div ref={innerRef} className={innerClass || undefined} style={innerStyle}>
         {children}
       </div>
+      {panelWipeEl}
     </div>
   );
 }
 
 /* -------------------------------------------------------------------------- *
- * 3. SplitLineReveal — Editorial multi-line staggered clip-path reveal
+ * 3. SplitLineReveal — Editorial multi-line staggered settle (SSR visible)
  * -------------------------------------------------------------------------- */
 export interface SplitLineRevealProps {
   lines: readonly ReactNode[];
@@ -318,48 +345,35 @@ export interface SplitLineRevealProps {
   lineClassName?: string;
 }
 
-/**
- * Animates multi-line editorial copy sequentially inside per-line clip frames
- * (75ms default line stagger) without splitting paragraphs into character bloat.
- */
 export function SplitLineReveal({
   lines,
   trigger = "mount",
-  staggerMs = 75,
-  durationMs = 420,
+  staggerMs = 60,
+  durationMs = 400,
   delayMs = 0,
   className = "",
   lineClassName = "",
 }: SplitLineRevealProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const hostRef = useRef<HTMLDivElement>(null);
 
   useBidirectionalScrollReveal(
     Boolean(!prefersReduced && trigger === "inView"),
     hostRef,
-    (gsap, direction) => {
+    (direction) => {
       const host = hostRef.current;
       if (!host) return;
       const lineEls = host.querySelectorAll<HTMLElement>("[data-split-line]");
       if (lineEls.length === 0) return;
-
-      gsap.fromTo(
-        lineEls,
-        {
-          clipPath: direction > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0% 0)",
-          y: direction > 0 ? 18 : -14,
-        },
-        {
-          clipPath: "inset(0 0 0% 0)",
-          y: 0,
-          duration: durationMs / 1000,
-          delay: delayMs / 1000,
-          stagger: staggerMs / 1000,
-          ease: "power3.out",
-          overwrite: "auto",
-          clearProps: "clipPath,transform",
-        }
-      );
+      const fromY = direction > 0 ? 14 : -10;
+      lineEls.forEach((lineEl, idx) => {
+        animateTransformWaapi(
+          lineEl,
+          `translate3d(0, ${fromY}px, 0)`,
+          durationMs,
+          delayMs + idx * staggerMs
+        );
+      });
     }
   );
 
@@ -374,12 +388,12 @@ export function SplitLineReveal({
         >
           <div
             data-split-line="true"
-            className={!prefersReduced && isMount ? "atelier-mount-clip" : undefined}
+            className={!prefersReduced && isMount ? "swiss-mount-clip" : undefined}
             style={
               !prefersReduced && isMount
                 ? ({
-                    "--atelier-dur": `${durationMs}ms`,
-                    "--atelier-delay": `${delayMs + idx * staggerMs}ms`,
+                    "--swiss-dur": `${durationMs}ms`,
+                    "--swiss-delay": `${delayMs + idx * staggerMs}ms`,
                   } as React.CSSProperties)
                 : undefined
             }
@@ -393,7 +407,7 @@ export function SplitLineReveal({
 }
 
 /* -------------------------------------------------------------------------- *
- * 4. KineticHeadline — Mixed serif/grotesk character & word headline sequence
+ * 4. KineticHeadline — Mixed Bricolage Grotesque & Newsreader Italic headline
  * -------------------------------------------------------------------------- */
 export interface HeadlineSegment {
   text: string;
@@ -443,8 +457,8 @@ function prepareHeadlineSegments(
 }
 
 /**
- * Multi-line editorial headline sequencer supporting alternating word-by-word
- * grotesk statements and character-by-character italic serif sweeps inside clip masks.
+ * Multi-line Kinetic Swiss display headline supporting Bricolage Grotesque + Newsreader Italic.
+ * Includes italic ascender mask buffers (DESIGN_SYSTEM.md §4.2) and zero pre-hydration hiding (Audit #08).
  */
 export function KineticHeadline({
   segments,
@@ -455,34 +469,21 @@ export function KineticHeadline({
   charStaggerMs = 18,
   className = "",
 }: KineticHeadlineProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const hostRef = useRef<HTMLHeadingElement | null>(null);
 
   useBidirectionalScrollReveal(
     Boolean(!prefersReduced && trigger === "inView"),
     hostRef,
-    (gsap, direction) => {
+    (direction) => {
       const host = hostRef.current;
       if (!host) return;
       const units = host.querySelectorAll<HTMLElement>("[data-headline-unit]");
       if (units.length === 0) return;
-
-      gsap.fromTo(
-        units,
-        {
-          clipPath: direction > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0% 0)",
-          yPercent: direction > 0 ? 70 : -55,
-        },
-        {
-          clipPath: "inset(0 0 0% 0)",
-          yPercent: 0,
-          duration: 0.42,
-          stagger: 0.032,
-          ease: "power3.out",
-          overwrite: "auto",
-          clearProps: "clipPath,transform",
-        }
-      );
+      const fromY = direction > 0 ? "22%" : "-16%";
+      units.forEach((unit, idx) => {
+        animateTransformWaapi(unit, `translate3d(0, ${fromY}, 0)`, 420, idx * 32);
+      });
     }
   );
 
@@ -504,14 +505,14 @@ export function KineticHeadline({
           const animClass =
             !prefersReduced && isMount
               ? useChars
-                ? "atelier-mount-char"
-                : "atelier-mount-clip"
+                ? "swiss-mount-char"
+                : "swiss-mount-clip"
               : "";
 
           return (
             <span
               key={`u-${uIdx}`}
-              className="inline-block overflow-hidden pb-[0.1em] -mb-[0.1em] align-bottom"
+              className="inline-block overflow-hidden px-[0.08em] -mx-[0.08em] pb-[0.06em] -mb-[0.06em] align-bottom"
             >
               <span
                 data-headline-unit="true"
@@ -519,8 +520,8 @@ export function KineticHeadline({
                 style={
                   !prefersReduced && isMount
                     ? ({
-                        "--atelier-dur": useChars ? "400ms" : "420ms",
-                        "--atelier-delay": `${delayMs}ms`,
+                        "--swiss-dur": useChars ? "360ms" : "420ms",
+                        "--swiss-delay": `${delayMs}ms`,
                       } as React.CSSProperties)
                     : undefined
                 }
@@ -556,7 +557,7 @@ export function KineticHeadline({
 }
 
 /* -------------------------------------------------------------------------- *
- * 5. TextScramble — Ref-driven monospace glyph decoder (0 React RAF renders)
+ * 5. TextScramble — Ref-driven monospace hex decoder (0 React RAF renders)
  * -------------------------------------------------------------------------- */
 export interface TextScrambleProps {
   text: string;
@@ -565,17 +566,13 @@ export interface TextScrambleProps {
   className?: string;
 }
 
-/**
- * Decodes characters cleanly from restrained engineering hex glyphs into final text
- * inside a direct DOM text ref (zero per-frame React state re-renders, zero CLS).
- */
 export function TextScramble({
   text,
   trigger = "mount",
-  durationMs = 220,
+  durationMs = 200,
   className = "",
 }: TextScrambleProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const displayRef = useRef<HTMLSpanElement>(null);
   const rafRef = useRef<number>(0);
 
@@ -600,7 +597,7 @@ export function TextScramble({
     let lastDraw = 0;
 
     const frame = (now: number) => {
-      if (now - lastDraw < 38 && now - start < durationMs) {
+      if (now - lastDraw < 34 && now - start < durationMs) {
         rafRef.current = window.requestAnimationFrame(frame);
         return;
       }
@@ -642,6 +639,13 @@ export function TextScramble({
 
   useEffect(() => {
     if (trigger === "mount" || trigger === "change") {
+      if (
+        trigger === "mount" &&
+        typeof window !== "undefined" &&
+        !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+      ) {
+        return;
+      }
       runScramble();
     }
     return () => {
@@ -681,10 +685,6 @@ export interface VariableTextProps {
   className?: string;
 }
 
-/**
- * Transitions +0.02em optical tracking & supported weight shift cleanly on hover/active state.
- * Pairs with loaded Space Grotesk (500/700) and JetBrains Mono (400/600).
- */
 export function VariableText({
   children,
   active = false,
@@ -694,7 +694,9 @@ export function VariableText({
   return (
     <span
       data-active={active ? "true" : "false"}
-      className={`atelier-variable-text${weightShift ? " atelier-variable-weight" : ""} inline-block ${className}`.trim()}
+      className={`swiss-variable-text${
+        weightShift ? " swiss-variable-weight" : ""
+      } inline-block ${className}`.trim()}
     >
       {children}
     </span>
@@ -702,7 +704,7 @@ export function VariableText({
 }
 
 /* -------------------------------------------------------------------------- *
- * 7. TextHoverLink — Hairline editorial underline with restrained motion
+ * 7. TextHoverLink — Hairline Cobalt underline with restrained motion
  * -------------------------------------------------------------------------- */
 export interface TextHoverLinkProps {
   href: string;
@@ -712,9 +714,6 @@ export interface TextHoverLinkProps {
   onClick?: () => void;
 }
 
-/**
- * Minimal editorial link with crisp left-to-right vermilion underline sweep (180ms).
- */
 export function TextHoverLink({
   href,
   children,
@@ -723,7 +722,7 @@ export function TextHoverLink({
   onClick,
 }: TextHoverLinkProps) {
   const classes =
-    `atelier-underline-link group inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27] ${className}`.trim();
+    `swiss-underline-link group inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF] ${className}`.trim();
 
   if (external) {
     return (
@@ -754,23 +753,30 @@ export interface TextMorphProps {
   className?: string;
 }
 
-/**
- * Transitions changing dynamic labels smoothly without waiting for an exit phase,
- * guaranteeing text never disappears when users switch tabs or cube faces rapidly.
- */
 export function TextMorph({ text, className = "" }: TextMorphProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
+  const spanRef = useRef<HTMLSpanElement>(null);
+  const prevTextRef = useRef(text);
+
+  useEffect(() => {
+    if (prevTextRef.current === text) return;
+    prevTextRef.current = text;
+    const el = spanRef.current;
+    if (!el || prefersReduced || typeof el.animate !== "function") return;
+    el.getAnimations().forEach((anim) => anim.cancel());
+    el.animate(
+      [
+        { opacity: 0.72, transform: "translate3d(0, 4px, 0)" },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      ],
+      { duration: 180, easing: SWISS_EASE_CSS }
+    );
+  }, [text, prefersReduced]);
 
   return (
-    <motion.span
-      key={text}
-      initial={prefersReduced ? false : { opacity: 0.55, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: prefersReduced ? 0 : 0.2, ease: EDITORIAL_EASE_ARR }}
-      className={`inline-block ${className}`.trim()}
-    >
+    <span ref={spanRef} className={`inline-block ${className}`.trim()}>
       {text}
-    </motion.span>
+    </span>
   );
 }
 
@@ -784,26 +790,27 @@ export interface SectionHeadingRevealProps {
   headingId?: string;
   eyebrowClassName?: string;
   titleClassName?: string;
+  subtitleClassName?: string;
   showRule?: boolean;
   as?: "h1" | "h2" | "h3";
 }
 
 /**
- * Bidirectional scroll-triggered editorial section header: draws the vermilion
- * hairline (scaleX 0 -> 1) and unveils the heading through a clip mask when
- * scrolling down into view AND when scrolling back up into view.
+ * Bidirectional scroll-triggered Swiss section header: draws the Cobalt hairline
+ * (scaleX 0 -> 1 over 460ms) and settles the heading smoothly without hiding SSR HTML.
  */
 export function SectionHeadingReveal({
   eyebrow,
   title,
   subtitle,
   headingId,
-  eyebrowClassName = "text-[#A82E12]",
-  titleClassName = "mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#141413] sm:text-4xl",
+  eyebrowClassName = "text-[#0035C5]",
+  titleClassName = "mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#0F141C] sm:text-4xl",
+  subtitleClassName = "mt-2 max-w-2xl text-sm leading-relaxed text-[#46505E]",
   showRule = false,
   as = "h2",
 }: SectionHeadingRevealProps) {
-  const prefersReduced = useReducedMotion();
+  const prefersReduced = useSafeReducedMotion();
   const hostRef = useRef<HTMLDivElement | null>(null);
   const ruleRef = useRef<HTMLSpanElement | null>(null);
   const titleWrapRef = useRef<HTMLDivElement | null>(null);
@@ -811,35 +818,17 @@ export function SectionHeadingReveal({
   useBidirectionalScrollReveal(
     Boolean(!prefersReduced),
     hostRef,
-    (gsap, direction) => {
-      if (ruleRef.current) {
-        gsap.fromTo(
-          ruleRef.current,
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.36,
-            ease: "power3.out",
-            overwrite: "auto",
-          }
+    (direction) => {
+      if (ruleRef.current && typeof ruleRef.current.animate === "function") {
+        ruleRef.current.getAnimations().forEach((anim) => anim.cancel());
+        ruleRef.current.animate(
+          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          { duration: 460, easing: SWISS_EASE_CSS }
         );
       }
       if (titleWrapRef.current) {
-        gsap.fromTo(
-          titleWrapRef.current,
-          {
-            clipPath: direction > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0% 0)",
-            y: direction > 0 ? 18 : -14,
-          },
-          {
-            clipPath: "inset(0 0 0% 0)",
-            y: 0,
-            duration: 0.44,
-            ease: "power3.out",
-            overwrite: "auto",
-            clearProps: "clipPath,transform",
-          }
-        );
+        const fromY = direction > 0 ? 12 : -10;
+        animateTransformWaapi(titleWrapRef.current, `translate3d(0, ${fromY}px, 0)`, 420, 0);
       }
     }
   );
@@ -853,7 +842,7 @@ export function SectionHeadingReveal({
           <span
             ref={ruleRef}
             aria-hidden="true"
-            className="inline-block h-[1.5px] w-6 origin-left bg-[#E84A27]"
+            className="inline-block h-[1.5px] w-6 origin-left bg-[#0047FF]"
           />
         )}
         <p
@@ -863,7 +852,7 @@ export function SectionHeadingReveal({
         </p>
       </div>
 
-      <div className="overflow-hidden pb-1.5 -mb-1.5">
+      <div className="overflow-hidden swiss-italic-buffer pb-1 -mb-1">
         <div ref={titleWrapRef}>
           <TitleTag id={headingId} className={titleClassName}>
             {title}
@@ -871,11 +860,76 @@ export function SectionHeadingReveal({
         </div>
       </div>
 
-      {subtitle && (
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5E5C57]">
-          {subtitle}
-        </p>
-      )}
+      {subtitle && <p className={subtitleClassName}>{subtitle}</p>}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- *
+ * 10. ScrollDirectionTicker — Kinetic engineering band with directional skew
+ * -------------------------------------------------------------------------- */
+export function ScrollDirectionTicker({
+  items,
+  className = "",
+}: {
+  items: readonly string[];
+  className?: string;
+}) {
+  const prefersReduced = useSafeReducedMotion();
+  const [scrollDir, setScrollDir] = useState<"down" | "up" | "idle">("idle");
+
+  useEffect(() => {
+    if (prefersReduced || typeof window === "undefined") return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let lastY = window.scrollY;
+    let idleTimer = 0;
+
+    const onScroll = () => {
+      const nextY = window.scrollY;
+      if (nextY > lastY + 2) {
+        setScrollDir("down");
+      } else if (nextY < lastY - 2) {
+        setScrollDir("up");
+      }
+      lastY = nextY;
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => setScrollDir("idle"), 160);
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(idleTimer);
+    };
+  }, [prefersReduced]);
+
+  return (
+    <div
+      id="discipline-ticker"
+      data-scroll-dir={prefersReduced ? "idle" : scrollDir}
+      className={`overflow-hidden border-y border-[#273142] bg-[#0F141C] py-2.5 text-[#F3F5F8] ${className}`.trim()}
+    >
+      <div className="sr-only">{items.join(" · ")}</div>
+      <div aria-hidden="true" className="swiss-ticker-track">
+        {[0, 1].map((dupIdx) => (
+          <div
+            key={dupIdx}
+            className="flex shrink-0 items-center gap-6 pr-6 font-mono text-[11px] font-semibold uppercase tracking-[0.18em]"
+          >
+            {items.map((label, idx) => (
+              <span
+                key={`${dupIdx}-${idx}`}
+                className="swiss-ticker-item inline-flex items-center gap-6 whitespace-nowrap"
+              >
+                <span className={idx % 2 === 0 ? "text-[#F3F5F8]" : "text-[#7AA2FF]"}>
+                  {label}
+                </span>
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#C8320F]" />
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

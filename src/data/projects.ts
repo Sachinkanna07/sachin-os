@@ -995,15 +995,10 @@ export const projects: PortfolioProject[] = [
     stack: ["React", "Flask", "SQLite", "OAuth 2.0"],
     highlights: [
       "Terrace listing, availability scheduling, and booking prototype",
-      "Associated with published Indian Patent Application 202541107144 A (team filing)",
+      "Associated with published Indian Patent Application 202541107144 A (awaiting examination, not granted; IPO title 'Advanced crack detection using AI and IoT for structural integrity' with TerraFarm abstract)",
     ],
     caveat: "Academic and prototype marketplace concept.",
     screenshots: [
-      {
-        src: "/images/projects/terrafarm/system-architecture.png",
-        caption: "TerraFarm System Architecture diagram from project documentation",
-        alt: "TerraFarm system architecture diagram",
-      },
       {
         src: "/images/projects/terrafarm/flow-diagram.png",
         caption: "TerraFarm workflow diagram from project documentation",

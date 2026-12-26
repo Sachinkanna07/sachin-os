@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useSafeReducedMotion } from "@/components/motion/MotionPrimitives";
 import {
   ArrowLeft,
   ArrowRight,
@@ -43,40 +44,47 @@ const LAYERS: ("all" | ArchitectureNode["layer"])[] = [
 
 const layerStyles: Record<
   ArchitectureNode["layer"],
-  { stroke: string; badge: string; labelColor: string; dot: string }
+  { stroke: string; badge: string; labelColor: string; darkLabelColor: string }
 > = {
   client: {
-    stroke: "#E84A27",
-    badge: "border-[#A82E12]/40 bg-[#E84A27]/10 text-[#A82E12]",
-    labelColor: "#A82E12",
-    dot: "bg-[#E84A27]",
+    stroke: "#7AA2FF",
+    badge: "border-[#0035C5]/35 bg-[#FFFFFF] text-[#0035C5]",
+    labelColor: "#0035C5",
+    darkLabelColor: "#7AA2FF",
   },
   core: {
-    stroke: "#141413",
-    badge: "border-[#141413]/30 bg-[#141413]/5 text-[#141413]",
-    labelColor: "#141413",
-    dot: "bg-[#141413]",
+    stroke: "#46505E",
+    badge: "border-[#0F141C]/25 bg-[#E8ECF2] text-[#0F141C]",
+    labelColor: "#0F141C",
+    darkLabelColor: "#F3F5F8",
   },
   data: {
-    stroke: "#5E5C57",
-    badge: "border-[#5E5C57]/40 bg-[#5E5C57]/10 text-[#595751]",
-    labelColor: "#595751",
-    dot: "bg-[#5E5C57]",
+    stroke: "#6B788C",
+    badge: "border-[#CBD2DF] bg-[#F3F5F8] text-[#46505E]",
+    labelColor: "#46505E",
+    darkLabelColor: "#B3BDCC",
   },
   external: {
-    stroke: "#8A6D1D",
-    badge: "border-[#8A6D1D]/40 bg-[#8A6D1D]/10 text-[#7A5E14]",
-    labelColor: "#7A5E14",
-    dot: "bg-[#8A6D1D]",
+    stroke: "#FF7A59",
+    badge: "border-[#C8320F]/45 bg-[#FFFFFF] text-[#C8320F]",
+    labelColor: "#C8320F",
+    darkLabelColor: "#FF7A59",
   },
 };
 
+const LAYER_PLAIN_SUMMARY: Record<ArchitectureNode["layer"], string> = {
+  client: "User-facing interface or API entry point where requests originate.",
+  core: "Core business logic, validation, policy enforcement, or orchestration.",
+  data: "Durable persistence, relational locks, or state storage layer.",
+  external: "External provider, model runtime, or sandboxed downstream service.",
+};
+
 const scopeBadgeStyles: Record<ArchitectureScopeTone, string> = {
-  verified: "border-[#141413] bg-[#141413] text-[#C8F135]",
-  prototype: "border-[#8A6D1D] bg-[#8A6D1D]/15 text-[#7A5E14]",
-  simulated: "border-[#5E5C57] bg-[#EFECE3] text-[#141413]",
-  "test-mode": "border-[#A82E12] bg-[#E84A27]/12 text-[#A82E12]",
-  emulator: "border-[#141413] bg-[#EFECE3] text-[#141413]",
+  verified: "border-[#0F141C] bg-[#0F141C] text-[#F3F5F8]",
+  prototype: "border-[#C8320F] bg-[#FFFFFF] text-[#C8320F]",
+  simulated: "border-[#0035C5]/40 bg-[#FFFFFF] text-[#0035C5]",
+  "test-mode": "border-[#C8320F] bg-[#C8320F] text-[#FFFFFF]",
+  emulator: "border-[#CBD2DF] bg-[#E8ECF2] text-[#0F141C]",
 };
 
 interface NodeBox {
@@ -95,7 +103,11 @@ function truncateText(text: string, maxChars: number): string {
   return `${text.slice(0, maxChars - 1)}…`;
 }
 
-function buildEdgePath(from: NodeBox, to: NodeBox, curveOffset = 0): {
+function buildEdgePath(
+  from: NodeBox,
+  to: NodeBox,
+  curveOffset = 0
+): {
   d: string;
   labelX: number;
   labelY: number;
@@ -103,7 +115,6 @@ function buildEdgePath(from: NodeBox, to: NodeBox, curveOffset = 0): {
   const dx = to.cx - from.cx;
   const dy = to.cy - from.cy;
 
-  // Same row horizontal connection
   if (Math.abs(from.row - to.row) === 0) {
     const goingRight = dx >= 0;
     const startX = goingRight ? from.x + from.w : from.x;
@@ -117,7 +128,6 @@ function buildEdgePath(from: NodeBox, to: NodeBox, curveOffset = 0): {
         labelY: y - 10,
       };
     }
-    // Jump over intermediate column along top arc
     const arcY = from.y - 26 - Math.abs(curveOffset);
     return {
       d: `M ${from.cx} ${from.y} C ${from.cx} ${arcY}, ${to.cx} ${arcY}, ${to.cx} ${to.y}`,
@@ -126,7 +136,6 @@ function buildEdgePath(from: NodeBox, to: NodeBox, curveOffset = 0): {
     };
   }
 
-  // Same column vertical connection
   if (Math.abs(from.col - to.col) === 0) {
     const goingDown = dy >= 0;
     const startY = goingDown ? from.y + from.h : from.y;
@@ -139,7 +148,6 @@ function buildEdgePath(from: NodeBox, to: NodeBox, curveOffset = 0): {
     };
   }
 
-  // Diagonal across rows: connect bottom/top edge smoothly with cubic curve
   const goingDown = dy >= 0;
   const startX = from.cx + (dx >= 0 ? 18 : -18) + curveOffset * 0.4;
   const startY = goingDown ? from.y + from.h : from.y;
@@ -174,8 +182,9 @@ export function ArchitectureDiagram({
   traceSequence?: string[];
 }) {
   const uid = useId().replace(/:/g, "");
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useSafeReducedMotion();
   const stageButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const svgNodeRefs = useRef<Array<SVGGElement | null>>([]);
 
   const orderedTraceIds = useMemo(() => {
     if (traceSequence && traceSequence.length > 0) {
@@ -210,7 +219,6 @@ export function ArchitectureDiagram({
     [outgoing]
   );
 
-  // Clean auto-play interval (stops automatically at last step or when reduced motion is active)
   useEffect(() => {
     if (!isAutoPlaying || prefersReducedMotion || orderedTraceIds.length === 0) {
       return;
@@ -228,7 +236,6 @@ export function ArchitectureDiagram({
     return () => window.clearInterval(timer);
   }, [isAutoPlaying, prefersReducedMotion, orderedTraceIds.length]);
 
-  // SVG Layout geometry
   const cols = nodes.length <= 3 ? nodes.length : nodes.length === 4 ? 2 : 3;
   const boxW = 224;
   const boxH = 88;
@@ -244,7 +251,6 @@ export function ArchitectureDiagram({
   nodes.forEach((n, idx) => {
     const row = Math.floor(idx / cols);
     const col = idx % cols;
-    // Center last row if incomplete for crisp visual balance
     const itemsInRow =
       row === rows - 1 ? nodes.length - row * cols : cols;
     const rowOffset = ((cols - itemsInRow) * (boxW + gapX)) / 2;
@@ -262,7 +268,6 @@ export function ArchitectureDiagram({
     });
   });
 
-  // Detect parallel/bidirectional edge pairs so paths don't overlap
   const pairCounts = new Map<string, number>();
   edges.forEach((edge) => {
     const key = [edge.from, edge.to].sort().join("::");
@@ -312,7 +317,8 @@ export function ArchitectureDiagram({
 
   const handleStageKeyDown = (
     e: React.KeyboardEvent,
-    currentIdx: number
+    currentIdx: number,
+    refSource: "strip" | "svg"
   ) => {
     if (e.key === "ArrowRight") {
       e.preventDefault();
@@ -320,7 +326,8 @@ export function ArchitectureDiagram({
       const next = nodes[nextIdx];
       if (next) {
         selectNode(next.id);
-        stageButtonRefs.current[nextIdx]?.focus();
+        if (refSource === "svg") svgNodeRefs.current[nextIdx]?.focus();
+        else stageButtonRefs.current[nextIdx]?.focus();
       }
     } else if (e.key === "ArrowLeft") {
       e.preventDefault();
@@ -328,8 +335,13 @@ export function ArchitectureDiagram({
       const prev = nodes[prevIdx];
       if (prev) {
         selectNode(prev.id);
-        stageButtonRefs.current[prevIdx]?.focus();
+        if (refSource === "svg") svgNodeRefs.current[prevIdx]?.focus();
+        else stageButtonRefs.current[prevIdx]?.focus();
       }
+    } else if (refSource === "svg" && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      const current = nodes[currentIdx];
+      if (current) selectNode(current.id);
     }
   };
 
@@ -341,31 +353,31 @@ export function ArchitectureDiagram({
   const arrowOutId = `arch-arrow-out-${uid}`;
   const arrowInId = `arch-arrow-in-${uid}`;
   const arrowMutedId = `arch-arrow-muted-${uid}`;
+  const inspectorRegionId = `arch-inspector-${uid}`;
 
   return (
-    <div className="rounded-sm border border-[#141413] bg-[#FAF8F4] p-4 sm:p-5">
+    <div className="swiss-surface-paper p-4 sm:p-5">
       {/* Header & Controls */}
-      <div className="flex flex-col gap-3 border-b border-[#DAD6CC] pb-3.5 lg:flex-row lg:items-start lg:justify-between">
+      <div className="flex flex-col gap-3 border-b border-[#CBD2DF] pb-3.5 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-              Interactive Architecture Inspector
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
+              Interactive Blueprint Schematic
             </p>
             {scopeLabel && (
               <span
-                className={`rounded-sm border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${scopeBadgeStyles[scopeTone]}`}
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${scopeBadgeStyles[scopeTone]}`}
               >
                 {scopeLabel}
               </span>
             )}
           </div>
-          <p className="mt-1 font-sans text-sm font-bold text-[#141413] sm:text-base">
+          <p className="mt-1 font-display text-base font-bold text-[#0F141C] sm:text-lg">
             {title}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          {/* Layer Filters */}
           {LAYERS.filter(
             (l) => l === "all" || nodes.some((n) => n.layer === l)
           ).map((layer) => (
@@ -374,17 +386,16 @@ export function ArchitectureDiagram({
               type="button"
               onClick={() => setLayerFilter(layer)}
               aria-pressed={layerFilter === layer}
-              className={`min-h-[30px] rounded-sm border px-2 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+              className={`min-h-[34px] rounded border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
                 layerFilter === layer
-                  ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                  : "border-[#DAD6CC] bg-[#F6F3EC] text-[#595751] hover:border-[#141413] hover:text-[#141413]"
+                  ? "border-[#0F141C] bg-[#0F141C] text-[#F3F5F8]"
+                  : "border-[#CBD2DF] bg-[#F3F5F8] text-[#46505E] hover:border-[#0F141C] hover:text-[#0F141C]"
               }`}
             >
               {layer}
             </button>
           ))}
 
-          {/* View Mode Toggle (available everywhere so mobile can inspect SVG & desktop can open accordion) */}
           <button
             type="button"
             onClick={() =>
@@ -392,11 +403,11 @@ export function ArchitectureDiagram({
                 prev === "diagram" ? "accordion" : "diagram"
               )
             }
-            className="ml-0.5 inline-flex min-h-[30px] items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-[#141413] transition-colors hover:border-[#141413]"
+            className="ml-0.5 inline-flex min-h-[34px] items-center gap-1 rounded border border-[#CBD2DF] bg-[#E8ECF2] px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-[#0F141C] transition-colors hover:border-[#0F141C]"
             aria-label={
               viewMode === "diagram"
                 ? "Switch to step accordion view"
-                : "Switch to interactive SVG view"
+                : "Switch to interactive SVG blueprint view"
             }
           >
             {viewMode === "diagram" ? (
@@ -407,22 +418,21 @@ export function ArchitectureDiagram({
             ) : (
               <>
                 <Network className="h-3 w-3" aria-hidden="true" />
-                <span className="hidden sm:inline">SVG Map</span>
+                <span className="hidden sm:inline">Blueprint</span>
               </>
             )}
           </button>
 
-          {/* Trace Data Flow Button */}
           <button
             type="button"
             onClick={advanceTrace}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-sm border border-[#E84A27] bg-[#B83214] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#FAF8F4] transition-colors hover:bg-[#99280F]"
+            className="inline-flex min-h-[34px] items-center gap-1.5 rounded border border-[#0047FF] bg-[#0047FF] px-3 py-1 font-mono text-[11px] font-semibold text-[#FFFFFF] transition-colors hover:bg-[#0F141C] hover:border-[#0F141C]"
           >
             <Play className="h-3 w-3" aria-hidden="true" />
             <span>
               {traceStep >= 0
                 ? `Next (${traceStep + 1}/${orderedTraceIds.length})`
-                : "Trace Data Flow"}
+                : "Trace Signal Flow"}
             </span>
           </button>
 
@@ -431,7 +441,7 @@ export function ArchitectureDiagram({
               type="button"
               onClick={resetTrace}
               aria-label="Reset pipeline trace"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-2 py-1 font-mono text-[11px] text-[#595751] transition-colors hover:border-[#141413] hover:text-[#141413]"
+              className="inline-flex min-h-[34px] items-center gap-1 rounded border border-[#CBD2DF] bg-[#E8ECF2] px-2.5 py-1 font-mono text-[11px] text-[#46505E] transition-colors hover:border-[#0F141C] hover:text-[#0F141C]"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -439,9 +449,8 @@ export function ArchitectureDiagram({
         </div>
       </div>
 
-      {/* Explicit Architecture Note (e.g. opt-in graph retrieval or simulated scope) */}
       {architectureNote && (
-        <div className="mt-3 rounded-sm border border-[#DAD6CC] border-l-2 border-l-[#E84A27] bg-[#EFECE3] px-3 py-2 font-mono text-[11px] leading-relaxed text-[#141413]">
+        <div className="mt-3 rounded border border-[#CBD2DF] border-l-2 border-l-[#0047FF] bg-[#E8ECF2] px-3.5 py-2.5 font-mono text-[11px] leading-relaxed text-[#0F141C]">
           {architectureNote}
         </div>
       )}
@@ -455,16 +464,18 @@ export function ArchitectureDiagram({
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.18 }}
             aria-live="polite"
-            className="mt-3 rounded-sm border border-[#141413] bg-[#141413] px-3.5 py-3 text-[#FAF8F4]"
+            className="mt-3 rounded border border-[#273142] bg-[#0F141C] px-3.5 py-3 text-[#F3F5F8]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 font-mono text-[11px]">
-                <span className="font-semibold text-[#C8F135]">
-                  TRACE {String(traceStep + 1).padStart(2, "0")}/
+                <span className="font-semibold text-[#7AA2FF]">
+                  SIGNAL {String(traceStep + 1).padStart(2, "0")}/
                   {String(orderedTraceIds.length).padStart(2, "0")}
                 </span>
-                <span className="text-[#A39E93]" aria-hidden="true">·</span>
-                <span className="font-semibold text-[#FAF8F4]">
+                <span className="text-[#B3BDCC]" aria-hidden="true">
+                  /
+                </span>
+                <span className="font-semibold text-[#F3F5F8]">
                   {selected?.label}
                 </span>
               </div>
@@ -473,7 +484,7 @@ export function ArchitectureDiagram({
                   type="button"
                   onClick={stepBackTrace}
                   aria-label="Previous trace step"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-[#2B2A27] bg-[#1E1D1B] text-[#FAF8F4] transition-colors hover:border-[#C8F135] hover:text-[#C8F135]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#273142] bg-[#161D28] text-[#F3F5F8] transition-colors hover:border-[#7AA2FF] hover:text-[#7AA2FF]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -486,7 +497,7 @@ export function ArchitectureDiagram({
                         ? "Pause automatic trace"
                         : "Auto-play trace"
                     }
-                    className="inline-flex h-7 items-center gap-1 rounded-sm border border-[#2B2A27] bg-[#1E1D1B] px-2 font-mono text-[10px] text-[#C8F135] transition-colors hover:border-[#C8F135]"
+                    className="inline-flex h-8 items-center gap-1 rounded border border-[#273142] bg-[#161D28] px-2.5 font-mono text-[10px] text-[#7AA2FF] transition-colors hover:border-[#7AA2FF]"
                   >
                     {isAutoPlaying ? (
                       <>
@@ -505,14 +516,14 @@ export function ArchitectureDiagram({
                   type="button"
                   onClick={advanceTrace}
                   aria-label="Next trace step"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-sm border border-[#2B2A27] bg-[#1E1D1B] text-[#FAF8F4] transition-colors hover:border-[#C8F135] hover:text-[#C8F135]"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#273142] bg-[#161D28] text-[#F3F5F8] transition-colors hover:border-[#7AA2FF] hover:text-[#7AA2FF]"
                 >
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
             </div>
             {activeTraceCaption && (
-              <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#C8F135]">
+              <p className="mt-2 font-mono text-[11px] leading-relaxed text-[#7AA2FF]">
                 {activeTraceCaption}
               </p>
             )}
@@ -528,10 +539,10 @@ export function ArchitectureDiagram({
                   aria-label={`Jump to trace step ${i + 1}`}
                   className={`h-1.5 flex-1 rounded-xs transition-colors ${
                     i === traceStep
-                      ? "bg-[#C8F135]"
+                      ? "bg-[#0047FF]"
                       : i < traceStep
-                        ? "bg-[#E84A27]"
-                        : "bg-[#2B2A27] hover:bg-[#5E5C57]"
+                        ? "bg-[#7AA2FF]"
+                        : "bg-[#273142] hover:bg-[#46505E]"
                   }`}
                 />
               ))}
@@ -540,7 +551,7 @@ export function ArchitectureDiagram({
         )}
       </AnimatePresence>
 
-      {/* Accessible Stage Selector Strip (keyboard & screen-reader primary interface) */}
+      {/* Accessible Stage Selector Strip */}
       <div
         className="mt-3.5 flex flex-wrap gap-1.5"
         role="group"
@@ -559,35 +570,34 @@ export function ArchitectureDiagram({
               }}
               type="button"
               onClick={() => selectNode(node.id)}
-              onKeyDown={(e) => handleStageKeyDown(e, idx)}
+              onKeyDown={(e) => handleStageKeyDown(e, idx, "strip")}
               aria-pressed={isSelected}
-              className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-sm border px-2.5 py-1 font-mono text-[10px] transition-all ${
+              aria-controls={inspectorRegionId}
+              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded border px-2.5 py-1 font-mono text-[10px] transition-colors ${
                 isSelected
-                  ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
+                  ? "border-[#0047FF] bg-[#0047FF] text-[#FFFFFF]"
                   : isOut
-                    ? "border-[#E84A27] bg-[#E84A27]/10 text-[#A82E12]"
+                    ? "border-[#0035C5]/45 bg-[#FFFFFF] text-[#0035C5]"
                     : isIn
-                      ? "border-[#141413] bg-[#EFECE3] text-[#141413]"
-                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#595751] hover:border-[#141413] hover:text-[#141413]"
+                      ? "border-[#C8320F]/55 bg-[#FFFFFF] text-[#C8320F]"
+                      : "border-[#CBD2DF] bg-[#F3F5F8] text-[#46505E] hover:border-[#0F141C] hover:text-[#0F141C]"
               } ${dimmed ? "opacity-40" : "opacity-100"}`}
             >
               <span
                 className={
-                  isSelected
-                    ? "font-semibold text-[#C8F135]"
-                    : "text-[#595751]"
+                  isSelected ? "font-semibold text-[#FFFFFF]" : "text-[#46505E]"
                 }
               >
                 {String(idx + 1).padStart(2, "0")}
               </span>
               <span className="font-semibold">{node.label}</span>
               {!isSelected && isIn && (
-                <span className="rounded-xs bg-[#141413] px-1 text-[9px] text-[#FAF8F4]">
+                <span className="rounded-xs bg-[#C8320F] px-1 text-[9px] text-[#FFFFFF]">
                   IN
                 </span>
               )}
               {!isSelected && isOut && (
-                <span className="rounded-xs bg-[#B83214] px-1 text-[9px] text-[#FAF8F4]">
+                <span className="rounded-xs bg-[#0047FF] px-1 text-[9px] text-[#FFFFFF]">
                   OUT
                 </span>
               )}
@@ -596,29 +606,44 @@ export function ArchitectureDiagram({
         })}
       </div>
 
-      {/* Desktop Interactive SVG Schematic (purely visual; HTML stage strip above owns keyboard/AT focus) */}
+      {/* Interactive Blueprint Cobalt & Graphite SVG Schematic */}
       {viewMode === "diagram" && (
         <div className="mt-3.5 block">
-          <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] text-[#595751]">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-[2px] w-4 bg-[#E84A27]" aria-hidden="true" />
-              Outbound from selected
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-[2px] w-4 bg-[#141413]" aria-hidden="true" />
-              Inbound to selected
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0 w-4 border-t-[1.5px] border-dashed border-[#595751]" aria-hidden="true" />
-              Conditional / Opt-in
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#46505E]">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block h-[2px] w-4 bg-[#0047FF]"
+                  aria-hidden="true"
+                />
+                Outbound signal from selected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block h-[2px] w-4 bg-[#C8320F]"
+                  aria-hidden="true"
+                />
+                Inbound signal to selected
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="inline-block h-0 w-4 border-t-[1.5px] border-dashed border-[#46505E]"
+                  aria-hidden="true"
+                />
+                Conditional / Opt-in
+              </span>
+            </div>
+            <span className="text-[#46505E]">
+              Click or Tab + Enter on any schematic node
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-2">
+          <div className="overflow-x-auto rounded border border-[#273142] bg-[#0F141C] p-2.5">
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
-              className="h-auto w-full"
-              aria-hidden="true"
+              className="h-auto w-full min-w-[580px]"
+              role="group"
+              aria-label={`${title} interactive schematic nodes. Tab to inspect nodes or use Left and Right arrows.`}
             >
               <defs>
                 <marker
@@ -630,7 +655,7 @@ export function ArchitectureDiagram({
                   markerHeight="6.5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#E84A27" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#7AA2FF" />
                 </marker>
                 <marker
                   id={arrowInId}
@@ -641,7 +666,7 @@ export function ArchitectureDiagram({
                   markerHeight="6.5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#141413" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#FF7A59" />
                 </marker>
                 <marker
                   id={arrowMutedId}
@@ -652,11 +677,11 @@ export function ArchitectureDiagram({
                   markerHeight="5.5"
                   orient="auto-start-reverse"
                 >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#8C8981" />
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#46505E" />
                 </marker>
               </defs>
 
-              {/* Subtle drafting grid ticks */}
+              {/* Blueprint drafting grid lines */}
               {Array.from({ length: Math.ceil(svgW / 40) }).map((_, i) => (
                 <line
                   key={`v-${i}`}
@@ -664,9 +689,9 @@ export function ArchitectureDiagram({
                   y1={0}
                   x2={i * 40}
                   y2={svgH}
-                  stroke="#DAD6CC"
-                  strokeWidth="0.5"
-                  opacity="0.45"
+                  stroke="#273142"
+                  strokeWidth="0.6"
+                  opacity="0.55"
                 />
               ))}
               {Array.from({ length: Math.ceil(svgH / 40) }).map((_, i) => (
@@ -676,13 +701,13 @@ export function ArchitectureDiagram({
                   y1={i * 40}
                   x2={svgW}
                   y2={i * 40}
-                  stroke="#DAD6CC"
-                  strokeWidth="0.5"
-                  opacity="0.45"
+                  stroke="#273142"
+                  strokeWidth="0.6"
+                  opacity="0.55"
                 />
               ))}
 
-              {/* Edge-to-edge Connectors */}
+              {/* Edge-to-edge Signal Paths */}
               {edges.map((edge, idx) => {
                 const from = coords.get(edge.from);
                 const to = coords.get(edge.to);
@@ -702,8 +727,7 @@ export function ArchitectureDiagram({
                   Boolean(edge.dashed) ||
                   edge.kind === "optional" ||
                   Boolean(
-                    edge.label &&
-                      /opt-in|gated|if /i.test(edge.label)
+                    edge.label && /opt-in|gated|if /i.test(edge.label)
                   );
 
                 const { d, labelX, labelY } = buildEdgePath(
@@ -713,10 +737,10 @@ export function ArchitectureDiagram({
                 );
 
                 const strokeColor = isOutbound
-                  ? "#E84A27"
+                  ? "#7AA2FF"
                   : isInbound
-                    ? "#141413"
-                    : "#9E9A90";
+                    ? "#FF7A59"
+                    : "#46505E";
                 const markerEnd = isOutbound
                   ? `url(#${arrowOutId})`
                   : isInbound
@@ -727,8 +751,8 @@ export function ArchitectureDiagram({
                   <g
                     key={`${edge.from}-${edge.to}-${idx}`}
                     style={{
-                      opacity: isConnected ? 1 : 0.28,
-                      transition: "opacity 220ms ease",
+                      opacity: isConnected ? 1 : 0.35,
+                      transition: "opacity 200ms ease",
                     }}
                   >
                     <path
@@ -753,7 +777,7 @@ export function ArchitectureDiagram({
                       markerEnd={markerEnd}
                       style={{
                         transition:
-                          "stroke 220ms ease, stroke-width 220ms ease",
+                          "stroke 200ms ease, stroke-width 200ms ease",
                       }}
                     />
                     {edge.label && (
@@ -766,17 +790,17 @@ export function ArchitectureDiagram({
                           rx={2}
                           fill={
                             isOutbound
-                              ? "#B83214"
+                              ? "#0047FF"
                               : isInbound
-                                ? "#141413"
-                                : "#FAF8F4"
+                                ? "#C8320F"
+                                : "#161D28"
                           }
                           stroke={
                             isOutbound
-                              ? "#E84A27"
+                              ? "#7AA2FF"
                               : isInbound
-                                ? "#141413"
-                                : "#DAD6CC"
+                                ? "#FF7A59"
+                                : "#273142"
                           }
                           strokeWidth="0.9"
                         />
@@ -785,11 +809,7 @@ export function ArchitectureDiagram({
                           y={labelY + 3}
                           textAnchor="middle"
                           fill={
-                            isOutbound
-                              ? "#FAF8F4"
-                              : isInbound
-                                ? "#C8F135"
-                                : "#595751"
+                            isOutbound || isInbound ? "#FFFFFF" : "#B3BDCC"
                           }
                           fontSize="9"
                           fontFamily="monospace"
@@ -803,7 +823,7 @@ export function ArchitectureDiagram({
                 );
               })}
 
-              {/* Clickable Stage Nodes */}
+              {/* Keyboard-Focusable & Clickable Schematic Nodes */}
               {nodes.map((node, idx) => {
                 const pos = coords.get(node.id);
                 if (!pos) return null;
@@ -815,130 +835,143 @@ export function ArchitectureDiagram({
                   layerFilter !== "all" && node.layer !== layerFilter;
 
                 const strokeColor = isSelected
-                  ? "#E84A27"
+                  ? "#7AA2FF"
                   : isOut
-                    ? "#E84A27"
+                    ? "#0047FF"
                     : isIn
-                      ? "#141413"
-                      : layerStyles[node.layer].stroke;
+                      ? "#FF7A59"
+                      : "#273142";
 
                 const nodeOpacity = layerDimmed
                   ? 0.22
                   : isRelated
                     ? 1
-                    : 0.62;
+                    : 0.72;
 
                 const firstFile = node.fileRefs?.[0];
 
                 return (
                   <g
                     key={node.id}
-                    onClick={() => selectNode(node.id)}
                     style={{
-                      cursor: "pointer",
                       opacity: nodeOpacity,
-                      transition: "opacity 220ms ease",
+                      transition: "opacity 200ms ease",
                     }}
                   >
-                    <rect
-                      x={pos.x}
-                      y={pos.y}
-                      width={pos.w}
-                      height={pos.h}
-                      rx={3}
-                      fill={
-                        isSelected
-                          ? "#141413"
-                          : node.isOptional
-                            ? "#EFECE3"
-                            : "#FAF8F4"
-                      }
-                      stroke={strokeColor}
-                      strokeWidth={isSelected ? 2.5 : isIn || isOut ? 1.9 : 1.2}
-                      strokeDasharray={
-                        node.isOptional && !isSelected ? "4 3" : undefined
-                      }
-                      style={{
-                        transition:
-                          "fill 200ms ease, stroke 200ms ease, stroke-width 200ms ease",
+                    <g
+                      ref={(el) => {
+                        svgNodeRefs.current[idx] = el;
                       }}
-                    />
-
-                    {/* Top metadata line */}
-                    <text
-                      x={pos.x + 12}
-                      y={pos.y + 19}
-                      fill={
-                        isSelected
-                          ? "#C8F135"
-                          : layerStyles[node.layer].labelColor
-                      }
-                      fontSize="9"
-                      fontFamily="monospace"
-                      fontWeight="600"
+                      tabIndex={0}
+                      role="button"
+                      aria-pressed={isSelected}
+                      aria-label={`${String(idx + 1).padStart(2, "0")} ${node.label} (${node.layer} layer): ${node.sublabel}`}
+                      onClick={() => selectNode(node.id)}
+                      onKeyDown={(e) => handleStageKeyDown(e, idx, "svg")}
+                      className="cursor-pointer focus-visible:outline-2 focus-visible:outline-[#7AA2FF]"
                     >
-                      {`${String(idx + 1).padStart(2, "0")} · ${node.layer.toUpperCase()}${node.isOptional ? " (OPT-IN)" : ""}`}
-                    </text>
+                      <rect
+                        x={pos.x}
+                        y={pos.y}
+                        width={pos.w}
+                        height={pos.h}
+                        rx={4}
+                        fill={
+                          isSelected
+                            ? "#0047FF"
+                            : node.isOptional
+                              ? "#121822"
+                              : "#161D28"
+                        }
+                        stroke={strokeColor}
+                        strokeWidth={isSelected ? 2.2 : isIn || isOut ? 1.8 : 1.2}
+                        strokeDasharray={
+                          node.isOptional && !isSelected ? "4 3" : undefined
+                        }
+                        style={{
+                          transition:
+                            "fill 180ms ease, stroke 180ms ease, stroke-width 180ms ease",
+                        }}
+                      />
+                    </g>
 
-                    {/* Connected Direction Pill */}
-                    {!isSelected && (isIn || isOut) && (
-                      <g>
-                        <rect
-                          x={pos.x + pos.w - 42}
-                          y={pos.y + 8}
-                          width={32}
-                          height={14}
-                          rx={2}
-                          fill={isOut ? "#B83214" : "#141413"}
-                        />
-                        <text
-                          x={pos.x + pos.w - 26}
-                          y={pos.y + 18}
-                          textAnchor="middle"
-                          fill={isOut ? "#FAF8F4" : "#C8F135"}
-                          fontSize="8.5"
-                          fontFamily="monospace"
-                          fontWeight="700"
-                        >
-                          {isOut ? "OUT" : "IN"}
-                        </text>
-                      </g>
-                    )}
-
-                    {/* Node Title */}
-                    <text
-                      x={pos.x + 12}
-                      y={pos.y + 40}
-                      fill={isSelected ? "#FAF8F4" : "#141413"}
-                      fontSize="12.5"
-                      fontWeight="700"
-                    >
-                      {truncateText(node.label, 25)}
-                    </text>
-
-                    {/* Node Sublabel */}
-                    <text
-                      x={pos.x + 12}
-                      y={pos.y + 57}
-                      fill={isSelected ? "#C9C6BE" : "#595751"}
-                      fontSize="9.8"
-                      fontFamily="monospace"
-                    >
-                      {truncateText(node.sublabel, 30)}
-                    </text>
-
-                    {/* Verified File Reference inside box */}
-                    {firstFile && (
+                    <g aria-hidden="true" style={{ pointerEvents: "none" }}>
+                      {/* Top metadata line */}
                       <text
                         x={pos.x + 12}
-                        y={pos.y + 75}
-                        fill={isSelected ? "#C8F135" : "#595751"}
-                        fontSize="8.6"
+                        y={pos.y + 19}
+                        fill={
+                          isSelected
+                            ? "#FFFFFF"
+                            : layerStyles[node.layer].darkLabelColor
+                        }
+                        fontSize="9"
+                        fontFamily="monospace"
+                        fontWeight="600"
+                      >
+                        {`${String(idx + 1).padStart(2, "0")} · ${node.layer.toUpperCase()}${node.isOptional ? " (OPT-IN)" : ""}`}
+                      </text>
+
+                      {/* Connected Direction Pill */}
+                      {!isSelected && (isIn || isOut) && (
+                        <g>
+                          <rect
+                            x={pos.x + pos.w - 42}
+                            y={pos.y + 8}
+                            width={32}
+                            height={14}
+                            rx={2}
+                            fill={isOut ? "#0047FF" : "#C8320F"}
+                          />
+                          <text
+                            x={pos.x + pos.w - 26}
+                            y={pos.y + 18}
+                            textAnchor="middle"
+                            fill="#FFFFFF"
+                            fontSize="8.5"
+                            fontFamily="monospace"
+                            fontWeight="700"
+                          >
+                            {isOut ? "OUT" : "IN"}
+                          </text>
+                        </g>
+                      )}
+
+                      {/* Node Title */}
+                      <text
+                        x={pos.x + 12}
+                        y={pos.y + 40}
+                        fill="#F3F5F8"
+                        fontSize="12.5"
+                        fontWeight="700"
+                      >
+                        {truncateText(node.label, 25)}
+                      </text>
+
+                      {/* Node Sublabel */}
+                      <text
+                        x={pos.x + 12}
+                        y={pos.y + 57}
+                        fill={isSelected ? "#E8ECF2" : "#B3BDCC"}
+                        fontSize="9.8"
                         fontFamily="monospace"
                       >
-                        {truncateText(firstFile, 33)}
+                        {truncateText(node.sublabel, 30)}
                       </text>
-                    )}
+
+                      {/* Verified File Reference inside box */}
+                      {firstFile && (
+                        <text
+                          x={pos.x + 12}
+                          y={pos.y + 75}
+                          fill={isSelected ? "#FFFFFF" : "#7AA2FF"}
+                          fontSize="8.6"
+                          fontFamily="monospace"
+                        >
+                          {truncateText(firstFile, 33)}
+                        </text>
+                      )}
+                    </g>
                   </g>
                 );
               })}
@@ -964,10 +997,10 @@ export function ArchitectureDiagram({
           return (
             <div
               key={`acc-${node.id}`}
-              className={`rounded-sm border transition-colors ${
+              className={`rounded border transition-colors ${
                 isOpen
-                  ? "border-[#141413] bg-[#EFECE3]"
-                  : "border-[#DAD6CC] bg-[#F6F3EC]"
+                  ? "border-[#0047FF] bg-[#E8ECF2]"
+                  : "border-[#CBD2DF] bg-[#F3F5F8]"
               } ${dimmed ? "opacity-40" : "opacity-100"}`}
             >
               <button
@@ -980,30 +1013,30 @@ export function ArchitectureDiagram({
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-                    <span className="font-semibold text-[#A82E12]">
+                    <span className="font-semibold text-[#0035C5]">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <span
-                      className={`rounded-xs border px-1.5 py-0.5 uppercase ${layerStyles[node.layer].badge}`}
+                      className={`rounded border px-1.5 py-0.5 uppercase ${layerStyles[node.layer].badge}`}
                     >
                       {node.layer}
                     </span>
                     {node.isOptional && (
-                      <span className="rounded-xs border border-dashed border-[#595751] px-1.5 py-0.5 uppercase text-[#595751]">
+                      <span className="rounded border border-dashed border-[#46505E] px-1.5 py-0.5 uppercase text-[#46505E]">
                         OPT-IN
                       </span>
                     )}
                   </div>
-                  <span className="mt-1 block font-sans text-sm font-bold text-[#141413]">
+                  <span className="mt-1 block font-display text-sm font-bold text-[#0F141C]">
                     {node.label}
                   </span>
-                  <span className="block font-mono text-[11px] text-[#595751]">
+                  <span className="block font-mono text-[11px] text-[#46505E]">
                     {node.sublabel}
                   </span>
                 </div>
                 <ChevronDown
                   aria-hidden="true"
-                  className={`h-4 w-4 shrink-0 text-[#141413] transition-transform ${
+                  className={`h-4 w-4 shrink-0 text-[#0F141C] transition-transform ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -1014,9 +1047,12 @@ export function ArchitectureDiagram({
                   id={panelId}
                   role="region"
                   aria-labelledby={btnId}
-                  className="space-y-2.5 border-t border-[#DAD6CC] px-3.5 pb-3.5 pt-2.5 text-xs"
+                  className="space-y-2.5 border-t border-[#CBD2DF] px-3.5 pb-3.5 pt-2.5 text-xs"
                 >
-                  <p className="leading-relaxed text-[#141413]/90">
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#0035C5]">
+                    {LAYER_PLAIN_SUMMARY[node.layer]}
+                  </p>
+                  <p className="leading-relaxed text-[#0F141C]">
                     {node.responsibility}
                   </p>
                   {node.fileRefs && node.fileRefs.length > 0 && (
@@ -1024,22 +1060,25 @@ export function ArchitectureDiagram({
                       {node.fileRefs.map((ref) => (
                         <span
                           key={ref}
-                          className="inline-flex items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#141413]"
+                          className="inline-flex items-center gap-1 rounded border border-[#CBD2DF] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] text-[#0F141C]"
                         >
-                          <FileCode2 className="h-3 w-3 text-[#A82E12]" aria-hidden="true" />
+                          <FileCode2
+                            className="h-3 w-3 text-[#0035C5]"
+                            aria-hidden="true"
+                          />
                           {ref}
                         </span>
                       ))}
                     </div>
                   )}
                   {node.note && (
-                    <p className="font-mono text-[10px] text-[#A82E12]">
+                    <p className="font-mono text-[10px] text-[#C8320F]">
                       Note: {node.note}
                     </p>
                   )}
-                  <div className="flex flex-wrap gap-3 border-t border-[#DAD6CC] pt-2 font-mono text-[10px] text-[#595751]">
+                  <div className="flex flex-wrap gap-3 border-t border-[#CBD2DF] pt-2 font-mono text-[10px] text-[#46505E]">
                     <span>
-                      <strong className="text-[#141413]">In:</strong>{" "}
+                      <strong className="text-[#0F141C]">In:</strong>{" "}
                       {nodeIn.length > 0
                         ? nodeIn
                             .map(
@@ -1051,7 +1090,7 @@ export function ArchitectureDiagram({
                         : "System Entry"}
                     </span>
                     <span>
-                      <strong className="text-[#141413]">Out:</strong>{" "}
+                      <strong className="text-[#0F141C]">Out:</strong>{" "}
                       {nodeOut.length > 0
                         ? nodeOut
                             .map(
@@ -1069,112 +1108,123 @@ export function ArchitectureDiagram({
         })}
       </div>
 
-      {/* Selected Stage Responsibility Inspector (Desktop detail sheet) */}
+      {/* Plain-Language Stage Inspection Panel (all viewports) */}
       {selected && (
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={selected.id}
-            initial={prefersReducedMotion ? false : { opacity: 0.35, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0.25 }}
-            transition={{ duration: 0.18 }}
-            className="mt-4 hidden rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-4 text-xs md:block"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[#141413]">
-                  Stage:{" "}
-                  <strong className="text-[#A82E12]">{selected.label}</strong>
-                </span>
-                <span
-                  className={`rounded-xs border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${layerStyles[selected.layer].badge}`}
-                >
-                  {selected.layer}
-                </span>
-                {selected.isOptional && (
-                  <span className="rounded-xs border border-dashed border-[#595751] px-1.5 py-0.5 text-[10px] uppercase text-[#595751]">
-                    Opt-In / Disabled by Default
+        <div id={inspectorRegionId} aria-live="polite">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selected.id}
+              initial={prefersReducedMotion ? false : { opacity: 0.45, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? undefined : { opacity: 0.3 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+              className="mt-4 rounded border border-[#CBD2DF] bg-[#F3F5F8] p-4 text-xs"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[#0F141C]">
+                    Stage:{" "}
+                    <strong className="text-[#0035C5]">
+                      {selected.label}
+                    </strong>
                   </span>
-                )}
-              </div>
-              <span className="text-[11px] font-semibold text-[#595751]">
-                {selected.sublabel}
-              </span>
-            </div>
-
-            <p className="mt-2 leading-relaxed text-[#141413]/90">
-              {selected.responsibility}
-            </p>
-
-            {selected.fileRefs && selected.fileRefs.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5">
-                <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#595751]">
-                  Verified Files:
-                </span>
-                {selected.fileRefs.map((ref) => (
                   <span
-                    key={ref}
-                    className="inline-flex items-center gap-1 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 font-mono text-[10px] text-[#141413]"
+                    className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold uppercase ${layerStyles[selected.layer].badge}`}
                   >
-                    <FileCode2 className="h-3 w-3 text-[#A82E12]" aria-hidden="true" />
-                    {ref}
+                    {selected.layer}
                   </span>
-                ))}
+                  {selected.isOptional && (
+                    <span className="rounded border border-dashed border-[#46505E] px-1.5 py-0.5 text-[10px] uppercase text-[#46505E]">
+                      Opt-In / Disabled by Default
+                    </span>
+                  )}
+                </div>
+                <span className="text-[11px] font-semibold text-[#46505E]">
+                  {selected.sublabel}
+                </span>
               </div>
-            )}
 
-            {selected.note && (
-              <p className="mt-2.5 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1.5 font-mono text-[11px] text-[#A82E12]">
-                {selected.note}
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-[#46505E]">
+                Plain-Language Role: {LAYER_PLAIN_SUMMARY[selected.layer]}
               </p>
-            )}
 
-            <div className="mt-3 grid gap-3 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] sm:grid-cols-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#141413]">Inbound:</span>
-                {incoming.length > 0 ? (
-                  incoming.map((e, i) => {
-                    const fromNode = nodes.find((n) => n.id === e.from);
-                    return (
-                      <button
-                        key={`in-${e.from}-${i}`}
-                        type="button"
-                        onClick={() => selectNode(e.from)}
-                        className="rounded-sm border border-[#141413] bg-[#FAF8F4] px-2 py-0.5 text-[10px] text-[#141413] transition-colors hover:bg-[#141413] hover:text-[#C8F135]"
-                      >
-                        {fromNode?.label ?? e.from}
-                        {e.label ? ` (${e.label})` : ""}
-                      </button>
-                    );
-                  })
-                ) : (
-                  <span className="text-[#595751]">System Entry</span>
-                )}
+              <p className="mt-1.5 leading-relaxed text-[#0F141C]">
+                {selected.responsibility}
+              </p>
+
+              {selected.fileRefs && selected.fileRefs.length > 0 && (
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#46505E]">
+                    Verified Files:
+                  </span>
+                  {selected.fileRefs.map((ref) => (
+                    <span
+                      key={ref}
+                      className="inline-flex items-center gap-1 rounded border border-[#CBD2DF] bg-[#FFFFFF] px-2 py-0.5 font-mono text-[10px] text-[#0F141C]"
+                    >
+                      <FileCode2
+                        className="h-3 w-3 text-[#0035C5]"
+                        aria-hidden="true"
+                      />
+                      {ref}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {selected.note && (
+                <p className="mt-2.5 rounded border border-[#C8320F]/35 bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-[11px] text-[#C8320F]">
+                  {selected.note}
+                </p>
+              )}
+
+              <div className="mt-3 grid gap-3 border-t border-[#CBD2DF] pt-3 font-mono text-[11px] sm:grid-cols-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-semibold text-[#0F141C]">Inbound:</span>
+                  {incoming.length > 0 ? (
+                    incoming.map((e, i) => {
+                      const fromNode = nodes.find((n) => n.id === e.from);
+                      return (
+                        <button
+                          key={`in-${e.from}-${i}`}
+                          type="button"
+                          onClick={() => selectNode(e.from)}
+                          className="rounded border border-[#C8320F]/45 bg-[#FFFFFF] px-2 py-0.5 text-[10px] text-[#C8320F] transition-colors hover:bg-[#C8320F] hover:text-[#FFFFFF]"
+                        >
+                          {fromNode?.label ?? e.from}
+                          {e.label ? ` (${e.label})` : ""}
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <span className="text-[#46505E]">System Entry</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="font-semibold text-[#0F141C]">Outbound:</span>
+                  {outgoing.length > 0 ? (
+                    outgoing.map((e, i) => {
+                      const toNode = nodes.find((n) => n.id === e.to);
+                      return (
+                        <button
+                          key={`out-${e.to}-${i}`}
+                          type="button"
+                          onClick={() => selectNode(e.to)}
+                          className="rounded border border-[#0047FF] bg-[#FFFFFF] px-2 py-0.5 text-[10px] text-[#0035C5] transition-colors hover:bg-[#0047FF] hover:text-[#FFFFFF]"
+                        >
+                          {toNode?.label ?? e.to}
+                          {e.label ? ` (${e.label})` : ""}
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <span className="text-[#46505E]">Terminal Output / Sink</span>
+                  )}
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="font-semibold text-[#141413]">Outbound:</span>
-                {outgoing.length > 0 ? (
-                  outgoing.map((e, i) => {
-                    const toNode = nodes.find((n) => n.id === e.to);
-                    return (
-                      <button
-                        key={`out-${e.to}-${i}`}
-                        type="button"
-                        onClick={() => selectNode(e.to)}
-                        className="rounded-sm border border-[#A82E12] bg-[#FAF8F4] px-2 py-0.5 text-[10px] text-[#A82E12] transition-colors hover:border-[#E84A27] hover:bg-[#B83214] hover:text-[#FAF8F4]"
-                      >
-                        {toNode?.label ?? e.to}
-                        {e.label ? ` (${e.label})` : ""}
-                      </button>
-                    );
-                  })
-                ) : (
-                  <span className="text-[#595751]">Terminal Output / Sink</span>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       )}
     </div>
   );

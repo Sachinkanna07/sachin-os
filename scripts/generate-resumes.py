@@ -6,7 +6,11 @@ from pathlib import Path
 from pypdf import PdfReader
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-EDGE_EXE = os.environ.get("EDGE_EXE") or shutil.which("msedge") or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+EDGE_EXE = (
+    os.environ.get("EDGE_EXE")
+    or shutil.which("msedge")
+    or r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+)
 OUT_DIR = Path(os.environ.get("RESUME_OUT_DIR") or (REPO_ROOT / "public" / "documents"))
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -23,8 +27,8 @@ COMMON_CSS = """
 body {
   font-family: "Segoe UI", "Inter", Arial, sans-serif;
   color: #111827;
-  font-size: 9.6pt;
-  line-height: 1.36;
+  font-size: 9.5pt;
+  line-height: 1.35;
   background: #ffffff;
 }
 header {
@@ -77,17 +81,17 @@ p {
   justify-content: space-between;
   align-items: baseline;
   font-weight: 700;
-  font-size: 9.5pt;
+  font-size: 9.4pt;
 }
 .item-sub {
   font-weight: 600;
   color: #334155;
-  font-size: 9pt;
+  font-size: 8.9pt;
 }
 .muted {
   font-weight: 400;
   color: #475569;
-  font-size: 8.7pt;
+  font-size: 8.6pt;
 }
 ul {
   padding-left: 15px;
@@ -109,7 +113,7 @@ HEADER_HTML = """
   <h1>SACHIN KANNA M</h1>
   <div class="role-line">{role_line}</div>
   <div class="contact-line">
-    Coimbatore, Tamil Nadu, India &nbsp;|&nbsp; +91 72008 13160 &nbsp;|&nbsp;
+    Coimbatore, Tamil Nadu, India &nbsp;|&nbsp;
     <a href="mailto:sachinkannasankar@gmail.com">sachinkannasankar@gmail.com</a> &nbsp;|&nbsp;
     <a href="https://github.com/Sachinkanna07">github.com/Sachinkanna07</a> &nbsp;|&nbsp;
     <a href="https://in.linkedin.com/in/sachinkanna12">linkedin.com/in/sachinkanna12</a> &nbsp;|&nbsp;
@@ -126,11 +130,11 @@ EDUCATION_HTML = """
       <span>B.E. Computer Science and Engineering — KPR Institute of Engineering and Technology</span>
       <span class="muted">2024 – 2028 | Coimbatore, India</span>
     </div>
-    <div class="item-sub">Overall CGPA: 8.20 / 10 (Third Year, Semester 6)</div>
+    <div class="item-sub">CGPA: 8.12 / 10 (Sem I–III DigiLocker verified) · 8.20 / 10 (self-reported, Third Year Sem 6)</div>
   </div>
   <div class="item">
     <div class="item-header">
-      <span>Class XII (87%) &amp; Class X (82.8%) — Vivekanandha Academy Senior Secondary School (CBSE)</span>
+      <span>Class XII (87%) &amp; Class X (82.8%; 82% in earlier résumé) — Vivekanandha Academy Senior Secondary School (CBSE)</span>
       <span class="muted">Tiruppur, Tamil Nadu</span>
     </div>
   </div>
@@ -143,7 +147,7 @@ RESUMES = {
         "body": """
 <section>
   <h2>Profile Summary</h2>
-  <p>Computer Science and Engineering undergraduate (8.20 CGPA) building full-stack web applications, backend systems, and local-first AI runtimes. Experienced in Next.js, TypeScript, Python, PostgreSQL, SQLite, and Kotlin, with hands-on cybersecurity internship training in NOC/SOC infrastructure monitoring.</p>
+  <p>Computer Science and Engineering undergraduate (8.12 verified Sem I–III; 8.20 self-reported Sem 6) building full-stack web applications, backend systems, and local-first AI runtimes. Experienced in Next.js, TypeScript, Python, PostgreSQL, SQLite, and Kotlin, with guided cybersecurity internship training in NOC/SOC infrastructure monitoring.</p>
 </section>
 """ + EDUCATION_HTML + """
 <section>
@@ -167,7 +171,7 @@ RESUMES = {
   </div>
   <div class="item">
     <div class="item-header">
-      <span>Giggle Gallery — Full-Stack Art Marketplace (<a href="https://github.com/Sachinkanna07/Giggle-Gallery">GitHub</a> · <a href="https://giggle-gallery-pi.vercel.app">Live Demo</a>)</span>
+      <span>Giggle Gallery — Full-Stack Art Marketplace (<a href="https://github.com/Sachinkanna07/Giggle-Gallery">GitHub</a> · <a href="https://giggle-gallery-pi.vercel.app">Live MVP</a>)</span>
       <span class="muted">Next.js, TypeScript, PostgreSQL, Drizzle</span>
     </div>
     <ul>
@@ -177,41 +181,41 @@ RESUMES = {
   </div>
   <div class="item">
     <div class="item-header">
-      <span>AgentShield — AI Agent Security Gateway (<a href="https://github.com/Sachinkanna07/AgentShield">GitHub</a>)</span>
+      <span>AgentShield — AI Agent Security Gateway (Prototype)</span>
       <span class="muted">React, Express, PostgreSQL, Prisma</span>
     </div>
     <ul>
-      <li>Designed a 7-stage server-side evaluation proxy (Allow, Approval Required, Block) with deterministic policy rules, 300s single-use approval tokens, and redacted audit logging using simulated tools.</li>
+      <li>Designed a 7-stage server-side evaluation proxy (Allow, Approval Required, Block) with deterministic policy rules, a single-use approval window, and pattern-based redaction (with known limits on unstructured or split secrets) using simulated tools.</li>
     </ul>
   </div>
   <div class="item">
     <div class="item-header">
-      <span>Civora (<a href="https://github.com/Sachinkanna07/Civora">GitHub</a>) &amp; KISH (<a href="https://kish-app.vercel.app">Live Demo</a>)</span>
+      <span>Civora (<a href="https://github.com/Sachinkanna07/Civora">GitHub</a>) &amp; KISH (<a href="https://github.com/Sachinkanna07/Kish">GitHub</a> · <a href="https://kish-app.vercel.app">DEMO</a>)</span>
       <span class="muted">Kotlin, Jetpack Compose, Firebase | React, TypeScript</span>
     </div>
     <ul>
-      <li>Built Civora (Android campus app with role-based timetables, events, QR tickets, food orders, and transport) and KISH (bilingual agricultural procurement demo).</li>
+      <li>Built Civora (Android campus app prototype with role-based timetables, events, QR tickets, food orders, and transport) and KISH (bilingual English/Tamil agricultural procurement demo).</li>
     </ul>
   </div>
 </section>
 <section>
-  <h2>Internship Experience</h2>
+  <h2>Cybersecurity Internship (Training)</h2>
   <div class="item">
     <div class="item-header">
-      <span>Cyber Security Intern — VSecure Networks</span>
-      <span class="muted">26 Dec 2025 – 25 Jan 2026 | Coimbatore</span>
+      <span>Cybersecurity Internship (Training) — VSecure Networks</span>
+      <span class="muted">26 Dec 2025 – 25 Jan 2026 (Report: 26 Jan) | Coimbatore</span>
     </div>
     <ul>
-      <li>Completed practical cybersecurity training covering networking (OSI/TCP-IP, firewalls, IDS/IPS), NIST CSF, ISO 27001, and Incident Response workflows.</li>
-      <li>Configured Zabbix hosts, metric items, triggers, and alerts for NOC monitoring and observed Seceon SOC log correlation and Kali Linux lab exercises.</li>
+      <li>Completed guided training supervised by Mr. Sivaguru Narai (Team Lead) covering networking (OSI/TCP-IP, firewalls, IDS/IPS), NIST CSF, ISO 27001, and Incident Response workflows.</li>
+      <li>Completed Zabbix NOC monitoring labs (trainer Mr. Gowtham) and Seceon SOC threat correlation labs (trainer Mr. Mounish) alongside Kali Linux VM exercises.</li>
     </ul>
   </div>
 </section>
 <section>
-  <h2>Credentials &amp; Innovation</h2>
+  <h2>Credentials, Hackathons &amp; Innovation</h2>
   <ul>
     <li><strong>Course Completions:</strong> NPTEL Digital Transformation (Elite, 70%, 2026); NPTEL Industry 4.0 &amp; IIoT (Elite, 62%, 2025); Meta Back-End Development (Coursera, 2024); CodeTantra Java (2025); Samsung Innovation Campus AI (2026).</li>
-    <li><strong>Patent Publication:</strong> Co-inventor on published Indian Patent Application 202541107144 A (Nov 2025, awaiting examination; publication is not a grant).</li>
+    <li><strong>Hackathons &amp; Patent:</strong> Participated in IIT Delhi RAKSHAM AI Cybersecurity Hackathon (Team Dot) &amp; Adobe University Hackathon; co-inventor on published Indian Patent Application 202541107144 A (Nov 2025, awaiting examination; publication is not a grant).</li>
   </ul>
 </section>
 """
@@ -221,7 +225,7 @@ RESUMES = {
         "body": """
 <section>
   <h2>Profile Summary</h2>
-  <p>Computer Science and Engineering undergraduate (8.20 CGPA) focused on practical AI infrastructure, local-first memory runtimes, hybrid retrieval pipelines, Model Context Protocol (MCP) integrations, and deterministic AI safety gateways.</p>
+  <p>Computer Science and Engineering undergraduate (8.12 verified Sem I–III; 8.20 self-reported Sem 6) focused on practical AI infrastructure, local-first memory runtimes, hybrid retrieval pipelines, Model Context Protocol (MCP) integrations, and deterministic AI safety gateways.</p>
 </section>
 """ + EDUCATION_HTML + """
 <section>
@@ -246,17 +250,17 @@ RESUMES = {
   </div>
   <div class="item">
     <div class="item-header">
-      <span>AgentShield — AI Agent Security Control Plane (<a href="https://github.com/Sachinkanna07/AgentShield">GitHub</a>)</span>
+      <span>AgentShield — AI Agent Security Control Plane (Prototype)</span>
       <span class="muted">React, Express, PostgreSQL, Gemini Advisory</span>
     </div>
     <ul>
       <li>Engineered a 7-stage server-side proxy governing agent tool calls where deterministic policy rules strictly overrule advisory Gemini Flash prompt-injection checks.</li>
-      <li>Added 300-second single-use human approval tokens, regex PII/secret redaction, and safe simulated backend tools.</li>
+      <li>Added a single-use approval window, pattern-based redaction (with known limits on unstructured or split secrets), and safe simulated backend tools.</li>
     </ul>
   </div>
   <div class="item">
     <div class="item-header">
-      <span>Sachin AI Chat (<a href="https://github.com/Sachinkanna07/AI-app">GitHub</a>) &amp; Giggle Gallery (<a href="https://github.com/Sachinkanna07/Giggle-Gallery">GitHub</a>)</span>
+      <span>Sachin AI Chat (<a href="https://github.com/Sachinkanna07/AI-app">GitHub</a>) &amp; Giggle Gallery (<a href="https://github.com/Sachinkanna07/Giggle-Gallery">GitHub</a> · <a href="https://giggle-gallery-pi.vercel.app">Live MVP</a>)</span>
       <span class="muted">Python, Streamlit, Gemini | Next.js, PostgreSQL</span>
     </div>
     <ul>
@@ -269,7 +273,7 @@ RESUMES = {
   <ul>
     <li><strong>Course Completions:</strong> Samsung Innovation Campus — Artificial Intelligence (Jan–Mar 2026); Udacity — AWS AI Practitioner Challenge (Apr 2026); DataCamp — Introduction to Python (2025).</li>
     <li><strong>MongoDB Learning Badges:</strong> Vector Search Fundamentals; Building AI-Powered Search with MongoDB Vector Search (Credly); Deploying &amp; Evaluating GenAI Apps with MongoDB (Oct 2025).</li>
-    <li><strong>Academic &amp; Industry:</strong> VSecure Networks Cyber Security Intern (Dec 2025 – Jan 2026); NPTEL Digital Transformation (Elite, 70%); Co-inventor on published Indian Patent Application 202541107144 A (2025).</li>
+    <li><strong>Training &amp; Patent:</strong> Cybersecurity Internship (Training), VSecure Networks (Dec 2025 – Jan 2026); NPTEL Digital Transformation (Elite, 70%); Co-inventor on published Indian Patent Application 202541107144 A (Nov 2025, awaiting examination; publication is not a grant).</li>
   </ul>
 </section>
 """
@@ -279,7 +283,7 @@ RESUMES = {
         "body": """
 <section>
   <h2>Profile Summary</h2>
-  <p>Computer Science and Engineering undergraduate (8.20 CGPA) with structured cybersecurity internship training at VSecure Networks (Zabbix NOC alerting and Seceon SOC workflows), foundational security simulations, and software engineering experience building policy enforcement and privacy-filtering prototypes.</p>
+  <p>Computer Science and Engineering undergraduate (8.12 verified Sem I–III; 8.20 self-reported Sem 6) with structured cybersecurity internship training at VSecure Networks (Zabbix NOC alerting and Seceon SOC workflows), foundational security simulations, and software engineering experience building policy enforcement and privacy-filtering prototypes.</p>
 </section>
 """ + EDUCATION_HTML + """
 <section>
@@ -290,15 +294,15 @@ RESUMES = {
   <div class="skill-row"><span class="skill-label">Engineering &amp; Application Security:</span> Python, TypeScript, Express.js, Next.js, PostgreSQL, SQLite, Git, HMAC/Webhook verification</div>
 </section>
 <section>
-  <h2>Internship Experience</h2>
+  <h2>Cybersecurity Internship (Training)</h2>
   <div class="item">
     <div class="item-header">
-      <span>Cyber Security Intern — VSecure Networks (Ref: VSN/HRD/CERT/JAN/2026)</span>
-      <span class="muted">26 Dec 2025 – 25 Jan 2026 | Coimbatore</span>
+      <span>Cybersecurity Internship (Training) — VSecure Networks</span>
+      <span class="muted">26 Dec 2025 – 25 Jan 2026 (Report: 26 Jan) | Coimbatore</span>
     </div>
     <ul>
-      <li>Completed one-month guided training on network protocols, segmentation, firewalls, IDS/IPS, EDR/XDR/MDR concepts, and the 6-phase Incident Response lifecycle.</li>
-      <li>Configured Zabbix hosts, resource items, threshold triggers, and NOC alert dashboards; observed Seceon SIEM log aggregation and brute-force correlation workflows.</li>
+      <li>Completed one-month guided training supervised by Mr. Sivaguru Narai (Team Lead) on network protocols, firewalls, IDS/IPS, EDR/XDR/MDR concepts, and the 6-phase Incident Response lifecycle.</li>
+      <li>Completed Project 1 (NOC Monitoring using Zabbix, trainer Mr. Gowtham: hosts, items, triggers, alerts) and Project 2 (SOC Threat Detection using Seceon, trainer Mr. Mounish: SIEM log correlation &amp; brute-force alerts).</li>
       <li>Practiced virtualized lab setup with VMware Workstation and Kali Linux, and studied OSINT techniques (Shodan, Maltego, Google Dorking) and VAPT fundamentals.</li>
     </ul>
   </div>
@@ -307,12 +311,12 @@ RESUMES = {
   <h2>Security-Focused Engineering Projects</h2>
   <div class="item">
     <div class="item-header">
-      <span>AgentShield — AI Agent Security Control Plane (<a href="https://github.com/Sachinkanna07/AgentShield">GitHub</a>)</span>
+      <span>AgentShield — AI Agent Security Control Plane (Prototype)</span>
       <span class="muted">React, Express, PostgreSQL, Prisma</span>
     </div>
     <ul>
       <li>Built a default-deny security gateway prototype evaluating AI tool calls across identity, schema validation, deterministic policy rules, risk scoring, and human approval queues.</li>
-      <li>Implemented 300s single-use anti-replay approval tokens and pre-persistence regex sanitization ([REDACTED_SECRET], [REDACTED_PII]) for audit logs.</li>
+      <li>Implemented a single-use approval window with anti-replay enforcement and pattern-based redaction (with known limits on unstructured or split secrets) before PostgreSQL audit logging.</li>
     </ul>
   </div>
   <div class="item">
@@ -327,11 +331,10 @@ RESUMES = {
   </div>
 </section>
 <section>
-  <h2>Job Simulations &amp; Security Credentials</h2>
+  <h2>Simulations, Hackathons &amp; Security Credentials</h2>
   <ul>
-    <li><strong>Job Simulations:</strong> Tata — Cybersecurity Analyst Job Simulation (Forage, Aug 2025: IAM fundamentals, strategy assessment &amp; integration); AWS — Solutions Architecture Job Simulation (Forage, Jul 2025).</li>
-    <li><strong>Course Completions:</strong> NPTEL — Privacy and Security in Online Social Media (Oct 2025); NPTEL — Industry 4.0 &amp; IIoT (Elite, 62%); Meta — Intro to Back-End Development (2024).</li>
-    <li><strong>Patent Publication:</strong> Co-inventor on published Indian Patent Application 202541107144 A (Nov 2025, awaiting examination; publication is not a grant).</li>
+    <li><strong>Job Simulations &amp; Hackathons:</strong> Tata — Cybersecurity Analyst Job Simulation (Forage, Aug 2025: IAM fundamentals); AWS — Solutions Architecture Simulation (Jul 2025); IIT Delhi RAKSHAM AI Cybersecurity Hackathon (Team Dot, participation).</li>
+    <li><strong>Course Completions &amp; Patent:</strong> NPTEL — Privacy and Security in Online Social Media (Oct 2025); NPTEL — Industry 4.0 &amp; IIoT (Elite, 62%); Meta — Intro to Back-End Development (2024); Patent Application 202541107144 A (published Nov 2025, awaiting examination; not granted).</li>
   </ul>
 </section>
 """

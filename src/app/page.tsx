@@ -10,6 +10,13 @@ import {
 import { EngineeringArchive } from "@/components/projects/EngineeringArchive";
 import { ProofStrip } from "@/components/experience/ProofStrip";
 import { SectionReveal } from "@/components/motion/MotionPrimitives";
+import {
+  ScrollDirectionTicker,
+  SectionHeadingReveal,
+  TextHoverLink,
+  VariableText,
+} from "@/components/motion/TypographyPrimitives";
+import { buildMetadata } from "@/lib/seo";
 import { profile, SITE_URL } from "@/data/profile";
 import { journalArticles } from "@/data/journal";
 import {
@@ -17,6 +24,11 @@ import {
   PUBLIC_PATENT_SUMMARY,
   TOTAL_CREDENTIALS_COUNT,
 } from "@/data/credentials";
+
+export const metadata = buildMetadata({
+  description: profile.heroSubtitle,
+  path: "/",
+});
 
 export default function HomePage() {
   const publishedArticles = journalArticles
@@ -52,7 +64,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="bg-[#F6F3EC] text-[#141413]">
+    <div className="bg-[#F3F5F8] text-[#0F141C]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -60,47 +72,66 @@ export default function HomePage() {
         }}
       />
 
-      {/* 01. Editorial Split Hero */}
+      {/* 01. Kinetic Swiss Technical Monograph Hero */}
       <HeroSection />
 
-      {/* 02. Five Bespoke Flagship Spreads (Desktop Horizontal Pin / Mobile Stack) */}
+      {/* Direction-Reactive Technical Discipline Ticker (#discipline-ticker) */}
+      <ScrollDirectionTicker
+        items={[
+          "APPLIED AI SYSTEMS",
+          "LOCAL-FIRST MEMORY · RRF",
+          "DEFAULT-DENY POLICY GATEWAYS",
+          "FULL-STACK NEXT.JS & DRIZZLE",
+          "JETPACK COMPOSE ANDROID",
+          "BILINGUAL PROCUREMENT WORKFLOWS",
+        ]}
+      />
+
+      {/* 02. Five Flagship Exhibition Plates (Desktop Horizontal Pin / Mobile & Short-Viewport Stack) */}
       <EditorialFlagshipShowcases />
 
-      {/* 03. Compact 4-Tab Engineering Atelier Preview (viewport-deferred hydration) */}
+      {/* 03. Compact 4-Tab Interactive Systems Labs Preview (viewport-deferred hydration) */}
       <LazyHomepagePlaygroundPreview />
 
-      {/* 04. Archive Ledger 06–11 */}
+      {/* 04. Engineering Archive Ledger 06–11 */}
       <SectionReveal>
         <EngineeringArchive />
       </SectionReveal>
 
-      {/* 05. Journey Timeline, VSecure Internship, Patent & Verified Proof */}
+      {/* 05. Journey Timeline, VSecure Training, Patent & Verified Proof */}
       <section
+        id="proof"
         aria-labelledby="journey-heading"
-        className="border-t border-[#DAD6CC] bg-[#EFECE3] py-16 text-[#141413] sm:py-20"
+        className="border-t border-[#CBD2DF] bg-[#E8ECF2] py-16 text-[#0F141C] sm:py-20"
       >
-        <div className="mx-auto max-w-7xl space-y-12 px-5 sm:px-8">
+        <div className="mx-auto max-w-[1440px] space-y-12 px-4 md:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-                05 · JOURNEY &amp; VERIFIED BACKGROUND
-              </p>
-              <h2
-                id="journey-heading"
-                className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#141413] sm:text-4xl"
-              >
-                Education, internship &amp;{" "}
-                <span className="font-serif font-normal italic">evidence.</span>
-              </h2>
-            </div>
+            <SectionHeadingReveal
+              eyebrow="05 · JOURNEY & VERIFIED BACKGROUND"
+              eyebrowClassName="text-[#0035C5]"
+              headingId="journey-heading"
+              showRule
+              titleClassName="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#0F141C] sm:text-4xl"
+              title={
+                <>
+                  Education, training &amp;{" "}
+                  <span className="swiss-italic-buffer font-serif font-normal italic text-[#0035C5]">
+                    evidence.
+                  </span>
+                </>
+              }
+            />
 
-            <Link
+            <TextHoverLink
               href="/experience"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#A82E12] hover:text-[#A82E12]"
+              className="min-h-[40px] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0F141C] hover:text-[#0035C5]"
             >
-              <span>Full Career Chronicle</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
+              <VariableText>Full Career Chronicle</VariableText>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </TextHoverLink>
           </div>
 
           <LazyExperienceTimeline compact />
@@ -114,68 +145,79 @@ export default function HomePage() {
 
       {/* 06. Selected Engineering Writing */}
       <SectionReveal>
-      <section
-        aria-labelledby="writing-heading"
-        className="border-t border-[#DAD6CC] bg-[#F6F3EC] py-16 text-[#141413] sm:py-20"
-      >
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
-                06 · SELECTED WRITING
-              </p>
-              <h2
-                id="writing-heading"
-                className="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#141413] sm:text-4xl"
+        <section
+          id="writing"
+          aria-labelledby="writing-heading"
+          className="border-t border-[#CBD2DF] bg-[#F3F5F8] py-16 text-[#0F141C] sm:py-20"
+        >
+          <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <SectionHeadingReveal
+                eyebrow="06 · SELECTED WRITING"
+                eyebrowClassName="text-[#0035C5]"
+                headingId="writing-heading"
+                showRule
+                titleClassName="mt-2 font-display text-3xl font-bold tracking-[-0.02em] text-[#0F141C] sm:text-4xl"
+                title={
+                  <>
+                    Engineering{" "}
+                    <span className="swiss-italic-buffer font-serif font-normal italic text-[#0035C5]">
+                      notes.
+                    </span>
+                  </>
+                }
+              />
+
+              <TextHoverLink
+                href="/journal"
+                className="min-h-[40px] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#0F141C] hover:text-[#0035C5]"
               >
-                Engineering{" "}
-                <span className="font-serif font-normal italic">notes.</span>
-              </h2>
+                <VariableText>Read All Articles</VariableText>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </TextHoverLink>
             </div>
 
-            <Link
-              href="/journal"
-              className="inline-flex min-h-[40px] items-center gap-1.5 border-b border-[#141413] pb-0.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 hover:border-[#A82E12] hover:text-[#A82E12]"
-            >
-              <span>Read All Articles</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </Link>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {publishedArticles.map((post) => (
-              <Link
-                key={post.slug}
-                href={`/journal/${post.slug}`}
-                className="atelier-hover-lift group flex flex-col justify-between border border-[#DAD6CC] bg-[#FAF8F4] p-6 hover:border-[#141413]"
-              >
-                <div>
-                  <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#595751]">
-                    <span className="text-[#A82E12]">{post.date}</span>
-                    <span>{post.readTime}</span>
+            <div className="grid gap-5 md:grid-cols-3">
+              {publishedArticles.map((post) => (
+                <Link
+                  key={post.slug}
+                  href={`/journal/${post.slug}`}
+                  className="swiss-hover-lift group flex flex-col justify-between rounded border border-[#CBD2DF] bg-[#FFFFFF] p-6 hover:border-[#0047FF]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#46505E]">
+                      <span className="text-[#0035C5]">{post.date}</span>
+                      <span>{post.readTime}</span>
+                    </div>
+                    <h3 className="mt-3 font-display text-xl font-bold leading-snug tracking-tight text-[#0F141C] transition-colors duration-150 group-hover:text-[#0035C5]">
+                      {post.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#46505E]">
+                      {post.summary}
+                    </p>
                   </div>
-                  <h3 className="mt-3 font-serif text-2xl leading-snug text-[#141413] transition-colors duration-150 group-hover:text-[#A82E12]">
-                    {post.title}
-                  </h3>
-                  <p className="mt-2.5 text-sm leading-relaxed text-[#595751]">
-                    {post.summary}
-                  </p>
-                </div>
 
-                <div className="mt-5 inline-flex items-center gap-1.5 border-t border-[#DAD6CC] pt-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#141413] transition-colors duration-150 group-hover:text-[#A82E12]">
-                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Read Note</span>
-                </div>
-              </Link>
-            ))}
+                  <div className="mt-5 inline-flex items-center gap-1.5 border-t border-[#CBD2DF] pt-3 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0F141C] transition-colors duration-150 group-hover:text-[#0035C5]">
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Read Note</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
       </SectionReveal>
 
       {/* 07. Closing Contact Spread (viewport-deferred hydration) */}
-      <section className="bg-[#F6F3EC] pb-20 pt-4 text-[#141413]">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+      <section
+        id="contact-cta"
+        aria-label="Contact and Résumé"
+        className="bg-[#F3F5F8] pb-20 pt-4 text-[#0F141C]"
+      >
+        <div className="mx-auto max-w-[1440px] px-4 md:px-6 lg:px-8">
           <LazyContactPanel />
         </div>
       </section>

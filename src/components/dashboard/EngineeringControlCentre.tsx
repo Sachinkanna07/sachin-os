@@ -227,9 +227,9 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
   },
   kish: {
     title: "KISH Bilingual Procurement Flow",
-    scopeLabel: "Client-Side Simulated Flow",
+    scopeLabel: "DEMO · Client-Side Simulated Flow",
     scopeTone: "simulated",
-    sourceLabel: "Simulated browser workflow (kish-app.vercel.app)",
+    sourceLabel: "Simulated browser DEMO workflow (kish-app.vercel.app)",
     architectureNote:
       "Simulation disclosure: KISH runs strictly as a client-side React + TypeScript state machine. No remote database, weighbridge hardware, or payout rails are connected.",
     nodes: [
@@ -408,7 +408,7 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
       {
         id: "redactor",
         label: "PII/Secret Audit Redactor",
-        sublabel: "Prisma + SSE Sanitizer",
+        sublabel: "Pattern-Based Redaction",
         layer: "data",
         fileRefs: ["Pattern Redactor", "Audit Event Stream"],
         responsibility:
@@ -449,8 +449,8 @@ const VERIFIED_ARCHITECTURES: Record<string, VerifiedArchitectureSpec> = {
       "1. Proxy Interceptor verifies workspace agent & registered tool.",
       "2. Deterministic Policy Evaluator enforces rules strictly above advisory LLM output.",
       "3. Gemini Flash Advisory Scan checks injection signatures fail-safely.",
-      "4. Gated calls pause behind the Single-Use Approval Gate with replay protection.",
-      "5. PII/Secret Audit Redactor scrubs payloads prior to PostgreSQL & SSE storage.",
+      "4. Gated calls pause behind the Single-Use Approval Gate (`409` on replay).",
+      "5. Pattern-based redactor scrubs matched payloads (known limits on unstructured/split secrets) prior to PostgreSQL & SSE storage.",
       "6. Approved calls invoke Simulated Mock Tool Execution protected by a timing-safe HMAC token.",
     ],
     traceSequence: [
@@ -478,25 +478,27 @@ export function EngineeringControlCentre() {
   return (
     <section
       aria-labelledby="control-centre-heading"
-      className="mx-auto max-w-6xl px-4 sm:px-6"
+      className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8"
     >
-      <div className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-5 sm:p-7">
-        <div className="flex flex-col justify-between gap-4 border-b border-[#141413] pb-5 md:flex-row md:items-end">
+      <div className="swiss-surface-paper p-5 sm:p-7">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#0F141C] pb-5 md:flex-row md:items-end">
           <SectionHeadingReveal
-            eyebrow="ENGINEERING CONTROL CENTRE · VERIFIED ARCHITECTURE INDEX"
+            eyebrow="ENGINEERING CONTROL CENTRE // VERIFIED ARCHITECTURE INDEX"
             headingId="control-centre-heading"
             showRule
-            titleClassName="mt-1.5 font-sans text-2xl font-bold text-[#141413] sm:text-3xl"
+            titleClassName="mt-1.5 font-display text-2xl font-bold text-[#0F141C] sm:text-3xl"
             title={
               <>
                 Interactive Systems{" "}
-                <span className="font-serif font-normal italic">Inspector</span>
+                <span className="font-serif font-normal italic text-[#0035C5] swiss-italic-buffer">
+                  Inspector
+                </span>
               </>
             }
             subtitle="Select any of the five flagship builds to inspect source-verified component graphs, inbound/outbound edge tracing, real module paths, and explicit prototype or test-mode boundaries."
           />
-          <div className="inline-flex shrink-0 items-center gap-2 rounded-sm border border-[#141413] bg-[#141413] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#C8F135]">
-            <ShieldCheck className="h-3.5 w-3.5" />
+          <div className="inline-flex shrink-0 items-center gap-2 rounded border border-[#273142] bg-[#0F141C] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#7AA2FF]">
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Zero Invented Capabilities</span>
           </div>
         </div>
@@ -512,28 +514,32 @@ export function EngineeringControlCentre() {
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => setSelectedSlug(item.slug)}
-                  className={`w-full rounded-sm border p-4 text-left transition-colors ${
+                  className={`w-full rounded border p-4 text-left transition-colors ${
                     isSelected
-                      ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                      : "border-[#DAD6CC] bg-[#F6F3EC] text-[#141413] hover:border-[#141413]"
+                      ? "border-[#0047FF] bg-[#0F141C] text-[#F3F5F8]"
+                      : "border-[#CBD2DF] bg-[#F3F5F8] text-[#0F141C] hover:border-[#0047FF]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
                     <span
                       className={
-                        isSelected ? "text-[#C8F135]" : "text-[#A82E12]"
+                        isSelected ? "text-[#7AA2FF]" : "text-[#0035C5]"
                       }
                     >
                       {item.index} · {item.systemBadge}
                     </span>
-                    <StatusBadge kind={item.statusKind} size="xs" />
+                    <StatusBadge
+                      kind={item.statusKind}
+                      label={item.slug === "kish" ? "DEMO" : undefined}
+                      size="xs"
+                    />
                   </div>
-                  <div className="mt-1.5 font-sans text-lg font-bold">
+                  <div className="mt-1.5 font-display text-lg font-bold">
                     {item.name}
                   </div>
                   <div
                     className={`mt-0.5 font-mono text-[11px] ${
-                      isSelected ? "text-[#C9C6BE]" : "text-[#5E5C57]"
+                      isSelected ? "text-[#B3BDCC]" : "text-[#46505E]"
                     }`}
                   >
                     {item.statusLabel}
@@ -542,8 +548,8 @@ export function EngineeringControlCentre() {
                     <div
                       className={`mt-2 border-t pt-1.5 font-mono text-[10px] ${
                         isSelected
-                          ? "border-[#2B2A27] text-[#C8F135]"
-                          : "border-[#DAD6CC] text-[#595751]"
+                          ? "border-[#273142] text-[#7AA2FF]"
+                          : "border-[#CBD2DF] text-[#46505E]"
                       }`}
                     >
                       {itemSpec.nodes.length} stages · {itemSpec.edges.length}{" "}
@@ -555,52 +561,56 @@ export function EngineeringControlCentre() {
             })}
           </div>
 
-          <div className="min-w-0 space-y-5 rounded-sm border border-[#DAD6CC] bg-[#F6F3EC] p-5 lg:col-span-8">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#DAD6CC] pb-4">
+          <div className="min-w-0 space-y-5 rounded border border-[#CBD2DF] bg-[#F3F5F8] p-5 lg:col-span-8">
+            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#CBD2DF] pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="font-semibold text-[#A82E12]">
+                  <span className="font-semibold text-[#0035C5]">
                     <TextScramble
                       text={`SYSTEM ${active.index}`}
                       trigger="change"
                       durationMs={240}
                     />
                   </span>
-                  <span className="text-[#DAD6CC]">/</span>
-                  <span className="text-[#5E5C57]">
+                  <span className="text-[#CBD2DF]">/</span>
+                  <span className="text-[#46505E]">
                     <TextMorph text={active.category} />
                   </span>
                 </div>
-                <h3 className="mt-1 font-serif text-3xl font-normal text-[#141413]">
+                <h3 className="mt-1 font-display text-3xl font-bold text-[#0F141C]">
                   <TextMorph text={active.name} />
                 </h3>
-                <p className="mt-0.5 font-mono text-[11px] text-[#5E5C57]">
+                <p className="mt-0.5 font-mono text-[11px] text-[#46505E]">
                   <TextMorph
                     text={verifiedSpec?.sourceLabel ?? active.statusLabel}
                   />
                 </p>
               </div>
-              <StatusBadge kind={active.statusKind} size="sm" />
+              <StatusBadge
+                kind={active.statusKind}
+                label={active.slug === "kish" ? "DEMO" : undefined}
+                size="sm"
+              />
             </div>
 
-            <p className="text-sm leading-relaxed text-[#141413]/85">
+            <p className="text-sm leading-relaxed text-[#0F141C]">
               <TextMorph text={active.summary} />
             </p>
 
-            <div className="grid gap-3 rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] p-4 text-xs sm:grid-cols-2">
+            <div className="grid gap-3 rounded border border-[#CBD2DF] bg-[#FFFFFF] p-4 text-xs sm:grid-cols-2">
               <div>
-                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5C57]">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#46505E]">
                   Problem
                 </span>
-                <p className="mt-1 leading-relaxed text-[#141413]/90">
+                <p className="mt-1 leading-relaxed text-[#0F141C]">
                   {active.problemLine}
                 </p>
               </div>
-              <div className="border-t border-[#DAD6CC] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
-                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#A82E12]">
+              <div className="border-t border-[#CBD2DF] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+                <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#0035C5]">
                   What Was Built
                 </span>
-                <p className="mt-1 leading-relaxed text-[#141413]/90">
+                <p className="mt-1 leading-relaxed text-[#0F141C]">
                   {active.builtLine}
                 </p>
               </div>
@@ -612,12 +622,8 @@ export function EngineeringControlCentre() {
                 verifiedSpec?.title ??
                 `${active.name} Pipeline & Component Graph`
               }
-              nodes={
-                verifiedSpec?.nodes ?? active.caseStudy.architectureNodes
-              }
-              edges={
-                verifiedSpec?.edges ?? active.caseStudy.architectureEdges
-              }
+              nodes={verifiedSpec?.nodes ?? active.caseStudy.architectureNodes}
+              edges={verifiedSpec?.edges ?? active.caseStudy.architectureEdges}
               dataFlow={verifiedSpec?.dataFlow ?? active.caseStudy.dataFlow}
               scopeLabel={verifiedSpec?.scopeLabel}
               scopeTone={verifiedSpec?.scopeTone}
@@ -626,15 +632,18 @@ export function EngineeringControlCentre() {
             />
 
             <div>
-              <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5E5C57]">
-                <Layers className="h-3.5 w-3.5 text-[#A82E12]" />
+              <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#46505E]">
+                <Layers
+                  className="h-3.5 w-3.5 text-[#0035C5]"
+                  aria-hidden="true"
+                />
                 <span>Technology Stack</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {active.stack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1 font-mono text-xs text-[#141413]"
+                    className="rounded border border-[#CBD2DF] bg-[#FFFFFF] px-2.5 py-1 font-mono text-xs text-[#0F141C]"
                   >
                     {tech}
                   </span>
@@ -643,22 +652,22 @@ export function EngineeringControlCentre() {
             </div>
 
             <div>
-              <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#5E5C57]">
-                <Cpu className="h-3.5 w-3.5 text-[#A82E12]" />
+              <div className="mb-2 flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#46505E]">
+                <Cpu className="h-3.5 w-3.5 text-[#0035C5]" aria-hidden="true" />
                 <span>Implemented Capabilities</span>
               </div>
-              <ul className="space-y-1.5 text-sm text-[#141413]/85">
+              <ul className="space-y-1.5 text-sm text-[#0F141C]">
                 {active.highlights.map((h) => (
                   <li key={h} className="flex items-start gap-2.5">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#E84A27]" />
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 bg-[#0047FF]" />
                     <span>{h}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-sm border border-[#DAD6CC] bg-[#EFECE3] px-3.5 py-2.5 text-xs text-[#5E5C57]">
-              <span className="font-mono font-semibold text-[#141413]">
+            <div className="rounded border border-[#CBD2DF] bg-[#E8ECF2] px-3.5 py-2.5 text-xs text-[#46505E]">
+              <span className="font-mono font-semibold text-[#0F141C]">
                 Scope note:{" "}
               </span>
               {active.caveat}

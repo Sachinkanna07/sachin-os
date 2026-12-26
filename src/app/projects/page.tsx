@@ -15,17 +15,21 @@ export const metadata = buildMetadata({
 
 export default function ProjectsPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6 sm:py-16">
-      <header className="border-b border-[#DAD6CC] pb-8">
+    <div className="mx-auto max-w-[1440px] space-y-10 px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <header className="border-b border-[#CBD2DF] pb-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="font-mono text-xs font-medium uppercase tracking-[0.22em] text-[#A82E12]">
+          <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#0035C5]">
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-[#C8320F]"
+            />
             <TextScramble
-              text="002 / PROJECT EXPLORER · 11 VERIFIED BUILDS"
+              text="002 // PROJECT EXPLORER · 11 VERIFIED BUILDS"
               trigger="mount"
               durationMs={340}
             />
           </p>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#5E5C57]">
+          <p className="rounded border border-[#CBD2DF] bg-[#E8ECF2] px-2.5 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#0F141C]">
             05 FLAGSHIP · 06 ARCHIVE
           </p>
         </div>
@@ -36,23 +40,24 @@ export default function ProjectsPage() {
           trigger="mount"
           wordStaggerMs={40}
           charStaggerMs={18}
-          className="mt-3 font-sans text-4xl font-bold tracking-tight text-[#141413] sm:text-5xl"
+          className="mt-4 font-display text-4xl font-bold tracking-[-0.03em] text-[#0F141C] sm:text-5xl lg:text-6xl"
           segments={[
             { text: "Flagship", by: "word" },
             {
               text: "Systems",
               by: "char",
-              className: "font-serif font-normal italic text-[#141413]",
+              className:
+                "font-serif font-normal italic text-[#0035C5] swiss-italic-buffer",
             },
             { text: "& Engineering Archive", by: "word" },
           ]}
         />
 
         <MaskedTextReveal trigger="mount" delayMs={90} yPx={8}>
-          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#5E5C57] sm:text-base">
+          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#46505E] sm:text-base">
             Curated exhibition of five flagship engineering systems and a hairline
             ledger of six archival builds. Filter by tier, deployment status,
-            stack, or keyword—every build opens into an interactive SVG
+            stack, or keyword—every build opens into an interactive blueprint
             architecture breakdown, engineering decisions, trade-offs, and honest
             limitations.
           </p>

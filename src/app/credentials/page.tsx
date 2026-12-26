@@ -1,8 +1,9 @@
 import Image from "next/image";
-import { Award, ExternalLink, FileText, ShieldCheck } from "lucide-react";
+import { Award, ExternalLink, FileText, Flag, ShieldCheck } from "lucide-react";
 import { buildMetadata } from "@/lib/seo";
 import {
   credentials,
+  HACKATHON_AND_EVENTS,
   publishedPatent,
   type CredentialItem,
 } from "@/data/credentials";
@@ -16,7 +17,7 @@ import {
 export const metadata = buildMetadata({
   title: "Credentials & Patent Record",
   description:
-    "Museum exhibition of verified NPTEL, AI & ML, Software Development, Forage simulations, other learning records, GATE 2027 preparation note, and published Indian patent application 202541107144 A.",
+    "Curated exhibition of verified NPTEL, AI & ML, Software Development, Forage simulations, participation-only hackathon records, GATE 2027 preparation note, and published Indian patent application 202541107144 A.",
   path: "/credentials",
 });
 
@@ -26,6 +27,7 @@ interface GallerySection {
   title: string;
   description: string;
   items: CredentialItem[];
+  participationOnly?: boolean;
 }
 
 function buildGallerySections(): GallerySection[] {
@@ -40,7 +42,8 @@ function buildGallerySections(): GallerySection[] {
       c.type !== "Job Simulation" &&
       c.category !== "NPTEL" &&
       c.category !== "AI & Machine Learning" &&
-      c.category !== "Backend & Full-Stack"
+      c.category !== "Backend & Full-Stack" &&
+      c.category !== "Hackathons & Events"
   );
 
   return [
@@ -71,9 +74,9 @@ function buildGallerySections(): GallerySection[] {
     {
       id: "other-learning",
       index: "04",
-      title: "Other Learning",
+      title: "Academic, Cloud & Security Training",
       description:
-        "University curriculum record, cloud foundations, VSecure cybersecurity internship completion, MATLAB Onramp, and analytics tooling.",
+        "University curriculum record, cloud foundations, VSecure cybersecurity internship training, MATLAB Onramp, and analytics tooling.",
       items: otherLearning,
     },
     {
@@ -84,19 +87,29 @@ function buildGallerySections(): GallerySection[] {
         "Self-paced virtual industry job simulations completed for exposure to cloud architecture and cybersecurity analyst workflows.",
       items: forage,
     },
+    {
+      id: "hackathons-events",
+      index: "06",
+      title: "Hackathons & Events (Participation Only)",
+      description:
+        "Verified participation-only hackathon, symposium, and competition entries alongside sustainability coursework. No competition awards or placements are claimed.",
+      items: HACKATHON_AND_EVENTS,
+      participationOnly: true,
+    },
   ];
 }
 
 function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
   return (
-    <article className="grid border border-[#DAD6CC] bg-[#FAF8F4] md:grid-cols-12">
-      <div className="relative flex min-h-[210px] items-center justify-center border-b border-[#DAD6CC] bg-[#EFECE3] p-6 md:col-span-5 md:border-r md:border-b-0">
+    <article className="grid overflow-hidden rounded border border-[#CBD2DF] bg-[#FFFFFF] md:grid-cols-12">
+      <div className="relative flex min-h-[210px] items-center justify-center border-b border-[#CBD2DF] bg-[#F3F5F8] p-6 md:col-span-5 md:border-r md:border-b-0">
         {item.certificateImage && (
           <div className="relative h-44 w-full">
             <Image
               src={item.certificateImage}
               alt={`${item.name} verified visual`}
               fill
+              loading="eager"
               sizes="(max-width: 768px) 100vw, 380px"
               className="object-contain"
             />
@@ -104,36 +117,36 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
         )}
       </div>
 
-      <div className="flex flex-col justify-between p-6 md:col-span-7 sm:p-7">
+      <div className="flex flex-col justify-between p-6 sm:p-7 md:col-span-7">
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.16em]">
-            <span className="text-[#A82E12]">{item.type}</span>
-            <span className="text-[#5E5C57]">{item.date}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em]">
+            <span className="text-[#0035C5]">{item.type}</span>
+            <span className="text-[#46505E]">{item.date}</span>
           </div>
-          <h3 className="mt-2 font-serif text-2xl leading-tight text-[#141413]">
+          <h3 className="mt-2 font-display text-xl font-bold leading-tight text-[#0F141C]">
             {item.name}
           </h3>
-          <p className="mt-1.5 text-sm text-[#5E5C57]">Issued by {item.issuer}</p>
+          <p className="mt-1.5 text-sm text-[#46505E]">Issued by {item.issuer}</p>
 
-          <div className="mt-4 flex flex-wrap gap-2">
-            {item.result && (
-              <span className="border border-[#141413] bg-[#F6F3EC] px-2.5 py-1 font-mono text-[11px] text-[#141413]">
+          {item.result && (
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="rounded border border-[#CBD2DF] bg-[#F3F5F8] px-2.5 py-1 font-mono text-[11px] font-medium text-[#0F141C]">
                 {item.result}
               </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {(item.certificateFile || item.credentialUrl) && (
-          <div className="mt-6 flex flex-wrap gap-5 border-t border-[#DAD6CC] pt-4 font-mono text-xs">
+          <div className="mt-6 flex flex-wrap gap-5 border-t border-[#CBD2DF] pt-4 font-mono text-xs font-semibold">
             {item.certificateFile && (
               <a
                 href={item.certificateFile}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#A82E12] hover:underline"
+                className="inline-flex items-center gap-1.5 text-[#0035C5] hover:underline"
               >
-                <FileText className="h-3.5 w-3.5" />
+                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Certificate PDF</span>
               </a>
             )}
@@ -142,10 +155,10 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
                 href={item.credentialUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[#141413] hover:text-[#A82E12] hover:underline"
+                className="swiss-underline-link inline-flex items-center gap-1.5 text-[#0035C5]"
               >
-                <ExternalLink className="h-3.5 w-3.5" />
-                <span>Verify Online</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Verify Public Link</span>
               </a>
             )}
           </div>
@@ -155,40 +168,56 @@ function FeaturedVisualPlate({ item }: { item: CredentialItem }) {
   );
 }
 
-function CatalogLedgerRow({ item }: { item: CredentialItem }) {
+function CatalogLedgerRow({
+  item,
+  participationOnly = false,
+}: {
+  item: CredentialItem;
+  participationOnly?: boolean;
+}) {
   return (
     <article className="grid gap-4 py-5 md:grid-cols-12 md:items-baseline md:gap-6">
-      <div className="font-mono text-xs text-[#5E5C57] md:col-span-2">
-        <span className="block text-[#141413]">{item.date}</span>
-        <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] text-[#595751]">
+      <div className="font-mono text-xs text-[#46505E] md:col-span-2">
+        <span className="block font-semibold text-[#0F141C]">{item.date}</span>
+        <span
+          className={`mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.12em] ${
+            participationOnly ? "text-[#C8320F]" : "text-[#46505E]"
+          }`}
+        >
           {item.type}
         </span>
       </div>
 
       <div className="space-y-1 md:col-span-5">
-        <h3 className="font-serif text-xl leading-snug text-[#141413]">
+        <h3 className="font-display text-lg font-semibold leading-snug text-[#0F141C]">
           {item.name}
         </h3>
-        <p className="text-xs text-[#5E5C57]">{item.issuer}</p>
+        <p className="text-xs text-[#46505E]">{item.issuer}</p>
       </div>
 
-      <div className="md:col-span-2">
+      <div className="md:col-span-3">
         {item.result && (
-          <span className="inline-block border border-[#DAD6CC] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[11px] text-[#141413]">
+          <span
+            className={`inline-block rounded border px-2.5 py-1 font-mono text-[11px] ${
+              participationOnly && item.type === "Participation"
+                ? "border-[#CBD2DF] bg-[#E8ECF2] font-semibold text-[#0F141C]"
+                : "border-[#CBD2DF] bg-[#FFFFFF] text-[#0F141C]"
+            }`}
+          >
             {item.result}
           </span>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-4 font-mono text-xs md:col-span-3 md:justify-end">
+      <div className="flex flex-wrap gap-4 font-mono text-xs md:col-span-2 md:justify-end">
         {item.certificateFile && (
           <a
             href={item.certificateFile}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#A82E12] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[#0035C5] hover:underline"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
             <span>PDF</span>
           </a>
         )}
@@ -197,15 +226,17 @@ function CatalogLedgerRow({ item }: { item: CredentialItem }) {
             href={item.credentialUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[#141413] hover:text-[#A82E12] hover:underline"
+            className="swiss-underline-link inline-flex items-center gap-1 font-semibold text-[#0035C5]"
           >
-            <ExternalLink className="h-3.5 w-3.5" />
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             <VariableText>Verify</VariableText>
           </a>
         )}
         {!item.certificateFile && !item.credentialUrl && (
-          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#595751]">
-            Verified Record
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#46505E]">
+            {item.type === "Participation"
+              ? "Participation Record"
+              : "Verified Record"}
           </span>
         )}
       </div>
@@ -217,91 +248,104 @@ export default function CredentialsPage() {
   const sections = buildGallerySections();
 
   return (
-    <div className="mx-auto max-w-6xl space-y-16 px-4 py-12 sm:px-6 sm:py-16 lg:space-y-20">
+    <div className="mx-auto max-w-[1440px] space-y-16 px-4 py-12 md:px-6 lg:space-y-20 lg:px-8 lg:py-16">
       {/* Masthead */}
-      <header className="border-b border-[#DAD6CC] pb-10">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#A82E12]">
-          <TextScramble
-            text="004 / CREDENTIALS EXHIBITION & IP RECORD"
-            trigger="mount"
-            durationMs={320}
+      <header className="border-b border-[#CBD2DF] pb-10">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#CBD2DF] bg-[#FFFFFF] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#0F141C]">
+          <span
+            className="h-1.5 w-1.5 rounded-full bg-[#C8320F]"
+            aria-hidden="true"
           />
-        </p>
+          <TextScramble
+            text="05 // CREDENTIALS EXHIBITION & IP RECORD"
+            trigger="mount"
+            durationMs={260}
+          />
+        </div>
+
         <KineticHeadline
           as="h1"
-          ariaLabel="Verified Courses, Badges, Simulations & Patent Filing"
+          ariaLabel="Verified Courses, Badges, Participation & Patent Filing"
           trigger="mount"
           wordStaggerMs={28}
-          className="mt-3 max-w-4xl font-serif text-4xl leading-[1.04] tracking-tight text-[#141413] sm:text-5xl lg:text-6xl"
+          className="mt-4 max-w-4xl font-display text-[clamp(2.25rem,4.2vw,4rem)] font-bold leading-[1.04] tracking-[-0.03em] text-[#0F141C]"
           segments={[
             { text: "Verified Courses," },
-            { text: "Badges, Simulations", className: "italic" },
+            {
+              text: "Badges, Events",
+              className: "font-serif font-normal italic text-[#0035C5]",
+            },
             { text: "& Patent Filing" },
           ]}
         />
-        <MaskedTextReveal trigger="mount" delayMs={90} yPx={8}>
-          <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-[#5E5C57]">
-            Curated museum catalog of {credentials.length} verified records,
+
+        <MaskedTextReveal trigger="mount" delayMs={70} yPx={8}>
+          <p className="mt-5 max-w-2xl text-[15px] leading-[1.68] text-[#46505E]">
+            Curated exhibition catalog of {credentials.length} verified records,
             published Indian patent application{" "}
-            <span className="font-mono text-[13px] text-[#141413]">
+            <span className="font-mono text-[13px] font-semibold text-[#0F141C]">
               {publishedPatent.applicationNumber}
             </span>
-            , and ongoing GATE 2027 preparation. Private university documents
-            containing internal identifiers are excluded from public hosting.
+            , participation-only hackathon records, and ongoing GATE 2027
+            preparation. Raw credential IDs and unredacted personal PDFs are
+            strictly excluded from public hosting.
           </p>
         </MaskedTextReveal>
 
         {/* Jump Index */}
         <nav
           aria-label="Credentials section index"
-          className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#DAD6CC] pt-4 font-mono text-[11px] uppercase tracking-[0.14em]"
+          className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[#CBD2DF] pt-4 font-mono text-[11px] font-semibold uppercase tracking-[0.12em]"
         >
           <a
             href="#patent-record"
-            className="inline-flex min-h-[34px] items-center border border-[#141413] bg-[#141413] px-3 py-1 font-semibold text-[#C8F135] transition-colors hover:border-[#B83214] hover:bg-[#B83214] hover:text-[#FAF8F4]"
+            className="inline-flex min-h-[36px] items-center rounded border border-[#0F141C] bg-[#0F141C] px-3 py-1 text-[#7AA2FF] transition-colors hover:border-[#0047FF] hover:bg-[#0047FF] hover:text-[#FFFFFF]"
           >
             Patent Filing · 202541107144 A
           </a>
-          <span aria-hidden="true" className="hidden h-4 w-px bg-[#DAD6CC] sm:inline-block" />
+          <span
+            aria-hidden="true"
+            className="hidden h-4 w-px bg-[#CBD2DF] sm:inline-block"
+          />
           {sections.map((s) => (
             <a
               key={s.id}
               href={`#${s.id}`}
-              className="text-[#5E5C57] transition-colors hover:text-[#141413]"
+              className="text-[#46505E] transition-colors hover:text-[#0035C5]"
             >
-              {s.index}. {s.title}
+              {s.index}. {s.title.replace(" (Participation Only)", "")}
             </a>
           ))}
           <a
             href="#gate-prep"
-            className="text-[#5E5C57] transition-colors hover:text-[#141413]"
+            className="text-[#46505E] transition-colors hover:text-[#0035C5]"
           >
-            06. GATE 2027 Prep
+            07. GATE 2027 Prep
           </a>
         </nav>
       </header>
 
-      {/* Featured Patent Exhibition Plate */}
+      {/* Featured Patent Exhibition Plate (#0F141C) */}
       <section
         id="patent-record"
         aria-labelledby="patent-exhibition-title"
-        className="border border-[#141413] bg-[#141413] p-6 text-[#F6F3EC] sm:p-8 lg:p-10"
+        className="scroll-mt-24 rounded border border-[#0F141C] bg-[#0F141C] p-6 text-[#F3F5F8] sm:p-8 lg:p-10"
       >
-        <div className="flex flex-col justify-between gap-6 border-b border-[#32312E] pb-6 lg:flex-row lg:items-start">
+        <div className="flex flex-col justify-between gap-6 border-b border-[#273142] pb-6 lg:flex-row lg:items-start">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 bg-[#C8F135] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#141413]">
-                <ShieldCheck className="h-3.5 w-3.5" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#273142] bg-[#161D28] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#FF7A59]">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Published — Not Granted
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#DAD6CC]">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#B3BDCC]">
                 Application No. {publishedPatent.applicationNumber}
               </span>
             </div>
-            <MaskedTextReveal trigger="inView" durationMs={380} yPx={8}>
+            <MaskedTextReveal trigger="inView" durationMs={360} yPx={8}>
               <h2
                 id="patent-exhibition-title"
-                className="max-w-3xl font-serif text-3xl leading-[1.08] text-[#FAF8F4] sm:text-4xl"
+                className="max-w-3xl font-display text-[clamp(1.625rem,2.5vw,2.25rem)] font-bold leading-[1.1] tracking-[-0.02em] text-[#F3F5F8]"
               >
                 {publishedPatent.title}
               </h2>
@@ -312,51 +356,54 @@ export default function CredentialsPage() {
             href={publishedPatent.documentFile}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] shrink-0 items-center gap-2 bg-[#B83214] px-5 py-2.5 font-mono text-xs uppercase tracking-wider text-[#FAF8F4] transition-colors hover:bg-[#A82E12]"
+            className="swiss-btn-primary inline-flex min-h-[44px] shrink-0 items-center gap-2 bg-[#0047FF] px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#FFFFFF]"
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Official IPO Journal PDF</span>
           </a>
         </div>
 
         <div className="grid gap-6 py-6 font-mono text-xs sm:grid-cols-3">
           <div>
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#9E9B94]">
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#B3BDCC]">
               Filing / Publication
             </span>
-            <span className="mt-1.5 block text-[#FAF8F4]">
+            <span className="mt-1.5 block text-[#F3F5F8]">
               Filed {publishedPatent.filingDate}
               <br />
               Published {publishedPatent.publicationDate}
             </span>
           </div>
           <div>
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#9E9B94]">
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#B3BDCC]">
               Official Status
             </span>
-            <span className="mt-1.5 block text-[#C8F135]">
+            <span className="mt-1.5 block text-[#7AA2FF]">
               {publishedPatent.status}
             </span>
           </div>
           <div>
-            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#9E9B94]">
+            <span className="block text-[10px] uppercase tracking-[0.16em] text-[#B3BDCC]">
               Publication Reference
             </span>
-            <span className="mt-1.5 block text-[#FAF8F4]">
+            <span className="mt-1.5 block text-[#F3F5F8]">
               {publishedPatent.journalRef}
             </span>
           </div>
         </div>
 
-        <div className="space-y-2 border-t border-[#32312E] pt-5 text-sm leading-relaxed text-[#DAD6CC]">
+        <div className="space-y-3 border-t border-[#273142] pt-5 text-sm leading-relaxed text-[#B3BDCC]">
           <p>
-            <strong className="font-mono text-[11px] uppercase tracking-wider text-[#FAF8F4]">
+            <strong className="font-mono text-[11px] uppercase tracking-wider text-[#F3F5F8]">
               Co-Inventors:{" "}
             </strong>
             {publishedPatent.coInventors.join(" · ")}
           </p>
-          <p className="text-xs text-[#B8B4AC]">
-            {publishedPatent.projectContext} {publishedPatent.disclaimer}
+          <p className="text-xs leading-relaxed text-[#B3BDCC]">
+            {publishedPatent.projectContext}
+          </p>
+          <p className="font-mono text-[11px] text-[#FF7A59]">
+            {publishedPatent.disclaimer}
           </p>
         </div>
       </section>
@@ -370,19 +417,32 @@ export default function CredentialsPage() {
           <section
             key={section.id}
             id={section.id}
-            className="space-y-6 scroll-mt-24"
+            className="scroll-mt-24 space-y-6"
           >
-            <div className="flex flex-col justify-between gap-3 border-b border-[#141413] pb-4 md:flex-row md:items-end">
+            <div className="flex flex-col justify-between gap-3 border-b border-[#0F141C] pb-4 md:flex-row md:items-end">
               <div>
-                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#A82E12]">
-                  <Award className="h-3.5 w-3.5" />
-                  <span>Gallery {section.index}</span>
+                <div
+                  className={`flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] ${
+                    section.participationOnly
+                      ? "text-[#C8320F]"
+                      : "text-[#0035C5]"
+                  }`}
+                >
+                  {section.participationOnly ? (
+                    <Flag className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span>
+                    Gallery {section.index}
+                    {section.participationOnly ? " · Participation Only" : ""}
+                  </span>
                 </div>
-                <h2 className="mt-1.5 font-serif text-3xl text-[#141413] sm:text-4xl">
+                <h2 className="mt-1.5 font-display text-2xl font-bold tracking-[-0.02em] text-[#0F141C] sm:text-3xl">
                   {section.title}
                 </h2>
               </div>
-              <p className="max-w-md text-xs leading-relaxed text-[#5E5C57] md:text-right">
+              <p className="max-w-md text-xs leading-relaxed text-[#46505E] md:text-right">
                 {section.description}
               </p>
             </div>
@@ -396,9 +456,13 @@ export default function CredentialsPage() {
             )}
 
             {ledgerItems.length > 0 && (
-              <div className="divide-y divide-[#DAD6CC] border-b border-[#DAD6CC]">
+              <div className="divide-y divide-[#CBD2DF] rounded border border-[#CBD2DF] bg-[#FFFFFF] px-5 sm:px-6">
                 {ledgerItems.map((item) => (
-                  <CatalogLedgerRow key={item.id} item={item} />
+                  <CatalogLedgerRow
+                    key={item.id}
+                    item={item}
+                    participationOnly={section.participationOnly}
+                  />
                 ))}
               </div>
             )}
@@ -409,21 +473,24 @@ export default function CredentialsPage() {
       {/* GATE 2027 Preparation Plaque */}
       <section
         id="gate-prep"
-        className="border border-dashed border-[#A8A49B] bg-[#EFECE3] p-6 sm:p-8 scroll-mt-24"
+        className="scroll-mt-24 rounded border border-dashed border-[#0F141C]/40 bg-[#E8ECF2] p-6 sm:p-8"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#5E5C57]">
-            Gallery 06 · Ongoing Academic Preparation
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#46505E]">
+            Gallery 07 · Ongoing Academic Preparation
           </p>
-          <span className="border border-[#141413] bg-[#FAF8F4] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#141413]">
+          <span className="rounded border border-[#CBD2DF] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F141C]">
             In Progress · Target 2027
           </span>
         </div>
-        <h2 className="mt-3 font-serif text-3xl text-[#141413]">
-          GATE 2027 <span className="italic">(Computer Science &amp; IT)</span>{" "}
+        <h2 className="mt-3 font-display text-2xl font-bold text-[#0F141C] sm:text-3xl">
+          GATE 2027{" "}
+          <span className="font-serif font-normal italic text-[#0035C5]">
+            (Computer Science &amp; IT)
+          </span>{" "}
           Preparation
         </h2>
-        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#5E5C57]">
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#46505E]">
           Currently strengthening core CS fundamentals—algorithms, operating
           systems, databases, computer networks, and theory of computation—as
           part of ongoing GATE 2027 preparation alongside B.E. CSE coursework at

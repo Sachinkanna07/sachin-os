@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { profile } from "@/data/profile";
 import { CommandPalette } from "@/components/navigation/CommandPalette";
@@ -12,49 +12,64 @@ import {
   TextScramble,
   VariableText,
 } from "@/components/motion/TypographyPrimitives";
+import { useSafeReducedMotion } from "@/components/motion/MotionPrimitives";
 
-const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const;
+const SWISS_EASE = [0.22, 1, 0.36, 1] as const;
 
-const primaryNavItems = [
-  { label: "WORK", href: "/projects" },
-  { label: "SYSTEMS", href: "/systems" },
-  { label: "ABOUT", href: "/about" },
-  { label: "JOURNAL", href: "/journal" },
-  { label: "CONTACT", href: "/contact" },
-];
-
-const mobileNavItems = [
-  { label: "WORK", href: "/projects", index: "01" },
-  { label: "SYSTEMS", href: "/systems", index: "02" },
-  { label: "ABOUT", href: "/about", index: "03" },
-  { label: "EXPERIENCE", href: "/experience", index: "04" },
-  { label: "CREDENTIALS", href: "/credentials", index: "05" },
-  { label: "JOURNAL", href: "/journal", index: "06" },
-  { label: "RÉSUMÉ", href: "/resume", index: "07" },
-  { label: "CONTACT", href: "/contact", index: "08" },
-];
+const NAV_ITEMS = [
+  { label: "Projects", href: "/projects", index: "01" },
+  { label: "Systems", href: "/systems", index: "02" },
+  { label: "About", href: "/about", index: "03" },
+  { label: "Experience", href: "/experience", index: "04" },
+  { label: "Credentials", href: "/credentials", index: "05" },
+  { label: "Journal", href: "/journal", index: "06" },
+  { label: "Resume", href: "/resume", index: "07" },
+  { label: "Contact", href: "/contact", index: "08" },
+] as const;
 
 const scrollSpySections = [
-  { id: "hero", selector: "#hero, main > div > section:first-of-type", label: "01 HERO" },
-  { id: "flagships", selector: "#flagship-showcases", label: "02 FLAGSHIPS" },
-  { id: "atelier", selector: "#atelier-lab", label: "03 ATELIER" },
+  {
+    id: "hero",
+    selector: "#hero, main > div > section:first-of-type",
+    label: "01 // HERO",
+  },
+  {
+    id: "flagship",
+    selector: "#flagship, #flagship-showcases",
+    label: "02 // FLAGSHIPS",
+  },
+  {
+    id: "systems",
+    selector: "#systems-preview, #atelier-lab",
+    label: "03 // SYSTEMS",
+  },
   {
     id: "archive",
-    selector: 'section[aria-labelledby="engineering-archive-heading"]',
-    label: "04 ARCHIVE",
+    selector: '#archive, section[aria-labelledby="engineering-archive-heading"]',
+    label: "04 // ARCHIVE",
   },
   {
-    id: "journey",
-    selector: 'section[aria-labelledby="journey-heading"]',
-    label: "05 JOURNEY",
+    id: "proof",
+    selector: '#proof, #credentials-proof, section[aria-labelledby="journey-heading"]',
+    label: "05 // PROOF",
   },
-  { id: "contact", selector: "#contact-spread", label: "06 CONTACT" },
+  {
+    id: "writing",
+    selector: '#writing, section[aria-labelledby="writing-heading"]',
+    label: "06 // WRITING",
+  },
+  {
+    id: "contact",
+    selector: "#contact-cta, #contact-spread",
+    label: "07 // CONTACT",
+  },
 ] as const;
 
 type ScrollSpyId = (typeof scrollSpySections)[number]["id"];
 
 export function Navbar() {
   const pathname = usePathname();
+  const prefersReduced = useSafeReducedMotion();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState<ScrollSpyId>("hero");
@@ -65,7 +80,7 @@ export function Navbar() {
     scrollSpySections[0];
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 16);
+    const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -77,15 +92,6 @@ export function Navbar() {
     const observed: Array<{ id: ScrollSpyId; el: Element }> = [];
     const visibleIds = new Set<ScrollSpyId>();
     let contactInView = false;
-
-    for (const section of scrollSpySections) {
-      const el = document.querySelector(section.selector);
-      if (el) {
-        observed.push({ id: section.id, el });
-      }
-    }
-
-    if (observed.length === 0) return;
 
     const idByElement = new Map<Element, ScrollSpyId>();
     const bindObservers = () => {
@@ -103,6 +109,26 @@ export function Navbar() {
     bindObservers();
 
     const resolveActive = () => {
+      if (window.scrollY < 140) {
+        setActiveSectionId("hero");
+        return;
+      }
+
+      // Geometric resolution across vertical scroll positions handles bidirectional scrolling
+      // reliably across desktop pinned stages and mobile stacked cards (Audit #05).
+      const focusLine = window.innerHeight * 0.34;
+      let geometricMatch: ScrollSpyId | null = null;
+      for (const { id, el } of observed) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= focusLine && rect.bottom > 64) {
+          geometricMatch = id;
+        }
+      }
+      if (geometricMatch) {
+        setActiveSectionId(geometricMatch);
+        return;
+      }
+
       if (contactInView) {
         setActiveSectionId("contact");
         return;
@@ -114,6 +140,7 @@ export function Navbar() {
           return;
         }
       }
+      setActiveSectionId("hero");
     };
 
     const bandObserver = new IntersectionObserver(
@@ -131,6 +158,16 @@ export function Navbar() {
       },
       { rootMargin: "-18% 0px -55% 0px", threshold: 0 }
     );
+
+    let scrollRaf = 0;
+    const onScrollSync = () => {
+      if (scrollRaf) return;
+      scrollRaf = window.requestAnimationFrame(() => {
+        scrollRaf = 0;
+        resolveActive();
+      });
+    };
+    window.addEventListener("scroll", onScrollSync, { passive: true });
 
     let contactObserver: IntersectionObserver | null = null;
     const attachAll = () => {
@@ -160,16 +197,39 @@ export function Navbar() {
         );
         contactObserver.observe(contactEl);
       }
+      resolveActive();
     };
 
     attachAll();
 
-    // Re-bind whenever ViewportDefer swaps SSR fallbacks for live sections on /
+    // Reset and re-bind cleanly on breakpoint / viewport size changes (Audit #05)
+    let resizeRaf = 0;
+    const onResize = () => {
+      if (resizeRaf) return;
+      resizeRaf = window.requestAnimationFrame(() => {
+        resizeRaf = 0;
+        attachAll();
+      });
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+
+    // Re-bind only when ViewportDefer mounts/swaps structural sections on / (ignore text/leaf updates)
     let mutationRaf = 0;
     const mainEl = document.querySelector("main");
+    const hasStructuralMutation = (records: MutationRecord[]) =>
+      records.some((record) =>
+        Array.from(record.addedNodes).some(
+          (node) =>
+            node instanceof Element &&
+            (node.tagName === "SECTION" ||
+              node.hasAttribute("id") ||
+              Boolean(node.querySelector("section[id], #contact-spread, #atelier-lab")))
+        )
+      );
     const mo =
       mainEl && typeof MutationObserver !== "undefined"
-        ? new MutationObserver(() => {
+        ? new MutationObserver((records) => {
+            if (!hasStructuralMutation(records)) return;
             if (mutationRaf) return;
             mutationRaf = window.requestAnimationFrame(() => {
               mutationRaf = 0;
@@ -182,6 +242,10 @@ export function Navbar() {
     }
 
     return () => {
+      window.removeEventListener("scroll", onScrollSync);
+      window.removeEventListener("resize", onResize);
+      if (scrollRaf) window.cancelAnimationFrame(scrollRaf);
+      if (resizeRaf) window.cancelAnimationFrame(resizeRaf);
       if (mutationRaf) window.cancelAnimationFrame(mutationRaf);
       mo?.disconnect();
       bandObserver.disconnect();
@@ -194,119 +258,118 @@ export function Navbar() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenPath(null);
     };
+    const onResize = () => {
+      if (window.innerWidth >= 1024) {
+        setOpenPath(null);
+      }
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-2.5 sm:px-6 print:hidden">
-      <div
-        className={`relative mx-auto max-w-6xl border bg-[#F6F3EC]/90 backdrop-blur-md transition-colors duration-200 ${
-          scrolled
-            ? "border-[#C4BEB2] shadow-[0_8px_28px_-18px_rgba(20,20,19,0.22)]"
-            : "border-[#DAD6CC]"
+    <>
+      {open && (
+        <div
+          aria-hidden="true"
+          onClick={() => setOpenPath(null)}
+          className="fixed inset-0 z-40 bg-[#0F141C]/25 backdrop-blur-[1px] lg:hidden print:hidden"
+        />
+      )}
+
+      <header
+        className={`sticky top-0 z-50 border-b bg-[#FFFFFF]/95 backdrop-blur-sm transition-colors duration-150 print:hidden ${
+          scrolled ? "border-[#0F141C]/25" : "border-[#CBD2DF]"
         }`}
       >
-        {/* Subtle route-change transition pulse along the bottom hairline */}
-        <motion.div
-          key={pathname}
-          aria-hidden="true"
-          initial={{ scaleX: 0, opacity: 0.5 }}
-          animate={{ scaleX: 1, opacity: [0.5, 1, 0] }}
-          transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-[#E84A27] motion-reduce:hidden"
-        />
-
-        <div className="flex h-14 items-center justify-between gap-2 px-3 sm:px-5">
-          {/* Atelier Brand Wordmark + Vermilion Geometric Mark + Home Scroll-Spy Pill */}
+        <div className="relative mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 md:px-6 lg:h-16 lg:px-8">
+          {/* Left: Wordmark + Swiss Geometric Mark + Live Section-Spy Pill */}
           <div className="flex min-w-0 shrink-0 items-center gap-2.5 lg:gap-3">
-            <motion.div
-              key={pathname}
-              animate={{ opacity: [0.5, 1] }}
-              transition={{ duration: 0.28, ease: EDITORIAL_EASE }}
-              className="shrink-0"
+            <Link
+              href="/"
+              data-cursor="HOME"
+              onClick={() => setOpenPath(null)}
+              className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#0F141C] sm:text-[13px]"
             >
-              <Link
-                href="/"
-                data-cursor="HOME"
-                className="group inline-flex min-h-[44px] shrink-0 items-center gap-2.5 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#141413] sm:text-[13px]"
+              <svg
+                className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:rotate-90"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
               >
-                <svg
-                  className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:rotate-90"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <rect
-                    x="2"
-                    y="2"
-                    width="20"
-                    height="20"
-                    stroke="#141413"
-                    strokeWidth="1.5"
-                  />
-                  <path
-                    d="M12 2V22M2 12H22"
-                    stroke="#DAD6CC"
-                    strokeWidth="1"
-                  />
-                  <rect x="13" y="5" width="6" height="6" fill="#E84A27" />
-                  <rect x="5" y="13" width="6" height="6" fill="#141413" />
-                </svg>
-                <TextScramble
-                  text={profile.brand}
-                  trigger="hover"
-                  durationMs={260}
-                  className="whitespace-nowrap"
+                <rect
+                  x="2"
+                  y="2"
+                  width="20"
+                  height="20"
+                  rx="2"
+                  stroke="#0F141C"
+                  strokeWidth="1.6"
                 />
-              </Link>
-            </motion.div>
+                <path
+                  d="M12 2V22M2 12H22"
+                  stroke="#CBD2DF"
+                  strokeWidth="1"
+                />
+                <rect x="13" y="5" width="6" height="6" fill="#0047FF" />
+                <rect x="5" y="13" width="6" height="6" fill="#0F141C" />
+                <circle cx="8" cy="8" r="2" fill="#C8320F" />
+              </svg>
+              <TextScramble
+                text={profile.brand}
+                trigger="hover"
+                durationMs={200}
+                className="whitespace-nowrap"
+              />
+            </Link>
 
             {isHome && (
-              <div
-                aria-label={`Active section: ${activeSection.label}`}
-                className="hidden min-w-[118px] items-center gap-1.5 border border-[#DAD6CC] bg-[#EFECE3]/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#5E5C57] lg:inline-flex"
-              >
+              <div className="hidden min-w-[132px] items-center gap-2 rounded-full border border-[#CBD2DF] bg-[#E8ECF2] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0F141C] xl:inline-flex">
                 <span
-                  className="h-1.5 w-1.5 shrink-0 bg-[#E84A27]"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8320F]"
                   aria-hidden="true"
                 />
+                <span className="sr-only">Active section: </span>
                 <span className="relative block h-3.5 overflow-hidden">
                   <TextMorph
                     text={activeSection.label}
-                    className="whitespace-nowrap leading-[14px] text-[#141413]"
+                    className="whitespace-nowrap leading-[14px] text-[#0F141C]"
                   />
                 </span>
               </div>
             )}
           </div>
 
-          {/* Primary Desktop Navigation */}
+          {/* Center: Desktop 8-Route Navigation */}
           <nav
-            className="hidden items-center gap-1 md:flex lg:gap-2"
+            className="hidden items-center gap-0.5 lg:flex xl:gap-1.5"
             aria-label="Primary"
           >
-            {primaryNavItems.map((item) => {
+            {NAV_ITEMS.map((item) => {
               const active =
-                pathname === item.href ||
-                (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+                pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`group relative inline-flex min-h-[40px] items-center whitespace-nowrap px-2.5 font-mono text-[11px] font-medium tracking-[0.12em] transition-colors duration-150 lg:px-3 ${
+                  className={`group relative inline-flex min-h-[40px] items-center whitespace-nowrap px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-150 xl:px-3 ${
                     active
-                      ? "text-[#141413]"
-                      : "text-[#5E5C57] hover:text-[#141413]"
+                      ? "text-[#0035C5]"
+                      : "text-[#46505E] hover:text-[#0F141C]"
                   }`}
                 >
                   <VariableText active={active}>{item.label}</VariableText>
                   {active && (
-                    <motion.span
-                      layoutId="nav-active-rule"
-                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                      className="absolute bottom-1.5 left-2.5 right-2.5 h-[2px] bg-[#E84A27] lg:left-3 lg:right-3"
+                    <m.span
+                      initial={prefersReduced ? false : { scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: prefersReduced ? 0 : 0.2, ease: SWISS_EASE }}
+                      className="absolute bottom-1 left-2.5 right-2.5 h-[2px] origin-left bg-[#0047FF] xl:left-3 xl:right-3"
                     />
                   )}
                 </Link>
@@ -314,27 +377,14 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Utility Controls: Cmd+K Search + Résumé + Mobile Toggle */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {/* Right: Command Palette Search + Mobile Drawer Toggle */}
+          <div className="flex shrink-0 items-center gap-2">
             <CommandPalette />
-
-            <Link
-              href="/resume"
-              data-cursor="CV"
-              className={`hidden min-h-[34px] items-center gap-1 whitespace-nowrap border px-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] transition-colors md:inline-flex ${
-                pathname === "/resume"
-                  ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-                  : "border-[#141413] bg-transparent text-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4]"
-              }`}
-            >
-              <span>Résumé</span>
-              <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            </Link>
 
             <button
               type="button"
               onClick={() => setOpenPath(open ? null : pathname)}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center border border-[#DAD6CC] bg-[#FAF8F4] text-[#141413] transition-colors hover:border-[#141413] md:hidden"
+              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded border border-[#CBD2DF] bg-[#F3F5F8] text-[#0F141C] transition-colors hover:border-[#0F141C] hover:bg-[#FFFFFF] lg:hidden"
               aria-expanded={open}
               aria-controls="mobile-nav-drawer"
               aria-label={open ? "Close navigation menu" : "Open navigation menu"}
@@ -344,23 +394,23 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Accessible Mobile Menu Drawer */}
+        {/* Audit #09: Accessible Mobile/Tablet Drawer capped at calc(100dvh - 56px) for 667x375 landscape */}
         <AnimatePresence initial={false}>
           {open && (
-            <motion.div
+            <m.div
               id="mobile-nav-drawer"
-              initial={{ height: 0, opacity: 0 }}
+              initial={prefersReduced ? false : { height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-              className="overflow-hidden border-t border-[#DAD6CC] bg-[#FAF8F4] md:hidden"
+              exit={prefersReduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+              transition={{ duration: prefersReduced ? 0 : 0.2, ease: SWISS_EASE }}
+              className="max-h-[calc(100dvh-56px)] overflow-y-auto overscroll-contain border-t border-[#CBD2DF] bg-[#FFFFFF] lg:hidden"
             >
               {isHome && (
-                <div className="flex items-center justify-between border-b border-[#DAD6CC] bg-[#EFECE3]/70 px-4 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5E5C57]">
+                <div className="flex items-center justify-between border-b border-[#CBD2DF] bg-[#E8ECF2] px-4 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#46505E]">
                   <span>CURRENT SECTION</span>
-                  <span className="inline-flex items-center gap-1.5 text-[#141413]">
+                  <span className="inline-flex items-center gap-1.5 text-[#0F141C]">
                     <span
-                      className="h-1.5 w-1.5 shrink-0 bg-[#E84A27]"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8320F]"
                       aria-hidden="true"
                     />
                     {activeSection.label}
@@ -369,64 +419,54 @@ export function Navbar() {
               )}
 
               <nav
-                className="grid grid-cols-1 divide-y divide-[#DAD6CC]"
+                className="grid grid-cols-1 divide-y divide-[#CBD2DF]"
                 aria-label="Mobile Primary"
               >
-                {mobileNavItems.map((item, idx) => {
+                {NAV_ITEMS.map((item) => {
                   const active =
                     pathname === item.href ||
-                    (item.href !== "/" && pathname.startsWith(`${item.href}/`));
+                    pathname.startsWith(`${item.href}/`);
                   return (
-                    <motion.div
+                    <Link
                       key={item.href}
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: -6 }}
-                      transition={{
-                        duration: 0.2,
-                        delay: idx * 0.03,
-                        ease: EDITORIAL_EASE,
-                      }}
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => setOpenPath(null)}
+                      className={`flex min-h-[48px] items-center justify-between px-4 font-mono text-xs uppercase tracking-[0.14em] transition-colors ${
+                        active
+                          ? "bg-[#E8ECF2] font-semibold text-[#0035C5]"
+                          : "text-[#46505E] hover:bg-[#F3F5F8] hover:text-[#0F141C]"
+                      }`}
                     >
-                      <Link
-                        href={item.href}
-                        onClick={() => setOpenPath(null)}
-                        className={`flex min-h-[48px] items-center justify-between px-4 font-mono text-xs tracking-[0.14em] transition-colors ${
-                          active
-                            ? "bg-[#EFECE3] font-semibold text-[#141413]"
-                            : "text-[#5E5C57] hover:bg-[#EFECE3]/60 hover:text-[#141413]"
-                        }`}
-                      >
-                        <span className="flex items-center gap-3">
-                          <span
-                            className={
-                              active ? "text-[#A82E12]" : "text-[#595751]"
-                            }
-                          >
-                            {item.index}
-                          </span>
-                          <span>{item.label}</span>
+                      <span className="flex items-center gap-3">
+                        <span
+                          className={
+                            active ? "text-[#0035C5]" : "text-[#46505E]"
+                          }
+                        >
+                          {item.index}
                         </span>
-                        {active ? (
-                          <span
-                            className="h-1.5 w-1.5 bg-[#E84A27]"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 text-[#595751]"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </Link>
-                    </motion.div>
+                        <span>{item.label}</span>
+                      </span>
+                      {active ? (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-[#0047FF]"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 text-[#46505E]"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </Link>
                   );
                 })}
               </nav>
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

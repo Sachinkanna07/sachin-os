@@ -23,42 +23,42 @@ interface BadgeStyle {
 
 const BADGE_STYLES: Record<StatusBadgeKind, BadgeStyle> = {
   LIVE: {
-    classes: "border-[#141413] bg-[#C8F135] text-[#141413]",
+    classes: "border-[#0047FF] bg-[#0047FF] text-[#FFFFFF]",
     defaultLabel: "LIVE",
     showLiveDot: true,
   },
   SOURCE: {
-    classes: "border-[#141413]/25 bg-[#FAF8F4] text-[#141413]",
+    classes: "border-[#CBD2DF] bg-[#FFFFFF] text-[#0F141C]",
     defaultLabel: "SOURCE",
   },
   ANDROID: {
-    classes: "border-[#141413] bg-[#141413] text-[#FAF8F4]",
+    classes: "border-[#0F141C] bg-[#0F141C] text-[#F3F5F8]",
     defaultLabel: "ANDROID",
   },
   LOCAL: {
-    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#595751]",
+    classes: "border-[#CBD2DF] bg-[#E8ECF2] text-[#0F141C]",
     defaultLabel: "LOCAL",
   },
   DEMO: {
-    classes: "border-[#141413] bg-[#EFECE3] text-[#141413]",
+    classes: "border-[#0035C5]/35 bg-[#FFFFFF] text-[#0035C5]",
     defaultLabel: "DEMO",
   },
   PROTOTYPE: {
-    classes: "border-[#E84A27]/45 bg-[#E84A27]/10 text-[#A82E12]",
+    classes: "border-[#C8320F]/55 bg-[#FFFFFF] text-[#C8320F]",
     defaultLabel: "PROTOTYPE",
   },
   "PRIVATE REPO": {
-    classes: "border-[#DAD6CC] bg-[#EFECE3] text-[#595751]",
+    classes: "border-[#CBD2DF] bg-[#E8ECF2] text-[#46505E]",
     defaultLabel: "PRIVATE REPO",
     showLock: true,
   },
   "PROTECTED PREVIEW": {
-    classes: "border-[#A82E12]/45 bg-[#E84A27]/10 text-[#A82E12]",
+    classes: "border-[#C8320F]/55 bg-[#FFFFFF] text-[#C8320F]",
     defaultLabel: "PROTECTED PREVIEW",
     showLock: true,
   },
   PLANNED: {
-    classes: "border-[#DAD6CC] bg-[#F6F3EC] text-[#595751]",
+    classes: "border-[#CBD2DF] bg-[#F3F5F8] text-[#46505E]",
     defaultLabel: "PLANNED",
   },
 };
@@ -77,12 +77,12 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex select-none items-center rounded-sm border font-mono font-semibold uppercase tracking-[0.12em] ${sizeClasses} ${style.classes} ${className}`.trim()}
+      className={`inline-flex select-none items-center rounded border font-mono font-semibold uppercase tracking-[0.12em] ${sizeClasses} ${style.classes} ${className}`.trim()}
     >
       {style.showLiveDot && (
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-[#141413]"
+          className="h-1.5 w-1.5 rounded-full bg-[#FFFFFF]"
         />
       )}
       {style.showLock && (

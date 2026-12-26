@@ -170,7 +170,7 @@ if (policyResult === "REQUIRES_HUMAN" || riskScore >= CRITICAL_THRESHOLD) {
       technicalDecisions:
         "Enforced default-deny for unknown tools/agents, kept zero security logic in the React frontend, and ensured Gemini API timeouts degrade safely to deterministic rules rather than failing open.",
       results:
-        "Demonstrated end-to-end tool interception, live SSE telemetry, single-use token invalidation (`409` on replay), and `[REDACTED_SECRET]` sanitization across simulated mock tools.",
+        "Demonstrated end-to-end tool interception, live SSE telemetry, single-use approval window invalidation (`409` on replay), and pattern-based audit redaction across simulated mock tools.",
       limitations:
         "Development prototype using simulated mock tools rather than live enterprise SaaS integrations.",
       learned:

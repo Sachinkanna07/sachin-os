@@ -5,12 +5,30 @@ export const internshipExperience = {
   displayTitle:
     "Cybersecurity Internship (Training), VSecure Networks, Dec 2025 – Jan 2026",
   period: "Dec 2025 – Jan 2026",
-  fullPeriod: "26 December 2025 – 25 January 2026",
-  certificateFile: "/documents/certificates/vsecure-internship-certificate.pdf",
+  fullPeriod:
+    "26 Dec 2025 – 25 Jan 2026 (academic report: 26/12/2025 – 26/01/2026)",
+  supervisor: "Mr. Sivaguru Narai (Team Lead, VSecure Networks)",
+  trainers: [
+    "Mr. Gowtham (Zabbix NOC Monitoring)",
+    "Mr. Mounish (Seceon SOC Threat Detection)",
+  ],
+  certificateFile: null as string | null,
   honestFraming:
-    "Structured cybersecurity internship training focused on networking fundamentals, SOC/NOC monitoring concepts, and practical lab exposure with Zabbix and Seceon—not independent production penetration testing or full-time SOC employment.",
+    "Structured cybersecurity internship training supervised by Mr. Sivaguru Narai (Team Lead) with tool trainers Mr. Gowtham (Zabbix) and Mr. Mounish (Seceon), focused on networking fundamentals, NOC/SOC monitoring workflows, and guided lab exposure—not independent production penetration testing or full-time SOC employment. Completion letter lists 26 Dec 2025 – 25 Jan 2026 while the KPRIET academic report records 26/12/2025 – 26/01/2026.",
   summary:
-    "Completed a one-month cybersecurity internship covering network protocols, defensive security frameworks, vulnerability management lifecycles, and hands-on infrastructure monitoring exercises.",
+    "Completed a one-month guided cybersecurity training internship at VSecure Networks (Gandhipuram, Coimbatore) covering network protocols, defensive security frameworks, vulnerability management lifecycles, and two documented lab projects: NOC Monitoring using Zabbix and SOC Threat Detection using Seceon.",
+  projectsCompleted: [
+    {
+      title: "Project 1: NOC Monitoring using Zabbix",
+      detail:
+        "Configured Zabbix server/agent hosts and host groups, resource metric items (CPU, RAM, disk, network traffic, server availability), threshold triggers, alerts, templates, and live NOC health dashboards under trainer Mr. Gowtham.",
+    },
+    {
+      title: "Project 2: SOC Threat Detection using Seceon",
+      detail:
+        "Studied centralized SIEM log collection, cross-source event correlation, brute-force failed-login detection alerts, threat intelligence enrichment, and SOC alert investigation workflows under trainer Mr. Mounish.",
+    },
+  ],
   domains: [
     {
       title: "Networking Fundamentals",
@@ -31,7 +49,7 @@ export const internshipExperience = {
     {
       title: "SOC & NOC Operations",
       items: [
-        "Understanding how NOC availability monitoring and SOC threat analysis coordinate",
+        "Coordinating Zabbix NOC availability alerts with Seceon SOC threat triage",
         "SIEM log aggregation, EDR/XDR/MDR detection models, and threat intelligence tiers",
         "Six-phase Incident Response lifecycle (Preparation through Lessons Learned)",
       ],
@@ -47,14 +65,14 @@ export const internshipExperience = {
   ],
   practicalTools: [
     {
-      tool: "Zabbix",
+      tool: "Zabbix (Trainer: Mr. Gowtham)",
       exposure:
-        "Host setup, metric items (CPU, RAM, disk, network traffic), threshold triggers, alert rules, and NOC health dashboards.",
+        "Host and host-group setup, metric items (CPU, RAM, disk, network traffic), threshold triggers, alert rules, templates, and NOC health dashboards.",
     },
     {
-      tool: "Seceon",
+      tool: "Seceon (Trainer: Mr. Mounish)",
       exposure:
-        "Observed log collection, cross-source event correlation, brute-force detection alerts, and SOC triage workflows.",
+        "Observed centralized log collection, cross-source event correlation, brute-force detection alerts, and SOC alert investigation workflows.",
     },
     {
       tool: "Kali Linux & VMware Workstation",

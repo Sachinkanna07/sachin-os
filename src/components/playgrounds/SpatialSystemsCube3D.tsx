@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { PortfolioProject } from "@/data/projects";
 
 interface CubeFaceConfig {
@@ -70,7 +70,8 @@ export interface SpatialSystemsCube3DProps {
 
 /**
  * Pure CSS 3D transform-style: preserve-3d spatial architecture cube.
- * Uses GPU-composited rotateX/rotateY transforms with zero WebGL/Three.js bundle overhead.
+ * Uses GPU-composited rotateX/rotateY transforms with zero WebGL/Three.js bundle overhead,
+ * full IntersectionObserver/visibility pause, reduced-motion static fallback, and listener cleanup.
  */
 export function SpatialSystemsCube3D({
   nodes,
@@ -80,6 +81,7 @@ export function SpatialSystemsCube3D({
   resetSignal,
   onSelect,
 }: SpatialSystemsCube3DProps) {
+  const instructionsId = useId();
   const cubeRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const transitionLockUntilRef = useRef<number>(0);
@@ -111,7 +113,8 @@ export function SpatialSystemsCube3D({
       if (!cube) return;
       if (smooth && !prefersReduced) {
         transitionLockUntilRef.current = performance.now() + 520;
-        cube.style.transition = "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)";
+        cube.style.transition =
+          "transform 480ms cubic-bezier(0.22, 1, 0.36, 1)";
       } else {
         transitionLockUntilRef.current = 0;
         cube.style.transition = "none";
@@ -184,6 +187,12 @@ export function SpatialSystemsCube3D({
       }
     };
 
+    const onVis = () => {
+      if (document.visibilityState === "hidden") stop();
+      else if (visible) start();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
     if (typeof IntersectionObserver !== "undefined") {
       const io = new IntersectionObserver(
         (entries) => {
@@ -194,11 +203,6 @@ export function SpatialSystemsCube3D({
         { threshold: 0.12 }
       );
       io.observe(stage);
-      const onVis = () => {
-        if (document.visibilityState === "hidden") stop();
-        else if (visible) start();
-      };
-      document.addEventListener("visibilitychange", onVis);
       return () => {
         stop();
         io.disconnect();
@@ -208,7 +212,10 @@ export function SpatialSystemsCube3D({
 
     visible = true;
     start();
-    return () => stop();
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVis);
+    };
   }, [isOrbitPaused, prefersReduced, dragging, applyRotation]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -272,13 +279,14 @@ export function SpatialSystemsCube3D({
       ref={stageRef}
       tabIndex={0}
       role="region"
-      aria-label={`Interactive CSS 3D spatial architecture cube. Active face: ${activeNode?.project.index} ${activeNode?.project.name}. Use arrow keys or drag to rotate, or select any face.`}
+      aria-describedby={instructionsId}
+      aria-label={`Interactive CSS 3D spatial architecture cube. Active face: ${activeNode?.project.index} ${activeNode?.project.name}.`}
       onKeyDown={handleKeyDown}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
-      className={`relative flex h-[320px] w-full touch-none select-none items-center justify-center overflow-hidden bg-[#141413] px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8F135] sm:h-[360px] ${
+      className={`relative flex h-[320px] w-full touch-none select-none items-center justify-center overflow-hidden bg-[#0F141C] px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7AA2FF] sm:h-[360px] ${
         dragging ? "cursor-grabbing" : "cursor-grab"
       }`}
       style={
@@ -288,13 +296,19 @@ export function SpatialSystemsCube3D({
         } as React.CSSProperties
       }
     >
+      <p id={instructionsId} className="sr-only">
+        Use ArrowLeft, ArrowRight, ArrowUp, and ArrowDown keys or pointer drag
+        to rotate the 3D cube. Press Tab to focus individual system faces and
+        Enter or Space to select a flagship architecture.
+      </p>
+
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-4 border border-[#2B2A27]/80"
+        className="pointer-events-none absolute inset-4 border border-[#273142]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-6 top-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C8F135]"
+        className="pointer-events-none absolute left-6 top-6 font-mono text-[10px] uppercase tracking-[0.14em] text-[#7AA2FF]"
       >
         CSS-3D // PRESERVE-3D CUBE
       </div>
@@ -325,8 +339,8 @@ export function SpatialSystemsCube3D({
               }}
               className={`absolute inset-0 flex flex-col justify-between border p-3.5 transition-colors sm:p-4 ${
                 isSelected
-                  ? "border-[#C8F135] bg-[#1C1B19] shadow-[inset_0_0_0_1px_rgba(200,241,53,0.35)]"
-                  : "border-[#3B3935] bg-[#161513]/95 hover:border-[#E84A27]"
+                  ? "border-[#7AA2FF] bg-[#0047FF]/25 shadow-[inset_0_0_0_1px_rgba(122,162,255,0.45)]"
+                  : "border-[#273142] bg-[#161D28]/95 hover:border-[#7AA2FF]"
               }`}
             >
               {node ? (
@@ -345,51 +359,53 @@ export function SpatialSystemsCube3D({
                     }
                   }}
                   aria-pressed={isSelected}
-                  className="flex h-full w-full flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C8F135]"
+                  className="flex h-full w-full flex-col justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#7AA2FF]"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={`font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${
-                        isSelected ? "text-[#C8F135]" : "text-[#E84A27]"
+                        isSelected ? "text-[#7AA2FF]" : "text-[#FF7A59]"
                       }`}
                     >
                       SYS {node.project.index}
                     </span>
-                    <span className="border border-[#3B3935] bg-[#141413] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#FAF8F4]/85">
-                      {node.project.statusLabel}
+                    <span className="rounded border border-[#273142] bg-[#0F141C] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-[#F3F5F8]">
+                      {node.project.slug === "kish"
+                        ? "DEMO"
+                        : node.project.statusKind}
                     </span>
                   </div>
 
                   <div>
-                    <div className="font-display text-base font-bold leading-tight text-[#FAF8F4] sm:text-lg">
+                    <div className="font-display text-base font-bold leading-tight text-[#F3F5F8] sm:text-lg">
                       {node.meta.shortLabel}
                     </div>
-                    <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-[#FAF8F4]/75">
+                    <p className="mt-1 line-clamp-2 font-mono text-[10px] leading-snug text-[#B3BDCC]">
                       {node.meta.scopeTag}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-[#2B2A27] pt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#FAF8F4]/70">
+                  <div className="flex items-center justify-between border-t border-[#273142] pt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-[#B3BDCC]">
                     <span>{node.project.stack.slice(0, 2).join(" · ")}</span>
-                    <span className={isSelected ? "text-[#C8F135]" : ""}>
+                    <span className={isSelected ? "text-[#7AA2FF]" : ""}>
                       {isSelected ? "ACTIVE" : "SELECT"}
                     </span>
                   </div>
                 </button>
               ) : (
                 <div className="flex h-full flex-col justify-between">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E84A27]">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#FF7A59]">
                     SACHIN.OS // 00
                   </span>
                   <div>
-                    <div className="font-display text-sm font-bold text-[#FAF8F4]">
+                    <div className="font-display text-sm font-bold text-[#F3F5F8]">
                       5-System Topology
                     </div>
-                    <p className="mt-1 font-mono text-[10px] text-[#FAF8F4]/75">
+                    <p className="mt-1 font-mono text-[10px] text-[#B3BDCC]">
                       Use Arrow keys, drag, or choose nodes 01–05 below.
                     </p>
                   </div>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#C8F135]">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-[#7AA2FF]">
                     ZERO-WEBGL CSS 3D
                   </span>
                 </div>
@@ -399,7 +415,7 @@ export function SpatialSystemsCube3D({
         })}
       </div>
 
-      <div className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF8F4]/75">
+      <div className="pointer-events-none absolute bottom-2.5 right-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#B3BDCC]">
         Drag or Arrow Keys · Click Face
       </div>
     </div>

@@ -34,6 +34,9 @@ export const profile = {
     academicStatus: "Third Year · Semester 6",
     cgpa: "8.20",
     cgpaNumeric: 8.2,
+    cgpaVerifiedSem3: "8.12",
+    cgpaVerificationNote:
+      "8.12 CGPA verified through Sem III on DigiLocker (SGPA: 8.333 / 7.714 / 8.304); 8.20 self-reported as of Sem 6.",
     scale: "10",
     schooling: [
       {
@@ -46,7 +49,7 @@ export const profile = {
         level: "Class X — CBSE",
         institution: "Vivekanandha Academy Senior Secondary School",
         location: "Kadaiyur Post, Kangeyam, Tiruppur district, Tamil Nadu",
-        result: "82.8%",
+        result: "82.8% (82% in earlier résumé; CBSE sheet pending confirmation)",
       },
     ],
   },
@@ -73,8 +76,16 @@ export const profile = {
     leetcode: "https://leetcode.com/u/sachinkanna12/",
   },
   metrics: [
-    { label: "CGPA", value: "8.20", detail: "Overall / 10" },
-    { label: "Projects", value: "11", detail: "3 Flagship · 2 Products · 6 Archive" },
-    { label: "Internship", value: "01", detail: "VSecure Networks" },
+    {
+      label: "CGPA",
+      value: "8.20",
+      detail: "Self-reported Sem 6 · 8.12 verified Sem III",
+    },
+    {
+      label: "Projects",
+      value: "11",
+      detail: "3 Flagship · 2 Products · 6 Archive",
+    },
+    { label: "Internship", value: "01", detail: "VSecure Networks (Training)" },
   ],
 } as const;

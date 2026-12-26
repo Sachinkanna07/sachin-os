@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ViewTransition, useEffect, useId, useState } from "react";
+import { ViewTransition, useId, useState } from "react";
 import {
   Play,
   FileText,
@@ -12,6 +12,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import type { ProjectFilm } from "@/data/films";
+import { useSafeReducedMotion } from "@/components/motion/MotionPrimitives";
 
 export interface ProjectFilmPlayerProps {
   film: ProjectFilm;
@@ -32,45 +33,34 @@ export function ProjectFilmPlayer({
   className = "",
 }: ProjectFilmPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [showTranscript, setShowTranscript] = useState(false);
-  const [prefersReduced, setPrefersReduced] = useState(false);
+  const [transcriptOverride, setTranscriptOverride] = useState<boolean | null>(
+    null
+  );
   const [activeCueIndex, setActiveCueIndex] = useState<number | null>(null);
+  const prefersReduced = useSafeReducedMotion();
+  const showTranscript = transcriptOverride ?? prefersReduced;
   const transcriptId = useId();
   const isDark = theme === "dark";
 
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const apply = () => {
-      const reduced = mq.matches;
-      setPrefersReduced(reduced);
-      if (reduced) {
-        setShowTranscript(true);
-      }
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, []);
-
   const containerClasses = isDark
-    ? "border-[#141413] bg-[#141413] text-[#FAF8F4]"
-    : "border-[#DAD6CC] bg-[#FAF8F4] text-[#141413]";
+    ? "border-[#273142] bg-[#0F141C] text-[#F3F5F8]"
+    : "border-[#CBD2DF] bg-[#FFFFFF] text-[#0F141C]";
 
-  const borderSubtle = isDark ? "border-[#2E2D2A]" : "border-[#DAD6CC]";
-  const mutedText = isDark ? "text-[#B5B2AA]" : "text-[#5E5C57]";
-  const accentEyebrow = isDark ? "text-[#C8F135]" : "text-[#A82E12]";
+  const borderSubtle = isDark ? "border-[#273142]" : "border-[#CBD2DF]";
+  const mutedText = isDark ? "text-[#B3BDCC]" : "text-[#46505E]";
+  const accentEyebrow = isDark ? "text-[#7AA2FF]" : "text-[#0035C5]";
 
   const badgeClasses = isDark
-    ? "border-[#C8F135]/40 bg-[#C8F135]/10 text-[#C8F135]"
-    : "border-[#141413]/20 bg-[#EFECE3] text-[#141413]";
+    ? "border-[#7AA2FF]/40 bg-[#161D28] text-[#7AA2FF]"
+    : "border-[#CBD2DF] bg-[#E8ECF2] text-[#0F141C]";
 
   const surfaceInset = isDark
-    ? "border-[#2E2D2A] bg-[#1B1A18]"
-    : "border-[#DAD6CC] bg-[#EFECE3]";
+    ? "border-[#273142] bg-[#161D28]"
+    : "border-[#CBD2DF] bg-[#E8ECF2]";
 
   const toggleBtnClasses = isDark
-    ? "border-[#2E2D2A] bg-[#1E1D1B] text-[#FAF8F4] hover:border-[#C8F135]/60 hover:text-[#C8F135] focus-visible:outline-[#C8F135]"
-    : "border-[#141413]/20 bg-[#EFECE3] text-[#141413] hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-[#A82E12]";
+    ? "border-[#273142] bg-[#161D28] text-[#F3F5F8] hover:border-[#7AA2FF] hover:text-[#7AA2FF] focus-visible:outline-[#7AA2FF]"
+    : "border-[#CBD2DF] bg-[#E8ECF2] text-[#0F141C] hover:border-[#0F141C] hover:bg-[#0F141C] hover:text-[#F3F5F8] focus-visible:outline-[#0047FF]";
 
   const handleTimeUpdate = (currentTime: number) => {
     const idx = film.captions.findIndex(
@@ -82,7 +72,7 @@ export function ProjectFilmPlayer({
   return (
     <section
       aria-labelledby={`${transcriptId}-heading`}
-      className={`overflow-hidden rounded-sm border ${containerClasses} ${className}`.trim()}
+      className={`overflow-hidden rounded border ${containerClasses} ${className}`.trim()}
     >
       {/* Editorial Top Strip */}
       <div
@@ -98,7 +88,7 @@ export function ProjectFilmPlayer({
             </span>
           </span>
           <span
-            className={`inline-flex items-center rounded-sm border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${badgeClasses}`}
+            className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${badgeClasses}`}
           >
             {film.sourceBadge}
           </span>
@@ -106,10 +96,12 @@ export function ProjectFilmPlayer({
 
         <button
           type="button"
-          onClick={() => setShowTranscript((prev) => !prev)}
+          onClick={() =>
+            setTranscriptOverride((prev) => !(prev ?? prefersReduced))
+          }
           aria-expanded={showTranscript}
           aria-controls={transcriptId}
-          className={`inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${toggleBtnClasses}`}
+          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded border px-3 py-1.5 font-mono text-[11px] font-medium uppercase tracking-[0.1em] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${toggleBtnClasses}`}
         >
           <FileText className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Transcript &amp; Storyboard</span>
@@ -124,7 +116,7 @@ export function ProjectFilmPlayer({
       {/* Main 16:9 Stage (0 KB video fetched before Play!) */}
       <div className="p-4 sm:p-6">
         <div
-          className={`relative aspect-video w-full overflow-hidden rounded-sm border ${borderSubtle} bg-[#141413]`}
+          className={`relative aspect-video w-full overflow-hidden rounded border ${borderSubtle} bg-[#0F141C]`}
         >
           {isPlaying ? (
             <video
@@ -132,12 +124,12 @@ export function ProjectFilmPlayer({
               autoPlay
               muted
               playsInline
-              preload="auto"
+              preload="none"
               poster={film.posterSrc}
               aria-label={`${film.title} — ${film.sourceBadge}`}
               onTimeUpdate={(e) => handleTimeUpdate(e.currentTarget.currentTime)}
               onEnded={() => setActiveCueIndex(null)}
-              className="h-full w-full bg-[#141413] object-contain"
+              className="h-full w-full bg-[#0F141C] object-contain"
             >
               <source src={film.videoSrc} type="video/webm" />
               <track
@@ -167,15 +159,15 @@ export function ProjectFilmPlayer({
               {/* Bottom scrim preserving artwork highlights while keeping captions crisp */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141413]/65 via-transparent to-transparent"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F141C]/80 via-[#0F141C]/15 to-transparent"
               />
 
               {/* Top-right metadata strip */}
               <div className="pointer-events-none absolute right-3 top-3 flex items-center gap-2 sm:right-4 sm:top-4">
-                <span className="rounded-sm border border-[#FAF8F4]/25 bg-[#141413]/80 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FAF8F4] backdrop-blur-sm">
+                <span className="rounded border border-[#273142] bg-[#0F141C]/90 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F3F5F8] backdrop-blur-sm">
                   Silent WebM &middot; Captions Included
                 </span>
-                <span className="rounded-sm border border-[#FAF8F4]/25 bg-[#141413]/80 px-2 py-1 font-mono text-[10px] tabular-nums text-[#C8F135] backdrop-blur-sm">
+                <span className="rounded border border-[#273142] bg-[#0F141C]/90 px-2 py-1 font-mono text-[10px] tabular-nums text-[#7AA2FF] backdrop-blur-sm">
                   {formatDuration(film.durationSec)}
                 </span>
               </div>
@@ -185,9 +177,9 @@ export function ProjectFilmPlayer({
                 type="button"
                 onClick={() => setIsPlaying(true)}
                 aria-label={`Play Film · ${formatDuration(film.durationSec)} — ${film.title} (${film.sourceBadge}). Loads ${film.fileSizeLabel} WebM video on demand.`}
-                className="absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#C8F135]"
+                className="absolute inset-0 flex h-full w-full cursor-pointer items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#0047FF]"
               >
-                <span className="inline-flex items-center gap-3 rounded-sm border border-[#C8F135] bg-[#141413]/92 px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-[#FAF8F4] shadow-lg transition-all duration-200 group-hover:bg-[#C8F135] group-hover:text-[#141413]">
+                <span className="inline-flex items-center gap-3 rounded border border-[#0047FF] bg-[#0047FF] px-5 py-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#FFFFFF] transition-colors duration-150 group-hover:border-[#F3F5F8] group-hover:bg-[#0F141C]">
                   <Play
                     className="h-4 w-4 fill-current"
                     aria-hidden="true"
@@ -199,10 +191,10 @@ export function ProjectFilmPlayer({
               {/* Bottom caption preview */}
               <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-2 px-4 pb-3.5 sm:px-5 sm:pb-4">
                 <div className="max-w-xl">
-                  <p className="font-serif text-lg leading-snug text-[#FAF8F4] sm:text-xl">
+                  <p className="font-display text-lg font-bold leading-snug text-[#F3F5F8] sm:text-xl">
                     {film.title}
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#FAF8F4]/75">
+                  <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[#B3BDCC]">
                     Click to load &amp; play ({film.fileSizeLabel} &middot; 0 KB
                     fetched on page load)
                   </p>
@@ -214,7 +206,7 @@ export function ProjectFilmPlayer({
 
         {/* Honest Source Disclosure Row */}
         <div
-          className={`mt-4 flex flex-wrap items-start justify-between gap-3 rounded-sm border px-4 py-3 text-xs ${surfaceInset}`}
+          className={`mt-4 flex flex-wrap items-start justify-between gap-3 rounded border px-4 py-3 text-xs ${surfaceInset}`}
         >
           <div className="flex items-start gap-2.5">
             <Info
@@ -241,8 +233,8 @@ export function ProjectFilmPlayer({
                 }}
                 className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] underline underline-offset-4 transition-colors ${
                   isDark
-                    ? "text-[#C8F135] hover:text-[#FAF8F4]"
-                    : "text-[#A82E12] hover:text-[#141413]"
+                    ? "text-[#7AA2FF] hover:text-[#F3F5F8]"
+                    : "text-[#0035C5] hover:text-[#0F141C]"
                 }`}
               >
                 <RotateCcw className="h-3 w-3" aria-hidden="true" />
@@ -254,7 +246,7 @@ export function ProjectFilmPlayer({
               target="_blank"
               rel="noopener noreferrer"
               className={`font-mono text-[10px] uppercase tracking-[0.12em] underline underline-offset-4 transition-colors ${mutedText} ${
-                isDark ? "hover:text-[#FAF8F4]" : "hover:text-[#141413]"
+                isDark ? "hover:text-[#F3F5F8]" : "hover:text-[#0F141C]"
               }`}
             >
               WebVTT (.vtt)
@@ -275,7 +267,7 @@ export function ProjectFilmPlayer({
         {showTranscript && (
           <div
             id={transcriptId}
-            className={`mt-4 overflow-hidden rounded-sm border ${borderSubtle}`}
+            className={`mt-4 overflow-hidden rounded border ${borderSubtle}`}
           >
             <div
               className={`flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 ${surfaceInset} ${borderSubtle}`}
@@ -289,7 +281,7 @@ export function ProjectFilmPlayer({
               </span>
             </div>
 
-            <ol className={`divide-y ${isDark ? "divide-[#2E2D2A]" : "divide-[#DAD6CC]"}`}>
+            <ol className={`divide-y ${isDark ? "divide-[#273142]" : "divide-[#CBD2DF]"}`}>
               {film.captions.map((cue, index) => {
                 const isActive = activeCueIndex === index;
                 return (
@@ -298,11 +290,11 @@ export function ProjectFilmPlayer({
                     className={`grid gap-2 px-4 py-3 text-xs transition-colors sm:grid-cols-[120px_180px_1fr] sm:items-baseline sm:gap-4 ${
                       isActive
                         ? isDark
-                          ? "bg-[#C8F135]/10"
-                          : "bg-[#E84A27]/8"
+                          ? "bg-[#0047FF]/20"
+                          : "bg-[#0047FF]/10"
                         : isDark
-                          ? "bg-[#181716]"
-                          : "bg-[#FAF8F4]"
+                          ? "bg-[#161D28]"
+                          : "bg-[#FFFFFF]"
                     }`}
                   >
                     <span
@@ -317,7 +309,7 @@ export function ProjectFilmPlayer({
                     </span>
                     <p
                       className={`leading-relaxed ${
-                        isDark ? "text-[#E6E3DC]" : "text-[#141413]/90"
+                        isDark ? "text-[#F3F5F8]" : "text-[#0F141C]"
                       }`}
                     >
                       {cue.text}

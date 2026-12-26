@@ -67,10 +67,10 @@ function LabSkeleton({
 }) {
   return (
     <div
-      className={`flex items-center justify-between rounded-sm border border-[#DAD6CC] bg-[#EFECE3] p-6 font-mono text-xs text-[#5E5C57] ${minHeightClass}`}
+      className={`flex items-center justify-between rounded border border-[#CBD2DF] bg-[#E8ECF2] p-6 font-mono text-xs text-[#46505E] ${minHeightClass}`}
     >
       <span>{title}</span>
-      <span className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#595751]">
+      <span className="rounded border border-[#CBD2DF] bg-[#FFFFFF] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#0F141C]">
         Viewport-Gated
       </span>
     </div>
@@ -222,10 +222,10 @@ export function SystemsWorkbench() {
     <div className="space-y-10">
       <nav
         aria-label="Engineering playground sections"
-        className="mx-auto max-w-6xl px-4 sm:px-6"
+        className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8"
       >
-        <div className="flex flex-wrap items-center gap-2 rounded-sm border border-[#141413] bg-[#EFECE3] p-3">
-          <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A82E12]">
+        <div className="flex flex-wrap items-center gap-2 rounded border border-[#CBD2DF] bg-[#E8ECF2] p-3">
+          <span className="mr-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#0035C5]">
             Jump to Lab:
           </span>
           {LAB_ITEMS.map((item) => (
@@ -233,7 +233,7 @@ export function SystemsWorkbench() {
               key={item.href}
               href={item.href}
               onClick={() => handleJump(item.id)}
-              className="rounded-sm border border-[#DAD6CC] bg-[#FAF8F4] px-3 py-1.5 font-mono text-xs text-[#141413] transition-colors hover:border-[#141413] hover:bg-[#141413] hover:text-[#FAF8F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E84A27]"
+              className="inline-flex min-h-[36px] items-center rounded border border-[#CBD2DF] bg-[#FFFFFF] px-3 py-1.5 font-mono text-xs font-medium text-[#0F141C] transition-colors hover:border-[#0047FF] hover:bg-[#0047FF] hover:text-[#FFFFFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF]"
             >
               {item.label}
             </a>
@@ -241,16 +241,17 @@ export function SystemsWorkbench() {
         </div>
       </nav>
 
+      {/* Audit #14: Anchor IDs live EXCLUSIVELY on ViewportLabSlot; child labs receive id="" */}
       <section
         ref={sectionRef}
-        className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6"
+        className="mx-auto max-w-[1440px] space-y-10 px-4 sm:px-6 lg:px-8"
       >
         <ViewportLabSlot
           id="contextos-lab"
           placeholderTitle={LAB_ITEMS[0].skeleton}
           forced={forcedLabs["contextos-lab"]}
         >
-          <ContextOSPlayground id={undefined} />
+          <ContextOSPlayground id="" />
         </ViewportLabSlot>
 
         <ViewportLabSlot
@@ -258,7 +259,7 @@ export function SystemsWorkbench() {
           placeholderTitle={LAB_ITEMS[1].skeleton}
           forced={forcedLabs["agentshield-lab"]}
         >
-          <AgentShieldPlayground id={undefined} />
+          <AgentShieldPlayground id="" />
         </ViewportLabSlot>
 
         <ViewportLabSlot
@@ -266,7 +267,7 @@ export function SystemsWorkbench() {
           placeholderTitle={LAB_ITEMS[2].skeleton}
           forced={forcedLabs["kish-lab"]}
         >
-          <KishWorkflowLab id={undefined} />
+          <KishWorkflowLab id="" />
         </ViewportLabSlot>
 
         <ViewportLabSlot
@@ -274,7 +275,7 @@ export function SystemsWorkbench() {
           placeholderTitle={LAB_ITEMS[3].skeleton}
           forced={forcedLabs["giggle-gallery-lab"]}
         >
-          <GiggleGalleryDemoLab id={undefined} />
+          <GiggleGalleryDemoLab id="" />
         </ViewportLabSlot>
 
         <ViewportLabSlot
@@ -282,7 +283,7 @@ export function SystemsWorkbench() {
           placeholderTitle={LAB_ITEMS[4].skeleton}
           forced={forcedLabs["civora-lab"]}
         >
-          <CivoraWalkthroughLab id={undefined} />
+          <CivoraWalkthroughLab id="" />
         </ViewportLabSlot>
       </section>
     </div>
